@@ -399,6 +399,7 @@ input,select,textarea{font-family:var(--font)}
 .outl-row{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--gray-200);border-radius:10px;padding:10px 12px;margin-bottom:8px}
 .outl-sub{font-size:12px;color:var(--gray-500);margin-top:3px}
 .outl-row .copy-btn{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pedRoot .obl-cell,#pedRoot .obl-head-cell{border-right:1px solid var(--gray-200)}.pl-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));border:1px solid var(--gray-200);border-radius:8px;overflow:hidden}.pl-dia{padding:6px 7px 8px;border-right:1px solid var(--gray-200);min-height:110px;display:flex;flex-direction:column;gap:5px}.pl-dia:last-child{border-right:0}.pl-hoje{background:#f0f7ff}.pl-dia-h{display:flex;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--navy);padding-bottom:4px;border-bottom:1px solid var(--gray-100)}.pl-tar{position:relative;background:#fff;border:1px solid var(--gray-200);border-left:3px solid;border-radius:6px;padding:5px 20px 5px 6px;font-size:11.5px;line-height:1.35}.pl-tar.pl-feito .pl-txt{text-decoration:line-through;color:var(--gray-400)}.pl-cli{display:block;font-size:10.5px;color:var(--gray-400);margin-top:1px}.pl-x{position:absolute;top:3px;right:3px;border:0;background:none;cursor:pointer;color:var(--gray-400);font-size:11px;padding:1px 3px}.pl-x:hover{color:var(--navy)}.pl-add{border:1px dashed var(--gray-300);background:none;border-radius:6px;font-size:11px;color:var(--gray-500);padding:3px;cursor:pointer;margin-top:auto}.pl-add:hover{border-color:var(--navy);color:var(--navy)}@media(max-width:900px){.pl-grid{grid-template-columns:1fr}.pl-dia{border-right:0;border-bottom:1px solid var(--gray-200);min-height:0}}#pedRoot .obl-cell:last-child,#pedRoot .obl-head-cell:last-child{border-right:0}
 </style>
 </head>
 <body>
@@ -455,6 +456,7 @@ input,select,textarea{font-family:var(--font)}
     <button class="nav-btn" id="navGestao" onclick="lnMenu('gestao',this)" style="display:none"><span class="nav-icon">🏢</span> Gestão CS</button>
     <button class="nav-btn" id="navCRM" onclick="lnMenu('crm',this)" style="display:none"><span class="nav-icon">🎯</span> CRM</button>
     <button class="nav-btn" id="navOnb" onclick="showPage('onboarding',this)" style="display:none"><span class="nav-icon">🚀</span> Onboarding</button>
+    <button class="nav-btn" id="navPedidos" onclick="showPage('pedidos',this)"><span class="nav-icon">💡</span> Pedidos e sugestões <span id="navPedBadge" style="display:none;margin-left:auto;background:#dc2626;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px">0</span></button>
   </nav>
   <div class="occ-box"><div class="occ-title">Contabilistas Certificados</div><div id="occEntries"></div></div>
   <div class="occ-box" id="sbLinks"></div>
@@ -490,6 +492,7 @@ input,select,textarea{font-family:var(--font)}
         <div class="stat-card"><div class="stat-label">Planos Ativos</div><div class="stat-value" id="statPlans">0</div><div class="stat-sub">prestacionais</div></div>
         <div class="stat-card"><div class="stat-label">Entregues (total)</div><div class="stat-value" id="statDone">0</div><div class="stat-sub">obrigações</div></div>
       </div>
+      <div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">🗓️ O meu planeamento semanal</div></div><div id="plDash" style="padding:0 14px 14px"></div></div>
       <div class="dash-row">
         <div style="display:flex;flex-direction:column;gap:14px">
         <div class="card">
@@ -839,10 +842,13 @@ input,select,textarea{font-family:var(--font)}
       <div id="simView-envio-saft" style="display:none"><div id="saftRoot"></div></div>
       <div id="simView-conciliacoes" style="display:none"><div id="concRoot"></div></div>
       <div id="simView-observatorio" style="display:none"><div id="rfRoot"></div></div>
+      <div id="simView-biblioteca" style="display:none"><div id="bibRoot"></div></div>
     </div>
 
     <!-- RENTABILIDADES -->
     <div id="page-gestao" class="page"><div id="gcConteudo"></div></div>
+    <div id="page-planeamento" class="page"><div id="plRoot"></div></div>
+    <div id="page-pedidos" class="page"><div style="margin-bottom:12px"><div class="card-title" style="font-size:15px">Pedidos e sugestões</div><div style="font-size:12px;color:var(--gray-400);margin-top:3px">Erros, sugestões e pedidos de desenvolvimento do CSFlow — todos veem a lista; o estado é atualizado pela gestão.</div></div><div id="pedRoot"></div></div>
     <div id="page-rentabilidades" class="page">
       <div class="filter-bar">
         <div style="font-size:12px;color:var(--gray-400)">Estudo de rentabilidade por colaborador, com base na sua carteira de clientes e respetivas avenças.</div>
@@ -1067,6 +1073,28 @@ input,select,textarea{font-family:var(--font)}
       </div>
     </div>
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalIrcPpc')">Cancelar</button><button class="btn btn-primary" onclick="simulateIrcPpc()">Simular</button></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalPpc3">
+  <div class="modal" style="max-width:620px">
+    <div class="modal-header"><div class="modal-title" id="ppc3Title">Teste ao 3.º pagamento por conta</div><button class="modal-close" onclick="closeModal('modalPpc3')">✕</button></div>
+    <div class="modal-body">
+      <input type="hidden" id="ppc3-cid"/>
+      <div style="font-size:12.5px;color:var(--gray-500);margin-bottom:12px">Art. 107.º do CIRC: o 3.º pagamento pode deixar de ser feito se o 1.º e o 2.º já cobrem o IRC que vai ser devido este ano. Preenche a estimativa do ano corrente.</div>
+      <div class="form-grid">
+        <div class="form-group full"><label class="form-label">Lucro tributável estimado do ano</label><input class="form-input" type="number" step="0.01" id="ppc3-lt" oninput="ppc3Calc()"/></div>
+        <div class="form-group"><label class="form-label">Prejuízos fiscais a deduzir</label><input class="form-input" type="number" step="0.01" id="ppc3-prej" oninput="ppc3Calc()"/><div style="font-size:10.5px;color:var(--gray-400);margin-top:3px">Limitados a 65% do lucro tributável</div></div>
+        <div class="form-group"><label class="form-label">Deduções à coleta</label><input class="form-input" type="number" step="0.01" id="ppc3-ded" oninput="ppc3Calc()"/><div style="font-size:10.5px;color:var(--gray-400);margin-top:3px">Benefícios fiscais, dupla tributação</div></div>
+        <div class="form-group"><label class="form-label">Retenções na fonte estimadas</label><input class="form-input" type="number" step="0.01" id="ppc3-ret" oninput="ppc3Calc()"/></div>
+        <div class="form-group"><label class="form-label">1.º + 2.º pagamentos efetuados</label><input class="form-input" type="number" step="0.01" id="ppc3-pago" oninput="ppc3Calc()"/></div>
+        <div class="form-group full"><label style="display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer"><input type="checkbox" id="ppc3-pme" onchange="ppc3Calc()"/> PME — taxa reduzida nos primeiros 50.000 € de matéria coletável</label></div>
+        <div class="form-group"><label class="form-label">Taxa normal (%)</label><input class="form-input" type="number" step="0.1" id="ppc3-tn" oninput="ppc3Calc()"/></div>
+        <div class="form-group"><label class="form-label">Taxa reduzida PME (%)</label><input class="form-input" type="number" step="0.1" id="ppc3-tr" oninput="ppc3Calc()"/></div>
+      </div>
+      <div id="ppc3Res" style="margin-top:14px"></div>
+    </div>
+    <div class="modal-foot" id="ppc3Foot"></div>
   </div>
 </div>
 
@@ -1582,7 +1610,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V103';
+const APP_VERSION='V106';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2184,6 +2212,9 @@ async function loadData(){
       else if(key.startsWith('tech:'))_techRows.push(value);
       else if(key.startsWith('occ:'))_occRows.push(value);
       else if(key.startsWith('authmap:'))AUTHMAP[key.slice(8)]=value;
+      else if(key.startsWith('bib:'))BIB[key.slice(4)]=value;
+      else if(key.startsWith('ped:'))PED[key.slice(4)]=value;
+      else if(key.startsWith('semana:'))SEMANA[key.slice(7)]=value;
       else if(key.startsWith('tele:'))TELE[key.slice(5)]=value;
       else if(key.startsWith('parceiro:'))PARCEIROS[key.slice(9)]=value;
       else if(key.startsWith('comissao:'))COMISSOES[key.slice(9)]=value;
@@ -2333,6 +2364,9 @@ function setupRealtime(){
           if(document.getElementById('page-clients').classList.contains('active'))renderAccessTable();
         }
         else if(key.startsWith('planomanual:')){manualPlans[value.id]=value;}
+        else if(key.startsWith('bib:')){BIB[key.slice(4)]=value;if(_simTab==='biblioteca')renderBiblioteca();}
+        else if(key.startsWith('semana:')){SEMANA[key.slice(7)]=value;plRefrescar();}
+        else if(key.startsWith('ped:')){PED[key.slice(4)]=value;pedBadge();if(document.getElementById('page-pedidos').classList.contains('active'))renderPedidos();}
         else if(key.startsWith('parceiro:')||key.startsWith('comissao:')||key.startsWith('pwliq:')){({parceiro:PARCEIROS,comissao:COMISSOES,pwliq:PWLIQ})[key.split(':')[0]][key.slice(key.indexOf(':')+1)]=value;if(document.getElementById('parcConteudo'))try{renderParceiros();}catch(e){}}
         else if(key==='outlook:estado')OUTLOOK=value;
         else if(key.startsWith('fat:')||key.startsWith('avhist:')){if(key.startsWith('fat:'))FAT[key.slice(4)]=value;else AVHIST[key.slice(7)]=value;if(document.getElementById('avConteudo'))try{renderAvencas();}catch(e){}}
@@ -2405,12 +2439,14 @@ function showPage(p,btn){
   document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
   if(btn)btn.classList.add('active');
-  const titles={gestao:'Gestão CS',dashboard:'Dashboard',clients:'Base de Dados',obligations:'Controlo de Declarações',salaries:'Salários',plans:'Planos Prestacionais',procedures:'Procedimentos',simuladores:'Ferramentas',rentabilidades:'Rentabilidades',peakwise:'Parceria Peakwise',crm:'CRM',onboarding:'Onboarding'};
+  const titles={gestao:'Gestão CS',dashboard:'Dashboard',clients:'Base de Dados',obligations:'Controlo de Declarações',salaries:'Salários',plans:'Planos Prestacionais',procedures:'Procedimentos',simuladores:'Ferramentas',rentabilidades:'Rentabilidades',peakwise:'Parceria Peakwise',crm:'CRM',onboarding:'Onboarding',pedidos:'Pedidos e sugestões',planeamento:'Planeamento semanal'};
   document.getElementById('tbTitle').textContent=titles[p]||p;
   const showSearch=['clients','obligations','salaries','procedures','onboarding','simuladores'].includes(p);
   document.getElementById('tbSearch').style.display=showSearch?'':'none';
   document.getElementById('tbFilters').style.display=showSearch?'flex':'none';
   if(p==='dashboard')renderDashboard();
+  if(p==='pedidos')renderPedidos();
+  if(p==='planeamento')plRenderPagina();
   if(p==='obligations')renderObligations();
   if(p==='salaries')renderSalaries();
   if(p==='plans')renderPlans();
@@ -2521,7 +2557,8 @@ function renderDeadlineListHTML(items,emptyMsg){
     </div>`;
   }).join('');
 }
-function renderDashboard(){
+function renderDashboard(){try{plRenderDash();}catch(e){console.warn(e);}
+  try{pedBadge();}catch(e){}
   if(alertsMonth===undefined){const t=new Date();alertsMonth=t.getMonth();alertsYear=t.getFullYear();}
   document.getElementById('statTotal').textContent=CLIENTS.length;
   document.getElementById('statDone').textContent=Object.values(oblData).filter(v=>v.status==='entregue').length;
@@ -3428,6 +3465,53 @@ function calcIrcPpc(coleta,ret,vn){
   const valor=base<=0?0:Math.ceil(base/3);
   return{temPagamento:true,valor,total:valor*3,enviados:[false,false,false]};
 }
+// ── V104: teste ao 3.º pagamento por conta (art. 107.º CIRC) ──
+const PPC3_TAXAS={2026:[19,15],2027:[18,15]};
+function ppc3Badge(cid,d){const t=d.teste3;
+  if(!t)return `<button class="btn btn-ghost" style="font-size:10.5px;padding:2px 8px;margin-top:2px" onclick="ppc3Abrir('${cid}')">🧪 Testar</button>`;
+  const lab=t.decisao==='suspenso'?'⏸ Suspenso':t.decisao==='pagar'?'✓ A pagar':(t.podeSuspender?'Pode suspender':'Devido');
+  const cor=t.decisao==='suspenso'||(!t.decisao&&t.podeSuspender)?'var(--green,#16a34a)':'#b45309';
+  return `<button onclick="ppc3Abrir('${cid}')" title="Teste ao 3.º pagamento (${t.data?new Date(t.data).toLocaleDateString('pt-PT'):''})" style="margin-top:2px;background:none;border:1px solid ${cor};color:${cor};border-radius:10px;font-size:10.5px;padding:1px 8px;cursor:pointer;font-weight:600">${lab}</button>`;}
+function ppc3Abrir(cid){const c=CLIENTS.find(x=>x.id===cid);const d=ircPpcData[cid+'_'+ircPpcYear];if(!c||!d||!d.resultado||!d.resultado.temPagamento)return;
+  const t=d.teste3||{};const tx=PPC3_TAXAS[ircPpcYear]||[19,15];const v=(id,x)=>{document.getElementById(id).value=(x==null||x==='')?'':x;};
+  document.getElementById('ppc3-cid').value=cid;document.getElementById('ppc3Title').textContent='Teste ao 3.º pagamento — '+c.name;
+  v('ppc3-lt',t.lt);v('ppc3-prej',t.prej);v('ppc3-ded',t.ded);v('ppc3-ret',t.ret);
+  v('ppc3-pago',t.pago!=null?t.pago:avR2(d.resultado.valor*2));
+  document.getElementById('ppc3-pme').checked=t.pme!=null?!!t.pme:true;v('ppc3-tn',t.tn!=null?t.tn:tx[0]);v('ppc3-tr',t.tr!=null?t.tr:tx[1]);
+  ppc3Calc();document.getElementById('modalPpc3').classList.add('open');}
+function ppc3Num(id){return parseFloat(document.getElementById(id).value)||0;}
+function ppc3Contas(){const cid=document.getElementById('ppc3-cid').value;const d=ircPpcData[cid+'_'+ircPpcYear];
+  const lt=ppc3Num('ppc3-lt'),prej=ppc3Num('ppc3-prej'),ded=ppc3Num('ppc3-ded'),ret=ppc3Num('ppc3-ret'),pago=ppc3Num('ppc3-pago');
+  const pme=document.getElementById('ppc3-pme').checked,tn=ppc3Num('ppc3-tn'),tr=ppc3Num('ppc3-tr');
+  const prejD=avR2(Math.min(Math.max(prej,0),Math.max(lt,0)*0.65));const mc=avR2(Math.max(lt-prejD,0));
+  const coleta=avR2(pme?Math.min(mc,50000)*tr/100+Math.max(mc-50000,0)*tn/100:mc*tn/100);
+  const imposto=avR2(Math.max(coleta-ded,0)-ret);const p3=d?d.resultado.valor:0;
+  const podeSuspender=pago>=imposto;const tolerancia=avR2(pago+0.2*p3);
+  return{cid,lt,prej,prejD,mc,ded,ret,pago,pme,tn,tr,coleta,imposto,p3,podeSuspender,margem:avR2(pago-imposto),tolerancia,preenchido:document.getElementById('ppc3-lt').value!==''};}
+function ppc3Calc(){const r=ppc3Contas();const box=document.getElementById('ppc3Res'),foot=document.getElementById('ppc3Foot');const e=avEur;
+  if(!r.preenchido){box.innerHTML='<div style="font-size:12.5px;color:var(--gray-400)">Indica o lucro tributável estimado para ver o resultado.</div>';
+    foot.innerHTML=`<button class="btn btn-ghost" onclick="closeModal('modalPpc3')">Fechar</button>`;return;}
+  const linha=(a,b,f)=>`<tr><td style="padding:4px 8px;border-right:1px solid var(--gray-200)${f?';font-weight:700':''}">${a}</td><td style="padding:4px 8px;text-align:right${f?';font-weight:700':''}">${b}</td></tr>`;
+  const curta=r.podeSuspender&&r.margem<Math.max(0.1*r.imposto,0.1*r.p3);
+  box.innerHTML=`<table style="width:100%;border-collapse:collapse;font-size:12.5px;border:1px solid var(--gray-200)">
+    ${linha('Matéria coletável'+(r.prejD?' (após '+e(r.prejD)+' de prejuízos)':''),e(r.mc))}
+    ${linha('Coleta estimada',e(r.coleta))}
+    ${r.ded?linha('Deduções à coleta','−'+e(r.ded)):''}${r.ret?linha('Retenções na fonte','−'+e(r.ret)):''}
+    ${linha('IRC estimado a pagar (antes dos PPC)',e(r.imposto),1)}
+    ${linha('1.º + 2.º pagamentos efetuados',e(r.pago))}
+    ${linha('3.º pagamento (valor normal)',e(r.p3))}</table>
+    <div style="margin-top:12px;padding:10px 12px;border-radius:10px;font-size:13px;${r.podeSuspender?'background:#ecfdf5;color:#065f46':'background:#fff7ed;color:#9a3412'}">
+    ${r.podeSuspender?'<b>Pode suspender o 3.º pagamento.</b> O já pago cobre o IRC estimado com '+e(r.margem)+' de margem.':'<b>O 3.º pagamento é devido.</b> O IRC estimado excede o já pago em '+e(-r.margem)+'.'}
+    ${curta?'<div style="margin-top:6px">⚠️ Margem curta: se o imposto real ficar acima de '+e(r.tolerancia)+' (já pago + 20% do 3.º pagamento), há juros compensatórios (art. 107.º, n.º 2).</div>':''}</div>
+    <div style="font-size:10.5px;color:var(--gray-400);margin-top:6px">Não inclui derrama municipal, derrama estadual nem tributações autónomas.</div>`;
+  foot.innerHTML=`<button class="btn btn-ghost" onclick="closeModal('modalPpc3')">Fechar</button>
+    <button class="btn btn-ghost" onclick="ppc3Guardar(null)">Guardar teste</button>
+    ${r.podeSuspender?`<button class="btn btn-primary" onclick="ppc3Guardar('suspenso')">Registar: suspender</button>`:''}
+    <button class="btn ${r.podeSuspender?'btn-ghost':'btn-primary'}" onclick="ppc3Guardar('pagar')">Registar: pagar</button>`;}
+function ppc3Guardar(decisao){const r=ppc3Contas();if(!r.preenchido){toast('Indica o lucro tributável estimado');return;}const key=r.cid+'_'+ircPpcYear;const d=ircPpcData[key];if(!d)return;
+  d.teste3={lt:r.lt,prej:r.prej,prejD:r.prejD,mc:r.mc,ded:r.ded,ret:r.ret,pago:r.pago,pme:r.pme,tn:r.tn,tr:r.tr,coleta:r.coleta,imposto:r.imposto,p3:r.p3,
+    podeSuspender:r.podeSuspender,margem:r.margem,tolerancia:r.tolerancia,decisao:decisao||((d.teste3||{}).decisao||null),data:new Date().toISOString(),por:(typeof parcUser==='function'?parcUser():'')};
+  kvUpsert('ircppc:'+key,d);closeModal('modalPpc3');renderIrcPpc();toast(decisao==='suspenso'?'Registado: 3.º pagamento suspenso':decisao==='pagar'?'Registado: 3.º pagamento a pagar':'Teste guardado');}
 function renderIrcPpc(){
   const lbl=document.getElementById('ircPpcYearLabel');
   if(lbl)lbl.textContent=ircPpcYear;
@@ -3463,6 +3547,7 @@ function renderIrcPpc(){
         payCells=[0,1,2].map(i=>`<div class="obl-cell" style="display:flex;flex-direction:column;align-items:center;gap:2px">
           <div style="font-weight:600;font-size:13px">${d.resultado.valor.toFixed(2)}€</div>
           <label style="font-size:10px;color:var(--gray-400);display:flex;align-items:center;gap:3px;cursor:pointer"><input type="checkbox" ${d.resultado.enviados[i]?'checked':''} onchange="toggleIrcPpcEnviado('${c.id}',${i},this.checked)"/> Enviado</label>
+          ${i===2?ppc3Badge(c.id,d):''}
         </div>`).join('');
       }
       const printCell=(d&&d.simulado)?`<div class="obl-cell" style="text-align:center"><button onclick="printIrcPpcComprovativo('${c.id}')" title="Imprimir Comprovativo" style="background:none;border:none;cursor:pointer;font-size:16px;padding:2px">🖨️</button></div>`:'<div class="obl-cell"></div>';
@@ -3561,6 +3646,13 @@ function printIrcPpcComprovativo(clientId){
     </table>
     <h3>Resultado da simulação</h3>
     ${resultHtml}
+    ${d.teste3&&d.resultado.temPagamento?(()=>{const t=d.teste3;const L=(a,b,f)=>`<tr><td style="border-right:1px solid #ccc;padding-right:8px${f?';font-weight:700':''}">${a}</td><td style="text-align:right${f?';font-weight:700':''}">${b}€</td></tr>`;
+      return `<h3>Teste ao 3.º pagamento por conta (art. 107.º do CIRC)</h3><table>
+      ${L('Lucro tributável estimado de '+ircPpcYear,fmt(t.lt))}${t.prejD?L('Prejuízos fiscais deduzidos',fmt(t.prejD)):''}${L('Matéria coletável estimada',fmt(t.mc))}
+      ${L('Coleta estimada ('+(t.pme?t.tr+'% até 50.000 € e '+t.tn+'% no excedente':t.tn+'%')+')',fmt(t.coleta))}${t.ded?L('Deduções à coleta',fmt(t.ded)):''}${t.ret?L('Retenções na fonte estimadas',fmt(t.ret)):''}
+      ${L('IRC estimado',fmt(t.imposto),1)}${L('1.º + 2.º pagamentos por conta efetuados',fmt(t.pago))}</table>
+      <p style="font-weight:600">${t.podeSuspender?'O montante já pago é igual ou superior ao imposto estimado: o 3.º pagamento por conta pode deixar de ser efetuado.':'O imposto estimado excede o montante já pago: o 3.º pagamento por conta é devido.'}${t.decisao==='suspenso'?' Decisão: suspender.':t.decisao==='pagar'?' Decisão: efetuar o pagamento.':''}</p>
+      <div style="font-size:11px;color:#666">Teste efetuado em ${new Date(t.data).toLocaleDateString('pt-PT')}. Não inclui derramas nem tributações autónomas.</div>`;})():''}
     <div style="margin-top:16px;font-size:11px;color:#666">Data de simulação: ${d.dataSimulacao?new Date(d.dataSimulacao).toLocaleDateString('pt-PT'):'—'}</div>
   </div>`;
   window.print();
@@ -6227,7 +6319,7 @@ function saveOnboardingChecklist(){
 function changeSimTab(tab,btn){
   if((tab==='envio-saft'||tab==='modelos-email')&&!isAdmin()){toast('Sem permissão');return;}
   _simTab=tab;setTimeout(()=>lnCabecalho('simuladores'),0);
-  ['irc-ppc','ss-ti','salario-liquido','extratos','m30','modelos-email','envio-saft','conciliacoes','observatorio'].forEach(t=>{const el=document.getElementById('simView-'+t);if(el)el.style.display=t===tab?'':'none';});
+  ['irc-ppc','ss-ti','salario-liquido','extratos','m30','modelos-email','envio-saft','conciliacoes','observatorio','biblioteca'].forEach(t=>{const el=document.getElementById('simView-'+t);if(el)el.style.display=t===tab?'':'none';});
   document.querySelectorAll('#page-simuladores .mod-tab').forEach(el=>el.classList.remove('active'));
   if(btn)btn.classList.add('active');
   if(tab==='envio-saft'){if(SAFT.online!==true)saftConnect();else renderSaftPage();}
@@ -6236,6 +6328,7 @@ function changeSimTab(tab,btn){
   if(tab==='m30')renderM30Page();
   if(tab==='conciliacoes')concAbrir();
   if(tab==='observatorio')rfAbrir();
+  if(tab==='biblioteca')renderBiblioteca();
 }
 
 // ── RETENÇÕES E MODELO 30 — núcleo de cálculo (V74) ──
@@ -8190,6 +8283,7 @@ window.onload=async function(){
 // Ao entrar pelo menu lateral em Base de Dados, Controlo de Declarações, Ferramentas e CRM aparece uma grelha de botões.
 // Cada botão abre o submenu existente (usa os mesmos separadores, agora escondidos). "← Retroceder" recua um nível.
 const LN_ICON={
+  book:'<path d="M4 4.5A2.5 2.5 0 0 1 6.5 2H20v17H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M4 21.5A2.5 2.5 0 0 1 6.5 19H20v3H6.5"/><path d="M9 7h7M9 11h5"/>',
   star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
   award:'<circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/><path d="M12 6.5v5M10 8.5h3a1 1 0 0 1 0 2h-2"/>',
   handshake:'<path d="M3 12l4-4 4 2 3-2 4 1 3 3"/><path d="M7 8l-4 4 6 6a2 2 0 0 0 3 0l6-6"/><path d="M11 14l2 2M13 12l2 2"/>',
@@ -8242,6 +8336,7 @@ const LN_MENUS={
     {id:'irc-ppc',nome:'IRC - PPC',desc:'Simulador de pagamentos por conta',icon:'calc',btn:()=>document.querySelector('#page-simuladores .mod-tab[onclick*="\'irc-ppc\'"]')},
     {id:'ss-ti',nome:'Seg. Social - Regime TI',desc:'Contribuições de trabalhadores independentes',icon:'shield',btn:()=>document.querySelector('#page-simuladores .mod-tab[onclick*="\'ss-ti\'"]')},
     {id:'salario-liquido',nome:'Salário Líquido',desc:'Do bruto ao líquido',icon:'wallet',btn:()=>document.querySelector('#page-simuladores .mod-tab[onclick*="\'salario-liquido\'"]')},
+    {id:'biblioteca',nome:'Biblioteca',desc:'Informação útil para consulta da equipa',icon:'book',abrir:()=>changeSimTab('biblioteca',null)},
     {id:'extratos',nome:'Extratos',desc:'Converter extratos bancários para o CentralGest',icon:'statement',btn:()=>document.querySelector('#page-simuladores .mod-tab[onclick*="\'extratos\'"]')},
     {id:'modelos-email',nome:'Modelos de email',desc:'Emails de passagem de contabilista e outros',icon:'mail',btn:()=>document.getElementById('simTabMail')},
     {id:'envio-saft',nome:'Envio SAFTs',desc:'Entrega dos ficheiros SAF-T',icon:'upload',btn:()=>document.getElementById('simTabSaft')},
@@ -8254,6 +8349,7 @@ const LN_MENUS={
     {id:'rentabilidades',nome:'Rentabilidades',desc:'Rentabilidade por colaborador e por grupo de clientes',icon:'chart',abrir:()=>gcAbrirPagina('rentabilidades','Rentabilidades')},
     {id:'avaliacoes',nome:'Avaliações',desc:'Avaliação de desempenho dos colaboradores',icon:'star',emBreve:true,abrir:()=>gcEmBreve('Avaliações','⭐','Aqui vai ficar o sistema de avaliações dos colaboradores que estamos a desenvolver.')},
     {id:'premios',nome:'Cálculo Prémios',desc:'Cálculo dos prémios dos colaboradores',icon:'award',emBreve:true,abrir:()=>gcEmBreve('Cálculo Prémios','🏆','Aqui vai ficar o cálculo dos prémios dos colaboradores, com a fórmula que vamos definir.')},
+    {id:'planeamento',nome:'Planeamento semanal',desc:'Tarefas da semana de cada colaborador',icon:'calendar',abrir:()=>gcAbrirPagina('planeamento','Planeamento semanal')},
     {id:'avencas',nome:'Avenças',desc:'Avenças dos clientes, verificação da faturação e histórico',icon:'coins',abrir:()=>avAbrirGestao()},
     {id:'parceiros',nome:'Parceiros',desc:'Parceiros que recomendam clientes e comissões a pagar',icon:'handshake',abrir:()=>parcAbrirGestao()},
     {id:'peakwise',nome:'Parceria Peakwise',desc:'Clientes da parceria e repartição mensal',icon:'people2',abrir:()=>gcAbrirPagina('peakwise','Parceria Peakwise')},
@@ -8881,6 +8977,222 @@ async function rfLixo(k){const l=await concGet('relfin_lixo:'+k);if(!l||!l.em)re
 async function rfRecuperar(k){const l=await rfLixo(k);if(!l||!l.rec)return null;await rfSet(k,l.rec);await db.from('conc_dados').delete().eq('key','relfin_lixo:'+k);return l.rec;}
 async function rfLimparLixo(){const L=await concList('relfin_lixo:');const lim=Date.now()-RF_LIXO_DIAS*864e5;
   for(const key of Object.keys(L)){const v=L[key];if(v&&v.em&&new Date(v.em).getTime()<lim)await db.from('conc_dados').delete().eq('key',key);}}
+
+
+// ══ V105 — BIBLIOTECA e PEDIDOS E SUGESTÕES ══
+// Dados em kv_store: 'bib:<id>' (entradas da Biblioteca) e 'ped:<id>' (pedidos). Nada é apagado: as entradas retiradas ficam com apagado:true.
+let BIB={},PED={};
+const BIB_CATS_BASE=['IVA','IRS','IRC','Segurança Social e RH','Procedimentos internos','Modelos e minutas','Links úteis'];
+let _bibCat='',_bibPesq='',_pedFiltro={tipo:'',estado:'abertos'};
+function x5Id(){return Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+function x5Esc(v){return String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function x5Quem(){return sessionStorage.getItem('csflow_user')||'—';}
+function x5Email(){return String(sessionStorage.getItem('csflow_ms_email')||'').toLowerCase();}
+function x5Data(d){if(!d)return'';const x=new Date(d);return isNaN(x)?'':x.toLocaleDateString('pt-PT');}
+function x5Modal(id,titulo,corpo,rodape,larg){let m=document.getElementById(id);if(!m){m=document.createElement('div');m.className='modal-overlay';m.id=id;document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:${larg||640}px"><div class="modal-header"><div class="modal-title">${titulo}</div><button class="modal-close" onclick="closeModal('${id}')">✕</button></div><div class="modal-body">${corpo}</div><div class="modal-foot">${rodape||''}</div></div>`;m.classList.add('open');return m;}
+// texto simples → HTML (parágrafos, **negrito**, listas com "- " e ligações)
+function x5Texto(t){const L=x5Esc(t||'').split('\n');let h='',lista=false;
+  const inl=s=>s.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank" rel="noopener">$1</a>');
+  L.forEach(l=>{const m=l.match(/^\s*[-•]\s+(.*)$/);if(m){if(!lista){h+='<ul style="margin:4px 0 8px 18px">';lista=true;}h+='<li>'+inl(m[1])+'</li>';return;}
+    if(lista){h+='</ul>';lista=false;}h+=l.trim()?'<p style="margin:0 0 8px">'+inl(l)+'</p>':'';});
+  if(lista)h+='</ul>';return h;}
+
+// ── BIBLIOTECA ──
+function bibPodeEditar(){return isAdmin()||isCoordenador();}
+function bibLista(){return Object.values(BIB).filter(b=>b&&b.id&&!b.apagado);}
+function bibCats(){const s=new Set(BIB_CATS_BASE);bibLista().forEach(b=>{if(b.categoria)s.add(b.categoria);});return[...s];}
+function bibNovo(b){return b.criadoEm&&(Date.now()-new Date(b.criadoEm).getTime())<15*864e5;}
+function renderBiblioteca(){const box=document.getElementById('bibRoot');if(!box)return;
+  const q=_bibPesq.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+  let L=bibLista().filter(b=>(!_bibCat||b.categoria===_bibCat)&&(!q||norm(b.titulo+' '+b.texto+' '+(b.etiquetas||[]).join(' ')+' '+b.url).includes(q)));
+  L.sort((a,b)=>String(a.categoria).localeCompare(String(b.categoria))||String(a.titulo).localeCompare(String(b.titulo)));
+  const cats=bibCats();const conta=c=>bibLista().filter(b=>b.categoria===c).length;
+  box.innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      <input class="form-input" style="max-width:320px" placeholder="🔍 Pesquisar na Biblioteca…" value="${x5Esc(_bibPesq)}" oninput="_bibPesq=this.value;renderBiblioteca();const e=document.querySelector('#bibRoot input');e.focus();e.setSelectionRange(e.value.length,e.value.length)"/>
+      ${bibPodeEditar()?`<button class="btn btn-primary" style="margin-left:auto" onclick="bibEditar('')">+ Nova entrada</button>`:''}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px">
+      <button class="prog-btn ${!_bibCat?'prog-btn-pri':''}" onclick="_bibCat='';renderBiblioteca()">Todas (${bibLista().length})</button>
+      ${cats.map(c=>`<button class="prog-btn ${_bibCat===c?'prog-btn-pri':''}" onclick="_bibCat=${x5Esc(JSON.stringify(c))};renderBiblioteca()">${x5Esc(c)} (${conta(c)})</button>`).join('')}</div>
+    ${L.length?`<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px">${L.map(b=>`
+      <div class="card" style="padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:5px" onclick="bibAbrir('${b.id}')">
+        <div style="display:flex;gap:8px;align-items:flex-start"><span style="font-size:18px">${b.tipo==='link'?'🔗':'📄'}</span>
+          <div style="flex:1;min-width:0"><div style="font-weight:600;color:var(--navy);font-size:13.5px">${x5Esc(b.titulo)} ${bibNovo(b)?'<span style="background:#dc2626;color:#fff;border-radius:8px;font-size:9.5px;padding:1px 6px;vertical-align:middle">NOVO</span>':''}</div>
+          <div style="font-size:11px;color:var(--gray-400)">${x5Esc(b.categoria||'')}${(b.etiquetas||[]).length?' · '+b.etiquetas.map(x5Esc).join(', '):''}</div></div></div>
+        ${b.tipo==='artigo'&&b.texto?`<div style="font-size:12px;color:var(--gray-500);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${x5Esc(b.texto.replace(/\*\*/g,'').slice(0,240))}</div>`:''}
+        <div style="font-size:10.5px;color:var(--gray-400);margin-top:auto">Atualizado ${x5Data(b.atualizadoEm||b.criadoEm)} por ${x5Esc(b.atualizadoPor||b.por||'')}</div>
+      </div>`).join('')}</div>`
+    :`<div class="empty-state"><div class="empty-icon">📚</div><div class="empty-title">${bibLista().length?'Nada encontrado':'A Biblioteca ainda está vazia'}</div><div>${bibLista().length?'Experimenta outra pesquisa ou categoria.':(bibPodeEditar()?'Começa por criar a primeira entrada.':'Ainda não há conteúdos.')}</div></div>`}`;}
+function bibAbrir(id){const b=BIB[id];if(!b)return;
+  if(b.tipo==='link'&&!bibPodeEditar()){window.open(b.url,'_blank','noopener');return;}
+  const corpo=`<div style="font-size:11.5px;color:var(--gray-400);margin-bottom:10px">${x5Esc(b.categoria||'')}${(b.etiquetas||[]).length?' · '+b.etiquetas.map(x5Esc).join(', '):''} · atualizado ${x5Data(b.atualizadoEm||b.criadoEm)} por ${x5Esc(b.atualizadoPor||b.por||'')}</div>
+    ${b.tipo==='link'?`<a class="btn btn-primary" href="${x5Esc(b.url)}" target="_blank" rel="noopener">Abrir ligação ↗</a>${b.texto?'<div style="margin-top:12px;font-size:13px;line-height:1.55">'+x5Texto(b.texto)+'</div>':''}`
+      :`<div style="font-size:13.5px;line-height:1.6">${x5Texto(b.texto)}</div>`}`;
+  x5Modal('modalBibVer',(b.tipo==='link'?'🔗 ':'📄 ')+x5Esc(b.titulo),corpo,
+    (bibPodeEditar()?`<button class="btn btn-ghost" style="margin-right:auto;color:#b91c1c" onclick="bibRetirar('${b.id}')">Retirar</button><button class="btn btn-ghost" onclick="closeModal('modalBibVer');bibEditar('${b.id}')">Editar</button>`:'')+`<button class="btn btn-primary" onclick="closeModal('modalBibVer')">Fechar</button>`,720);}
+function bibEditar(id){if(!bibPodeEditar()){toast('Sem permissão');return;}const b=id?BIB[id]:{tipo:'artigo',categoria:_bibCat||BIB_CATS_BASE[0],etiquetas:[]};
+  const corpo=`<input type="hidden" id="bibEdId" value="${x5Esc(id||'')}"/>
+    <div class="form-grid">
+      <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="bibEdTipo" onchange="document.getElementById('bibEdUrlBox').style.display=this.value==='link'?'':'none'">
+        <option value="artigo" ${b.tipo!=='link'?'selected':''}>📄 Artigo (texto no CSFlow)</option><option value="link" ${b.tipo==='link'?'selected':''}>🔗 Ligação (SharePoint, site…)</option></select></div>
+      <div class="form-group"><label class="form-label">Categoria</label><input class="form-input" id="bibEdCat" list="bibCatsList" value="${x5Esc(b.categoria||'')}"/><datalist id="bibCatsList">${bibCats().map(c=>`<option value="${x5Esc(c)}">`).join('')}</datalist></div>
+      <div class="form-group full"><label class="form-label">Título</label><input class="form-input" id="bibEdTit" value="${x5Esc(b.titulo||'')}"/></div>
+      <div class="form-group full" id="bibEdUrlBox" style="${b.tipo==='link'?'':'display:none'}"><label class="form-label">Endereço (link)</label><input class="form-input" id="bibEdUrl" placeholder="https://…" value="${x5Esc(b.url||'')}"/></div>
+      <div class="form-group full"><label class="form-label">Texto <span style="font-weight:400;color:var(--gray-400)">(para negrito usa **assim**; para listas começa a linha por "- ")</span></label><textarea class="form-input" id="bibEdTxt" rows="10" style="resize:vertical">${x5Esc(b.texto||'')}</textarea></div>
+      <div class="form-group full"><label class="form-label">Etiquetas <span style="font-weight:400;color:var(--gray-400)">(separadas por vírgulas)</span></label><input class="form-input" id="bibEdTags" value="${x5Esc((b.etiquetas||[]).join(', '))}"/></div>
+    </div>`;
+  x5Modal('modalBibEd',id?'Editar entrada':'Nova entrada na Biblioteca',corpo,`<button class="btn btn-ghost" onclick="closeModal('modalBibEd')">Cancelar</button><button class="btn btn-primary" onclick="bibGuardar()">Guardar</button>`,720);}
+function bibGuardar(){const v=id=>document.getElementById(id).value.trim();const id=v('bibEdId')||('b'+x5Id());const tipo=v('bibEdTipo');
+  const tit=v('bibEdTit'),cat=v('bibEdCat'),url=v('bibEdUrl'),txt=document.getElementById('bibEdTxt').value;
+  if(!tit){toast('Falta o título');return;}if(!cat){toast('Falta a categoria');return;}
+  if(tipo==='link'&&!/^https?:\/\//i.test(url)){toast('O link tem de começar por https://');return;}
+  const ant=BIB[id]||{};const agora=new Date().toISOString();
+  BIB[id]=Object.assign({},ant,{id,tipo,titulo:tit,categoria:cat,url:tipo==='link'?url:'',texto:txt,etiquetas:v('bibEdTags').split(',').map(x=>x.trim()).filter(Boolean),
+    criadoEm:ant.criadoEm||agora,por:ant.por||x5Quem(),atualizadoEm:agora,atualizadoPor:x5Quem()});
+  kvUpsert('bib:'+id,BIB[id]);closeModal('modalBibEd');renderBiblioteca();toast('Guardado na Biblioteca');}
+function bibRetirar(id){const b=BIB[id];if(!b)return;if(!confirm('Retirar "'+b.titulo+'" da Biblioteca?'))return;
+  b.apagado=true;b.apagadoEm=new Date().toISOString();b.apagadoPor=x5Quem();kvUpsert('bib:'+id,b);closeModal('modalBibVer');renderBiblioteca();toast('Retirado');}
+
+// ── PEDIDOS E SUGESTÕES ──
+const PED_TIPOS={erro:['🐞','Erro'],sugestao:['💡','Sugestão'],desenv:['🛠️','Pedido de desenvolvimento']};
+const PED_ESTADOS={novo:['Novo','#2563eb'],analise:['Em análise','#7c3aed'],planeado:['Planeado','#0891b2'],desenv:['Em desenvolvimento','#d97706'],concluido:['Concluído','#16a34a'],naoavanca:['Não avança','#6b7280']};
+const PED_URG={baixa:'Baixa',media:'Média',alta:'Alta'};
+const PED_MODULOS=['Geral','Dashboard','Base de Dados','Controlo de Declarações','Salários','Planos Prestacionais','Procedimentos','Ferramentas','Biblioteca','Gestão CS','CRM','Onboarding','Outro'];
+function pedLista(){return Object.values(PED).filter(p=>p&&p.id&&!p.apagado);}
+function pedNovos(){return pedLista().filter(p=>p.estado==='novo').length;}
+function pedBadge(){const b=document.getElementById('navPedBadge');if(!b)return;const n=isAdmin()?pedNovos():0;b.textContent=n;b.style.display=n?'':'none';}
+function renderPedidos(){pedBadge();const box=document.getElementById('pedRoot');if(!box)return;const f=_pedFiltro;
+  let L=pedLista().filter(p=>(!f.tipo||p.tipo===f.tipo)&&(f.estado==='todos'||(f.estado==='abertos'?!['concluido','naoavanca'].includes(p.estado):p.estado===f.estado)));
+  L.sort((a,b)=>String(b.criadoEm).localeCompare(String(a.criadoEm)));
+  const sel=(id,ops,val)=>`<select class="form-select" style="width:auto" onchange="_pedFiltro.${id}=this.value;renderPedidos()">${ops.map(([k,t])=>`<option value="${k}" ${val===k?'selected':''}>${t}</option>`).join('')}</select>`;
+  box.innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px">
+      ${sel('tipo',[['','Todos os tipos']].concat(Object.entries(PED_TIPOS).map(([k,v])=>[k,v[0]+' '+v[1]])),f.tipo)}
+      ${sel('estado',[['abertos','Em aberto'],['todos','Todos os estados']].concat(Object.entries(PED_ESTADOS).map(([k,v])=>[k,v[0]])),f.estado)}
+      <button class="btn btn-primary" style="margin-left:auto" onclick="pedEditar('')">+ Novo pedido</button></div>
+    ${L.length?`<div class="obl-table"><div class="obl-head" style="grid-template-columns:34px 1.6fr 1fr 80px 130px 110px 90px">
+      <div class="obl-head-cell"></div><div class="obl-head-cell">Pedido</div><div class="obl-head-cell">Módulo</div><div class="obl-head-cell">Urgência</div><div class="obl-head-cell">Estado</div><div class="obl-head-cell">Por</div><div class="obl-head-cell">Data</div></div>
+      ${L.map(p=>{const e=PED_ESTADOS[p.estado]||PED_ESTADOS.novo;return`<div class="obl-row" style="grid-template-columns:34px 1.6fr 1fr 80px 130px 110px 90px;cursor:pointer" onclick="pedAbrir('${p.id}')">
+        <div class="obl-cell" title="${(PED_TIPOS[p.tipo]||['',''])[1]}">${(PED_TIPOS[p.tipo]||['•'])[0]}</div>
+        <div class="obl-cell" style="font-weight:500;color:var(--navy)">${x5Esc(p.titulo)}${p.resposta?' <span title="Tem resposta" style="color:var(--gray-400)">💬</span>':''}</div>
+        <div class="obl-cell" style="font-size:12px">${x5Esc(p.modulo||'')}</div><div class="obl-cell" style="font-size:12px">${PED_URG[p.urgencia]||''}</div>
+        <div class="obl-cell"><span style="border:1px solid ${e[1]};color:${e[1]};border-radius:10px;padding:1px 8px;font-size:11px;font-weight:600">${e[0]}${p.estado==='concluido'&&p.versao?' · '+x5Esc(p.versao):''}</span></div>
+        <div class="obl-cell" style="font-size:12px">${x5Esc(p.por||'')}</div><div class="obl-cell" style="font-size:12px">${x5Data(p.criadoEm)}</div></div>`;}).join('')}</div>`
+    :`<div class="empty-state"><div class="empty-icon">💡</div><div class="empty-title">Sem pedidos ${f.estado==='abertos'?'em aberto':''}</div><div>Usa "+ Novo pedido" para registar um erro, uma sugestão ou um pedido de desenvolvimento.</div></div>`}`;}
+function pedPodeEditar(p){return isAdmin()||(p&&p.email&&p.email===x5Email());}
+function pedEditar(id){const p=id?PED[id]:{tipo:'sugestao',modulo:'Geral',urgencia:'media'};if(id&&!pedPodeEditar(p)){toast('Só quem criou o pedido o pode editar');return;}
+  const ops=(o,v)=>Object.entries(o).map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${Array.isArray(t)?t[0]+' '+t[1]:t}</option>`).join('');
+  const corpo=`<input type="hidden" id="pedEdId" value="${x5Esc(id||'')}"/><div class="form-grid">
+    <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="pedEdTipo">${ops(PED_TIPOS,p.tipo)}</select></div>
+    <div class="form-group"><label class="form-label">Urgência</label><select class="form-select" id="pedEdUrg">${ops(PED_URG,p.urgencia)}</select></div>
+    <div class="form-group full"><label class="form-label">Módulo do CSFlow</label><select class="form-select" id="pedEdMod">${PED_MODULOS.map(m=>`<option ${p.modulo===m?'selected':''}>${m}</option>`).join('')}</select></div>
+    <div class="form-group full"><label class="form-label">Título</label><input class="form-input" id="pedEdTit" value="${x5Esc(p.titulo||'')}" placeholder="Resumo numa frase"/></div>
+    <div class="form-group full"><label class="form-label">Descrição</label><textarea class="form-input" id="pedEdDesc" rows="7" style="resize:vertical" placeholder="O que acontece / o que gostavas que existisse">${x5Esc(p.descricao||'')}</textarea></div>
+    <div class="form-group full"><label class="form-label">Link para print ou ficheiro <span style="font-weight:400;color:var(--gray-400)">(opcional, por exemplo do SharePoint)</span></label><input class="form-input" id="pedEdLink" value="${x5Esc(p.link||'')}" placeholder="https://…"/></div></div>`;
+  x5Modal('modalPedEd',id?'Editar pedido':'Novo pedido',corpo,`<button class="btn btn-ghost" onclick="closeModal('modalPedEd')">Cancelar</button><button class="btn btn-primary" onclick="pedGuardar()">Guardar</button>`);}
+function pedGuardar(){const v=id=>document.getElementById(id).value.trim();const id=v('pedEdId')||('p'+x5Id());
+  if(!v('pedEdTit')){toast('Falta o título');return;}const link=v('pedEdLink');if(link&&!/^https?:\/\//i.test(link)){toast('O link tem de começar por https://');return;}
+  const ant=PED[id]||{};const agora=new Date().toISOString();
+  PED[id]=Object.assign({},ant,{id,tipo:v('pedEdTipo'),urgencia:v('pedEdUrg'),modulo:v('pedEdMod'),titulo:v('pedEdTit'),descricao:document.getElementById('pedEdDesc').value,link,
+    estado:ant.estado||'novo',por:ant.por||x5Quem(),email:ant.email||x5Email(),criadoEm:ant.criadoEm||agora,atualizadoEm:agora});
+  kvUpsert('ped:'+id,PED[id]);closeModal('modalPedEd');renderPedidos();toast(ant.id?'Pedido atualizado':'Pedido registado — obrigado!');}
+function pedAbrir(id){const p=PED[id];if(!p)return;const e=PED_ESTADOS[p.estado]||PED_ESTADOS.novo;
+  const corpo=`<div style="font-size:11.5px;color:var(--gray-400);margin-bottom:10px">${(PED_TIPOS[p.tipo]||['',''])[0]} ${(PED_TIPOS[p.tipo]||['',''])[1]} · ${x5Esc(p.modulo||'')} · urgência ${PED_URG[p.urgencia]||''} · ${x5Esc(p.por||'')}, ${x5Data(p.criadoEm)}</div>
+    <div style="font-size:13.5px;line-height:1.55;margin-bottom:10px">${x5Texto(p.descricao)||'<span style="color:var(--gray-400)">Sem descrição</span>'}</div>
+    ${p.link?`<div style="margin-bottom:10px"><a href="${x5Esc(p.link)}" target="_blank" rel="noopener">📎 Abrir anexo ↗</a></div>`:''}
+    <div style="border-top:1px solid var(--gray-200);padding-top:10px;margin-top:6px">
+    ${isAdmin()?`<div class="form-grid"><div class="form-group"><label class="form-label">Estado</label><select class="form-select" id="pedAdmEst">${Object.entries(PED_ESTADOS).map(([k,t])=>`<option value="${k}" ${p.estado===k?'selected':''}>${t[0]}</option>`).join('')}</select></div>
+      <div class="form-group"><label class="form-label">Versão (se concluído)</label><input class="form-input" id="pedAdmVer" value="${x5Esc(p.versao||'')}" placeholder="ex.: V105"/></div>
+      <div class="form-group full"><label class="form-label">Resposta</label><textarea class="form-input" id="pedAdmResp" rows="3" style="resize:vertical">${x5Esc(p.resposta||'')}</textarea></div></div>`
+    :`<div style="font-size:12.5px"><b>Estado:</b> <span style="color:${e[1]};font-weight:600">${e[0]}</span>${p.versao?' · '+x5Esc(p.versao):''}</div>${p.resposta?`<div style="margin-top:8px;font-size:13px;background:var(--gray-50);border-radius:8px;padding:8px 10px"><b>Resposta:</b> ${x5Texto(p.resposta)}</div>`:''}`}</div>`;
+  x5Modal('modalPedVer',x5Esc(p.titulo),corpo,
+    (pedPodeEditar(p)?`<button class="btn btn-ghost" style="margin-right:auto" onclick="closeModal('modalPedVer');pedEditar('${p.id}')">Editar</button>`:'')+
+    (isAdmin()?`<button class="btn btn-primary" onclick="pedAdmGuardar('${p.id}')">Guardar</button>`:`<button class="btn btn-primary" onclick="closeModal('modalPedVer')">Fechar</button>`),680);}
+function pedAdmGuardar(id){const p=PED[id];if(!p||!isAdmin())return;const est=document.getElementById('pedAdmEst').value;
+  if(est!==p.estado)(p.historico=p.historico||[]).push({de:p.estado,para:est,em:new Date().toISOString(),por:x5Quem()});
+  p.estado=est;p.versao=document.getElementById('pedAdmVer').value.trim();p.resposta=document.getElementById('pedAdmResp').value;p.atualizadoEm=new Date().toISOString();
+  kvUpsert('ped:'+id,p);closeModal('modalPedVer');renderPedidos();toast('Pedido atualizado');}
+
+// ══ V106 — PLANEAMENTO SEMANAL ══
+// kv_store 'semana:<técnico>:<segunda-feira AAAA-MM-DD>' → {tarefas:[{id,dia(0-4),texto,cliente,tipo,feito,transitou}],atualizadoEm,por}
+let SEMANA={};
+const PL_TIPOS={obrigacao:['📋','Obrigação','#2563eb'],contab:['📒','Contabilidade / fecho','#0f766e'],reuniao:['👥','Reunião','#7c3aed'],interno:['🏢','Interno','#6b7280'],ausencia:['🌴','Ausência / férias','#d97706']};
+const PL_DIAS=['Segunda','Terça','Quarta','Quinta','Sexta'];
+let _plPessoa='',_plSeg='',_plDashSeg='';
+function plIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');}
+function plSegunda(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return plIso(x);}
+function plSoma(iso,dias){const[y,m,d]=iso.split('-').map(Number);const x=new Date(y,m-1,d+dias);return plIso(x);}
+function plDataDia(seg,i){const[y,m,d]=seg.split('-').map(Number);return new Date(y,m-1,d+i);}
+function plMeuTec(){const u=(sessionStorage.getItem('csflow_user')||'').toLowerCase();const t=TECHNICIANS.find(t=>String(t.name).toLowerCase()===u);return t?t.id:'';}
+function plGestor(){return typeof isGestaoCS==='function'&&isGestaoCS();}
+function plPodeEditar(tec){return plGestor()||(tec&&tec===plMeuTec());}
+function plChave(tec,seg){return 'semana:'+tec+':'+seg;}
+function plSem(tec,seg){return SEMANA[tec+':'+seg]||{tarefas:[]};}
+function plGuardar(tec,seg,S){S.atualizadoEm=new Date().toISOString();S.por=x5Quem();SEMANA[tec+':'+seg]=S;kvUpsert(plChave(tec,seg),S);plRefrescar();}
+function plRefrescar(){if(document.getElementById('plRoot'))plRenderPagina();if(document.getElementById('plDash'))plRenderDash();}
+function plTituloSemana(seg){const a=plDataDia(seg,0),b=plDataDia(seg,4);const f=d=>d.getDate()+' '+MONTHS_PT[d.getMonth()].slice(0,3).toLowerCase();return 'Semana de '+f(a)+' a '+f(b)+' '+b.getFullYear();}
+// Grelha de uma semana (usada na página da gestão e no dashboard)
+function plGrelha(tec,seg,ctx){const S=plSem(tec,seg);const ed=plPodeEditar(tec);const hoje=plIso(new Date());
+  return `<div class="pl-grid">${PL_DIAS.map((nome,i)=>{const dt=plDataDia(seg,i);const iso=plIso(dt);
+    const L=S.tarefas.filter(t=>t.dia===i);
+    return `<div class="pl-dia ${iso===hoje?'pl-hoje':''}"><div class="pl-dia-h"><span>${nome}</span><span style="color:var(--gray-400);font-weight:500">${dt.getDate()}/${dt.getMonth()+1}</span></div>
+      ${L.map(t=>{const tp=PL_TIPOS[t.tipo]||PL_TIPOS.interno;const cli=t.cliente?CLIENTS.find(c=>c.id===t.cliente):null;
+        return `<div class="pl-tar ${t.feito?'pl-feito':''}" style="border-left-color:${tp[2]}">
+          <label style="display:flex;gap:6px;align-items:flex-start;cursor:${ed?'pointer':'default'}"><input type="checkbox" ${t.feito?'checked':''} ${ed?'':'disabled'} onchange="plFeito('${tec}','${seg}','${t.id}',this.checked)" style="margin-top:2px"/>
+          <span style="flex:1;min-width:0"><span class="pl-txt">${tp[0]} ${x5Esc(t.texto)}</span>${cli?`<span class="pl-cli">${x5Esc(cli.name)}</span>`:''}${t.transitou?'<span class="pl-cli" title="Veio da semana anterior">↪ transitou</span>':''}</span></label>
+          ${ed?`<button class="pl-x" title="Editar" onclick="plEditar('${tec}','${seg}','${t.id}',${i})">✎</button>`:''}</div>`;}).join('')}
+      ${ed?`<button class="pl-add" onclick="plEditar('${tec}','${seg}','',${i})">+ tarefa</button>`:''}
+      ${!L.length&&!ed?'<div style="font-size:11px;color:var(--gray-300);padding:4px">—</div>':''}</div>`;}).join('')}</div>`;}
+function plBarra(seg,ctx,tec){const ed=plPodeEditar(tec);const ant=plSem(tec,plSoma(seg,-7)).tarefas.filter(t=>!t.feito).length;
+  return `<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
+    <button class="prog-btn" onclick="${ctx}=plSoma(${ctx},-7);plRefrescar()">‹</button>
+    <button class="prog-btn ${seg===plSegunda(new Date())?'prog-btn-pri':''}" onclick="${ctx}=plSegunda(new Date());plRefrescar()">Esta semana</button>
+    <button class="prog-btn" onclick="${ctx}=plSoma(${ctx},7);plRefrescar()">›</button>
+    <span style="font-size:12.5px;font-weight:600;color:var(--navy);margin-left:4px">${plTituloSemana(seg)}</span>
+    ${ed?`<span style="margin-left:auto;display:flex;gap:6px">${ant?`<button class="prog-btn" onclick="plTransitar('${tec}','${seg}')" title="Copia para esta semana as tarefas por fazer da semana anterior">↪ Pendentes da semana anterior (${ant})</button>`:''}
+      <button class="prog-btn" onclick="plPrazos('${tec}','${seg}')" title="Acrescenta os prazos fiscais desta semana">📋 Prazos da semana</button></span>`:''}</div>`;}
+function plRenderPagina(){const box=document.getElementById('plRoot');if(!box)return;
+  if(!_plSeg)_plSeg=plSegunda(new Date());if(!_plPessoa)_plPessoa=plMeuTec()||(TECHNICIANS[0]||{}).id||'';
+  const S=plSem(_plPessoa,_plSeg);const feitas=S.tarefas.filter(t=>t.feito).length;
+  box.innerHTML=`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+      <label style="font-size:12.5px;color:var(--gray-500)">Colaborador</label>
+      <select class="form-select" style="width:auto" onchange="_plPessoa=this.value;plRenderPagina()">${TECHNICIANS.map(t=>`<option value="${t.id}" ${t.id===_plPessoa?'selected':''}>${x5Esc(t.name)}</option>`).join('')}</select>
+      <span style="font-size:12px;color:var(--gray-400)">${S.tarefas.length?feitas+' de '+S.tarefas.length+' tarefas feitas':'Sem tarefas nesta semana'}</span></div>
+    <div class="card" style="padding:12px 14px">${plBarra(_plSeg,'_plSeg',_plPessoa)}<div style="margin-top:10px">${plGrelha(_plPessoa,_plSeg,'pag')}</div></div>`;}
+function plRenderDash(){const box=document.getElementById('plDash');if(!box)return;const tec=plMeuTec();
+  if(!tec){box.innerHTML='<div style="font-size:12px;color:var(--gray-400);padding:6px 2px">O teu utilizador não está associado a um técnico, por isso não há planeamento para mostrar.</div>';return;}
+  if(!_plDashSeg)_plDashSeg=plSegunda(new Date());
+  box.innerHTML=plBarra(_plDashSeg,'_plDashSeg',tec)+'<div style="margin-top:8px">'+plGrelha(tec,_plDashSeg,'dash')+'</div>';}
+function plEditar(tec,seg,id,dia){if(!plPodeEditar(tec)){toast('Sem permissão');return;}const S=plSem(tec,seg);const t=id?S.tarefas.find(x=>x.id===id):{dia,tipo:'contab',texto:'',cliente:''};if(!t)return;
+  const cl=CLIENTS.filter(c=>!(typeof cliArquivado==='function'&&cliArquivado(c))).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+  const corpo=`<div class="form-grid">
+    <div class="form-group"><label class="form-label">Dia</label><select class="form-select" id="plEdDia">${PL_DIAS.map((n,i)=>{const d=plDataDia(seg,i);return`<option value="${i}" ${t.dia===i?'selected':''}>${n} ${d.getDate()}/${d.getMonth()+1}</option>`;}).join('')}</select></div>
+    <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="plEdTipo">${Object.entries(PL_TIPOS).map(([k,v])=>`<option value="${k}" ${t.tipo===k?'selected':''}>${v[0]} ${v[1]}</option>`).join('')}</select></div>
+    <div class="form-group full"><label class="form-label">Tarefa</label><input class="form-input" id="plEdTxt" value="${x5Esc(t.texto)}" placeholder="O que vai ser feito"/></div>
+    <div class="form-group full"><label class="form-label">Cliente <span style="font-weight:400;color:var(--gray-400)">(opcional)</span></label><select class="form-select" id="plEdCli"><option value="">—</option>${cl.map(c=>`<option value="${c.id}" ${t.cliente===c.id?'selected':''}>${x5Esc(c.id+' · '+c.name)}</option>`).join('')}</select></div></div>`;
+  x5Modal('modalPlEd',id?'Editar tarefa':'Nova tarefa',corpo,(id?`<button class="btn btn-ghost" style="margin-right:auto;color:#b91c1c" onclick="plApagar('${tec}','${seg}','${id}')">Apagar</button>`:'')+
+    `<button class="btn btn-ghost" onclick="closeModal('modalPlEd')">Cancelar</button><button class="btn btn-primary" onclick="plGuardarTarefa('${tec}','${seg}','${id}')">Guardar</button>`,520);
+  setTimeout(()=>{const e=document.getElementById('plEdTxt');if(e)e.focus();},50);}
+function plGuardarTarefa(tec,seg,id){const txt=document.getElementById('plEdTxt').value.trim();if(!txt){toast('Escreve a tarefa');return;}
+  const S=JSON.parse(JSON.stringify(plSem(tec,seg)));const v={dia:+document.getElementById('plEdDia').value,tipo:document.getElementById('plEdTipo').value,texto:txt,cliente:document.getElementById('plEdCli').value};
+  if(id){const t=S.tarefas.find(x=>x.id===id);if(t)Object.assign(t,v);}else S.tarefas.push(Object.assign({id:'t'+x5Id(),feito:false},v));
+  closeModal('modalPlEd');plGuardar(tec,seg,S);}
+function plApagar(tec,seg,id){if(!confirm('Apagar esta tarefa?'))return;const S=JSON.parse(JSON.stringify(plSem(tec,seg)));S.tarefas=S.tarefas.filter(x=>x.id!==id);closeModal('modalPlEd');plGuardar(tec,seg,S);}
+function plFeito(tec,seg,id,v){if(!plPodeEditar(tec))return;const S=JSON.parse(JSON.stringify(plSem(tec,seg)));const t=S.tarefas.find(x=>x.id===id);if(!t)return;t.feito=v;if(v)t.feitoEm=new Date().toISOString();plGuardar(tec,seg,S);}
+// Copia as tarefas por fazer da semana anterior (a anterior fica igual; as copiadas ficam marcadas "transitou")
+function plTransitar(tec,seg){const ant=plSem(tec,plSoma(seg,-7)).tarefas.filter(t=>!t.feito);if(!ant.length)return;
+  const S=JSON.parse(JSON.stringify(plSem(tec,seg)));const ja=new Set(S.tarefas.map(t=>t.origem||''));let n=0;
+  ant.forEach(t=>{if(ja.has(t.id))return;S.tarefas.push({id:'t'+x5Id(),dia:t.dia,tipo:t.tipo,texto:t.texto,cliente:t.cliente||'',feito:false,transitou:true,origem:t.id});n++;});
+  if(!n){toast('As pendentes já foram trazidas');return;}plGuardar(tec,seg,S);toast(n+' tarefa(s) trazida(s) da semana anterior');}
+// Prazos fiscais da semana (os mesmos do calendário do dashboard)
+function plPrazos(tec,seg){const S=JSON.parse(JSON.stringify(plSem(tec,seg)));const novos=[];const vistos=new Set();
+  for(let i=0;i<5;i++){const d=plDataDia(seg,i);const k=d.getFullYear()+'-'+d.getMonth();if(vistos.has(k))continue;vistos.add(k);
+    ['entrega','pagamento'].forEach(f=>{let r;try{r=buildMonthDeadlineList(d.getFullYear(),d.getMonth(),f);}catch(e){return;}
+      (r.list||[]).forEach(x=>{const dt=new Date(x.date);const off=Math.round((new Date(dt.getFullYear(),dt.getMonth(),dt.getDate())-plDataDia(seg,0))/864e5);if(off<0||off>4)return;
+        const txt=x.name+' — '+(f==='entrega'?'prazo de entrega':'prazo de pagamento');
+        if(S.tarefas.some(t=>t.dia===off&&t.texto===txt)||novos.some(t=>t.dia===off&&t.texto===txt))return;novos.push({id:'t'+x5Id(),dia:off,tipo:'obrigacao',texto:txt,cliente:'',feito:false});});});}
+  if(!novos.length){toast('Não há prazos fiscais nesta semana (ou já estão no planeamento)');return;}
+  S.tarefas=S.tarefas.concat(novos);plGuardar(tec,seg,S);toast(novos.length+' prazo(s) acrescentado(s)');}
 
 </script>
 </body>
