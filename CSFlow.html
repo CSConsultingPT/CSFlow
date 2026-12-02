@@ -1610,7 +1610,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V106';
+const APP_VERSION='V107';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -9123,7 +9123,13 @@ function plIso(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'
 function plSegunda(d){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());const w=(x.getDay()+6)%7;x.setDate(x.getDate()-w);return plIso(x);}
 function plSoma(iso,dias){const[y,m,d]=iso.split('-').map(Number);const x=new Date(y,m-1,d+dias);return plIso(x);}
 function plDataDia(seg,i){const[y,m,d]=seg.split('-').map(Number);return new Date(y,m-1,d+i);}
-function plMeuTec(){const u=(sessionStorage.getItem('csflow_user')||'').toLowerCase();const t=TECHNICIANS.find(t=>String(t.name).toLowerCase()===u);return t?t.id:'';}
+function plNorm(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();}
+// Encontra o técnico do utilizador: nome igual, depois primeiro nome, depois o início do email (ruben.cruz@… → ruben)
+function plMeuTec(){const u=plNorm(sessionStorage.getItem('csflow_user'));const em=plNorm(sessionStorage.getItem('csflow_ms_email')).split('@')[0];
+  const T=TECHNICIANS.filter(t=>t&&t.id);let t=T.find(t=>plNorm(t.name)===u)||T.find(t=>plNorm(t.email)&&plNorm(t.email)===plNorm(sessionStorage.getItem('csflow_ms_email')));
+  if(!t&&u){const p1=u.split(/\s+/)[0];const c=T.filter(t=>plNorm(t.name).split(/\s+/)[0]===p1);if(c.length===1)t=c[0];}
+  if(!t&&em){const p1=em.split(/[._-]/)[0];const c=T.filter(t=>plNorm(t.id)===p1||plNorm(t.name).split(/\s+/)[0]===p1);if(c.length===1)t=c[0];}
+  return t?t.id:'';}
 function plGestor(){return typeof isGestaoCS==='function'&&isGestaoCS();}
 function plPodeEditar(tec){return plGestor()||(tec&&tec===plMeuTec());}
 function plChave(tec,seg){return 'semana:'+tec+':'+seg;}
