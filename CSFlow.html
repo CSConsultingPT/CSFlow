@@ -1610,7 +1610,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V108';
+const APP_VERSION='V109';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2921,9 +2921,9 @@ function toggleSelect(id,checked){if(checked)selectedClients.add(id);else select
 function toggleSelectAll(checked){getFilteredClients().forEach(c=>{if(checked)selectedClients.add(c.id);else selectedClients.delete(c.id);});renderClients();updateBulkBar();}
 function updateBulkBar(){const b=document.getElementById('bulkBar');if(selectedClients.size>0){b.classList.add('visible');document.getElementById('bulkCount').textContent=selectedClients.size+' selecionados';}else b.classList.remove('visible');}
 function clearSelection(){selectedClients.clear();renderClients();updateBulkBar();}
-function copyPass(id,btn){const c=CLIENTS.find(x=>x.id===id);if(!c||!c.passAT){toast('Sem senha registada');return;}navigator.clipboard.writeText(c.passAT).then(()=>{btn.textContent='✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);});}
-function copyActiveATPass(id,btn){const c=CLIENTS.find(x=>x.id===id);if(!c){toast('Cliente não encontrado');return;}const cred=getActiveATCred(c);if(!cred.pass){toast('Sem senha registada');return;}navigator.clipboard.writeText(cred.pass).then(()=>{btn.textContent='✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);});}
-function copyActiveSSPass(id,btn){const c=CLIENTS.find(x=>x.id===id);if(!c){toast('Cliente não encontrado');return;}const cred=getActiveSSCred(c);if(!cred.pass){toast('Sem senha registada');return;}navigator.clipboard.writeText(cred.pass).then(()=>{btn.textContent='✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);});}
+function copyPass(id,btn){const c=cliPorId(id);if(!c||!c.passAT){toast('Sem senha registada');return;}navigator.clipboard.writeText(c.passAT).then(()=>{btn.textContent='✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);});}
+function copyActiveATPass(id,btn){const c=cliPorId(id);if(!c){toast('Cliente não encontrado');return;}const cred=getActiveATCred(c);if(!cred.pass){toast('Sem senha registada');return;}navigator.clipboard.writeText(cred.pass).then(()=>{btn.textContent='✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);});}
+function copyActiveSSPass(id,btn){const c=cliPorId(id);if(!c){toast('Cliente não encontrado');return;}const cred=getActiveSSCred(c);if(!cred.pass){toast('Sem senha registada');return;}navigator.clipboard.writeText(cred.pass).then(()=>{btn.textContent='✓';btn.classList.add('copied');setTimeout(()=>{btn.textContent='Copiar';btn.classList.remove('copied');},2000);});}
 function copyText(t,msg){navigator.clipboard.writeText(t).then(()=>toast(msg||'Copiado')).catch(()=>toast('Erro ao copiar'));}
 
 function toggleIrsField(){
@@ -4224,7 +4224,7 @@ function renderIrsClients(){
   const G='grid-template-columns:50px 1fr 110px 1fr;padding:0 12px';
   body.innerHTML=info+list.map(c=>{
     const ag=getAgregado(c.id);
-    const sp1Pass=ag.sp1pass||'';
+    const sp1Pass=irsSenhaSP1(c);
     let rows=`
       <div id="irsAg-${c.id}" style="border:1px solid ${_irsEdit===c.id?'var(--accent)':'var(--gray-200)'};border-radius:10px;margin-bottom:14px;overflow:hidden;background:#fff">
         <div style="background:var(--accent-light);padding:8px 14px;font-size:12px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:8px">
@@ -4238,7 +4238,7 @@ function renderIrsClients(){
           <div class="tbl-cell"><span class="id-badge">SP1</span></div>
           <div class="tbl-cell" style="font-weight:500">${c.name}</div>
           <div class="tbl-cell" style="font-family:monospace;font-size:11px;color:var(--gray-400)">${c.nif}</div>
-          <div class="tbl-cell"><input class="obs-input" placeholder="Password Portal Finanças" value="${sp1Pass.replace(/"/g,'&quot;')}" onchange="setAgregadoField('${c.id}','sp1pass',this.value)"/></div>
+          <div class="tbl-cell" style="display:flex;gap:6px;align-items:center">${sp1Pass?`<button class="copy-btn" onclick="irsCopiarSP1('${c.id}')">Copiar</button>`:`<span style="font-size:11px;color:var(--gray-400)">Sem senha na ficha</span>`}<span style="font-size:10.5px;color:var(--gray-400)">(editar na Ficha)</span></div>
         </div>`;
     if(ag.sp2){
       rows+=`
@@ -4246,7 +4246,7 @@ function renderIrsClients(){
           <div class="tbl-cell"><span class="id-badge">SP2</span></div>
           <div class="tbl-cell"><input class="obs-input" placeholder="Nome" value="${(ag.sp2.nome||'').replace(/"/g,'&quot;')}" onchange="setSp2Field('${c.id}','nome',this.value)"/></div>
           <div class="tbl-cell"><input class="obs-input" placeholder="NIF" value="${(ag.sp2.nif||'').replace(/"/g,'&quot;')}" onchange="setSp2Field('${c.id}','nif',this.value)"/></div>
-          <div class="tbl-cell" style="display:flex;gap:4px"><input class="obs-input" placeholder="Password" value="${(ag.sp2.pass||'').replace(/"/g,'&quot;')}" onchange="setSp2Field('${c.id}','pass',this.value)"/><button class="copy-btn" onclick="removeSp2('${c.id}')" style="color:var(--red)">✕</button></div>
+          <div class="tbl-cell" style="display:flex;gap:4px"><input class="obs-input" type="password" autocomplete="new-password" placeholder="Password" value="${(ag.sp2.pass||'').replace(/"/g,'&quot;')}" onchange="setSp2Field('${c.id}','pass',this.value)"/><button class="copy-btn" onclick="irsCopiar(this.previousElementSibling.value,'Senha')">Copiar</button><button class="copy-btn" onclick="removeSp2('${c.id}')" style="color:var(--red)">✕</button></div>
         </div>`;
     }
     (ag.dependentes||[]).forEach((d,i)=>{
@@ -4255,7 +4255,7 @@ function renderIrsClients(){
           <div class="tbl-cell"><span class="id-badge">D${i+1}</span></div>
           <div class="tbl-cell"><input class="obs-input" placeholder="Nome" value="${(d.nome||'').replace(/"/g,'&quot;')}" onchange="setDepField('${c.id}',${i},'nome',this.value)"/></div>
           <div class="tbl-cell"><input class="obs-input" placeholder="NIF" value="${(d.nif||'').replace(/"/g,'&quot;')}" onchange="setDepField('${c.id}',${i},'nif',this.value)"/></div>
-          <div class="tbl-cell" style="display:flex;gap:4px"><input class="obs-input" placeholder="Password" value="${(d.pass||'').replace(/"/g,'&quot;')}" onchange="setDepField('${c.id}',${i},'pass',this.value)"/><button class="copy-btn" onclick="removeDep('${c.id}',${i})" style="color:var(--red)">✕</button></div>
+          <div class="tbl-cell" style="display:flex;gap:4px"><input class="obs-input" type="password" autocomplete="new-password" placeholder="Password" value="${(d.pass||'').replace(/"/g,'&quot;')}" onchange="setDepField('${c.id}',${i},'pass',this.value)"/><button class="copy-btn" onclick="irsCopiar(this.previousElementSibling.value,'Senha')">Copiar</button><button class="copy-btn" onclick="removeDep('${c.id}',${i})" style="color:var(--red)">✕</button></div>
         </div>`;
     });
     rows+=`
@@ -8953,9 +8953,11 @@ function irsFiltrados(){const q=(searchVal||'').toLowerCase();
   return irsTodos().filter(c=>c.type==='particular'&&c.irsClient==='sim'&&!cliArquivado(c)).filter(matchesTechFilter).filter(matchesGroupFilter).filter(c=>{if(!q)return true;
     const ag=getAgregado(c.id);const tx=[c.name,c.nif,ag.sp2&&ag.sp2.nome,ag.sp2&&ag.sp2.nif].concat((ag.dependentes||[]).flatMap(d=>[d.nome,d.nif])).filter(Boolean).join(' ').toLowerCase();return tx.includes(q);})
     .sort((a,b)=>a.name.localeCompare(b.name,'pt'));}
+function irsSenhaSP1(c){let p='';try{p=(getActiveATCred(c)||{}).pass||'';}catch(e){}return p||c.passAT||getAgregado(c.id).sp1pass||'';}
+function irsCopiarSP1(id){const c=cliPorId(id);if(!c)return;irsCopiar(irsSenhaSP1(c),'Senha');}
 function irsCopiar(t,lbl){if(!t){toast('Sem '+lbl.toLowerCase()+' registada');return;}copyText(t,lbl+' copiada');}
 function irsCartao(c){const ag=getAgregado(c.id);const t=(TECHNICIANS||[]).find(x=>x.id===c.tech);
-  const P=[{q:'SP1',nome:c.name,nif:c.nif,pass:ag.sp1pass}].concat(ag.sp2?[{q:'SP2',nome:ag.sp2.nome,nif:ag.sp2.nif,pass:ag.sp2.pass}]:[]).concat((ag.dependentes||[]).map((d,i)=>({q:'D'+(i+1),nome:d.nome,nif:d.nif,pass:d.pass})));
+  const P=[{q:'SP1',nome:c.name,nif:c.nif,pass:irsSenhaSP1(c)}].concat(ag.sp2?[{q:'SP2',nome:ag.sp2.nome,nif:ag.sp2.nif,pass:ag.sp2.pass}]:[]).concat((ag.dependentes||[]).map((d,i)=>({q:'D'+(i+1),nome:d.nome,nif:d.nif,pass:d.pass})));
   return `<div class="irs-card"><div class="irs-card-h"><div style="min-width:0"><div class="irs-card-n">${avEsc(c.name)}</div><div class="irs-card-s">${t?`<span style="color:${t.color||'var(--gray-500)'};font-weight:600">${avEsc(t.name)}</span> · `:''}${P.length} pessoa(s)</div></div>
     <button class="copy-btn" onclick="_irsEdit='${c.id}';IRS_VISTA='lista';renderIrsClients();setTimeout(()=>{const e=document.getElementById('irsAg-${c.id}');if(e)e.scrollIntoView({block:'center'});},50)">✎ Editar</button></div>
     ${P.map(p=>`<div class="irs-p"><span class="id-badge">${p.q}</span><div style="flex:1;min-width:0"><div class="irs-p-n">${avEsc(p.nome||'—')}</div><div class="irs-p-s">${p.nif?'NIF '+avEsc(p.nif):'sem NIF'}</div></div>
