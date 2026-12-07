@@ -955,7 +955,7 @@ input,select,textarea{font-family:var(--font)}
     <div class="modal-header"><div class="modal-title" id="modalAddTitle">Novo Cliente</div><button class="modal-close" onclick="closeModal('modalAdd')">✕</button></div>
     <div class="modal-body">
       <div class="form-grid">
-        <div class="form-group"><label class="form-label">N.º Cliente</label><input class="form-input" id="f-id" placeholder="ex: 010"/></div>
+        <div class="form-group"><label class="form-label">N.º Cliente</label><input class="form-input" id="f-id" placeholder="automático" readonly style="background:var(--gray-50);color:var(--gray-500)" title="O número é atribuído pelo CSFlow"/></div>
         <div class="form-group"><label class="form-label">NIF</label><input class="form-input" id="f-nif" placeholder="500000000"/></div>
         <div class="form-group full"><label class="form-label">Nome</label><input class="form-input" id="f-name" placeholder="Nome"/></div>
         <div class="form-group"><label class="form-label">Tipo</label><select class="form-select" id="f-type" onchange="toggleIrsField()"><option value="empresa">Empresa</option><option value="particular">Particular</option></select></div>
@@ -1610,7 +1610,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V107';
+const APP_VERSION='V108';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2025,6 +2025,12 @@ function buildFiscalCalendar(year){
 
 // ── APP STATE ──
 let CLIENTS=[];
+// V108: clientes exclusivos de IRS (criados na vista IRS) — ficam fora da base de dados normal e dos outros módulos
+let IRS_ONLY=[];
+function irsTodos(){return CLIENTS.concat(IRS_ONLY);}
+function cliPorId(id){return CLIENTS.find(x=>x.id===id)||IRS_ONLY.find(x=>x.id===id);}
+function getNextIrsId(){const n=IRS_ONLY.map(c=>/^IRS(\d+)$/.exec(c.id)).filter(Boolean).map(m=>parseInt(m[1],10));return 'IRS'+String((n.length?Math.max(...n):0)+1).padStart(3,'0');}
+let _novoIrsOnly=false;
 let oblData={},salData={},procData={},ruData={},avencasData={},CRM_LEADS=[],onboardingData={};
 let BANK_ACCESS={};
 let PROPOSTAS={};
@@ -2171,7 +2177,8 @@ async function loadData(){
     // Load clients
     const clientRows=await fetchAllRows('clients','id,data');
     if(clientRows&&clientRows.length>0){
-      CLIENTS=clientRows.map(r=>r.data);
+      CLIENTS=clientRows.map(r=>r.data).filter(c=>!c.irsOnly);
+      IRS_ONLY=clientRows.map(r=>r.data).filter(c=>c.irsOnly).sort((a,b)=>String(a.id).localeCompare(String(b.id)));
     } else {
       CLIENTS=getDefaultClients();
       // Seed default clients into Supabase
@@ -2327,13 +2334,15 @@ function setupRealtime(){
     .on('postgres_changes',{event:'*',schema:'public',table:'clients'},payload=>{
       if(payload.eventType==='INSERT'||payload.eventType==='UPDATE'){
         const client=payload.new.data;
+        if(client&&client.irsOnly){const j=IRS_ONLY.findIndex(c=>c.id===client.id);if(j>=0)IRS_ONLY[j]=client;else IRS_ONLY.push(client);CLIENTS=CLIENTS.filter(c=>c.id!==client.id);try{renderIrsClients();}catch(e){}return;}
+        IRS_ONLY=IRS_ONLY.filter(c=>c.id!==client.id);
         const idx=CLIENTS.findIndex(c=>c.id===client.id);
         if(idx>=0)CLIENTS[idx]=client;else CLIENTS.push(client);
         sortClientsById();
         if(document.getElementById('page-clients').classList.contains('active'))renderClients();
         renderDashboard();
       } else if(payload.eventType==='DELETE'){
-        CLIENTS=CLIENTS.filter(c=>c.id!==payload.old.id);
+        CLIENTS=CLIENTS.filter(c=>c.id!==payload.old.id);IRS_ONLY=IRS_ONLY.filter(c=>c.id!==payload.old.id);try{renderIrsClients();}catch(e){}
         if(document.getElementById('page-clients').classList.contains('active'))renderClients();
       }
     })
@@ -2933,8 +2942,8 @@ function getActiveSSCred(c){
   if(c.ssAtivo==='sub')return{label:'Sub-Utilizador',niss:c.subUserSS||'',pass:c.subPassSS||''};
   return{label:'Principal',niss:c.niss||'',pass:c.passSS||''};
 }
-function openAddClient(){if(!canCreateClient()){toast('Sem permissão');return;}editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='empresa';document.getElementById('f-iva').value='T';document.getElementById('f-irs').value='nao';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');document.getElementById('modalAdd').classList.add('open');}
-function openAddIrsClient(){if(!canCreateClient()){toast('Sem permissão');return;}editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente IRS';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='particular';document.getElementById('f-iva').value='I';document.getElementById('f-irs').value='sim';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');document.getElementById('modalAdd').classList.add('open');}
+function openAddClient(){if(!canCreateClient()){toast('Sem permissão');return;}_novoIrsOnly=false;editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='empresa';document.getElementById('f-iva').value='T';document.getElementById('f-irs').value='nao';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();document.getElementById('modalAdd').classList.add('open');}
+function openAddIrsClient(){if(!canCreateClient()){toast('Sem permissão');return;}_novoIrsOnly=true;editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente IRS (só IRS)';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='particular';document.getElementById('f-iva').value='I';document.getElementById('f-irs').value='sim';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();document.getElementById('modalAdd').classList.add('open');}
 // ── ALOCAÇÃO DE RENTABILIDADE (Contabilidade / RH) ──
 let _techContabTmp=[],_techRHTmp=[];
 function getTechAllocTmp(role){return role==='contab'?_techContabTmp:_techRHTmp;}
@@ -2976,8 +2985,9 @@ function getTechRHAlloc(c){
   if(c.techRH&&c.techRH.length)return c.techRH;
   return c.tech?[{techId:c.tech,pct:100}]:[];
 }
-function editClient(id){if(!canEditClient()){toast('Sem permissão');return;}const c=CLIENTS.find(x=>x.id===id);if(!c)return;editingClientId=id;editingClientOriginalUpdatedAt=(c._meta&&c._meta.updatedAt)||null;document.getElementById('modalAddTitle').textContent='Editar Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value=c[f]||'';});document.getElementById('f-type').value=c.type||'empresa';document.getElementById('f-iva').value=c.iva||'T';document.getElementById('f-irs').value=c.irsClient||'nao';document.getElementById('f-contabOrg').value=c.contabOrganizada||'nao';document.getElementById('f-temSalarios').value=c.temSalarios||'nao';document.getElementById('f-temAcessoBancario').value=c.temAcessoBancario||'nao';document.getElementById('f-peakwise').value=c.peakwise||'nao';document.getElementById('f-tech').value=c.tech||'';document.getElementById('f-cc').value=c.cc||'TD';document.getElementById('f-entrada').value=c.entrada||'';document.getElementById('f-fim').value=c.fim||'';setRadioValue('f-atAtivo',c.atAtivo||'principal');setRadioValue('f-ssAtivo',c.ssAtivo||'principal');toggleIrsField();_techContabTmp=(c.techContab&&c.techContab.length)?JSON.parse(JSON.stringify(c.techContab)):(c.tech?[{techId:c.tech,pct:100}]:[]);_techRHTmp=(c.techRH&&c.techRH.length)?JSON.parse(JSON.stringify(c.techRH)):(c.tech?[{techId:c.tech,pct:100}]:[]);renderTechAllocList('contab');renderTechAllocList('rh');document.getElementById('modalAdd').classList.add('open');}
+function editClient(id){if(!canEditClient()){toast('Sem permissão');return;}const c=cliPorId(id);if(!c)return;_novoIrsOnly=!!c.irsOnly;editingClientId=id;editingClientOriginalUpdatedAt=(c._meta&&c._meta.updatedAt)||null;document.getElementById('modalAddTitle').textContent='Editar Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value=c[f]||'';});document.getElementById('f-type').value=c.type||'empresa';document.getElementById('f-iva').value=c.iva||'T';document.getElementById('f-irs').value=c.irsClient||'nao';document.getElementById('f-contabOrg').value=c.contabOrganizada||'nao';document.getElementById('f-temSalarios').value=c.temSalarios||'nao';document.getElementById('f-temAcessoBancario').value=c.temAcessoBancario||'nao';document.getElementById('f-peakwise').value=c.peakwise||'nao';document.getElementById('f-tech').value=c.tech||'';document.getElementById('f-cc').value=c.cc||'TD';document.getElementById('f-entrada').value=c.entrada||'';document.getElementById('f-fim').value=c.fim||'';setRadioValue('f-atAtivo',c.atAtivo||'principal');setRadioValue('f-ssAtivo',c.ssAtivo||'principal');toggleIrsField();_techContabTmp=(c.techContab&&c.techContab.length)?JSON.parse(JSON.stringify(c.techContab)):(c.tech?[{techId:c.tech,pct:100}]:[]);_techRHTmp=(c.techRH&&c.techRH.length)?JSON.parse(JSON.stringify(c.techRH)):(c.tech?[{techId:c.tech,pct:100}]:[]);renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();document.getElementById('modalAdd').classList.add('open');}
 let editingClientOriginalUpdatedAt=null;
+function cliIdCampo(){const e=document.getElementById('f-id');if(!e)return;e.value=editingClientId||(_novoIrsOnly?getNextIrsId():getNextClientId());}
 function getNextClientId(){
   const numericIds=CLIENTS.filter(c=>/^\d+$/.test(c.id)).map(c=>parseInt(c.id,10));
   const maxNumeric=numericIds.length?Math.max(...numericIds):0;
@@ -2990,7 +3000,7 @@ function saveClient(){
   if(!nif||!name){toast('NIF e nome são obrigatórios');return;}
   if(!editingClientId){
     const nifDigits=nif.replace(/\D/g,'');
-    const dup=nifDigits&&CLIENTS.find(x=>(x.nif||'').replace(/\D/g,'')===nifDigits);
+    const dup=nifDigits&&irsTodos().find(x=>(x.nif||'').replace(/\D/g,'')===nifDigits);
     if(dup){
       alert(`⚠ Já existe um cliente com este NIF: ${dup.name} (Nº ${dup.id}).\n\nNão é possível criar um cliente duplicado. Se precisas de alterar dados, edita a ficha existente em vez de criar uma nova.`);
       return;
@@ -3013,12 +3023,16 @@ function saveClient(){
   if((techContab.length&&Math.round(sumContab)!==100)||(techRH.length&&Math.round(sumRH)!==100)){
     if(!confirm('⚠ A alocação de Contabilidade e/ou RH não soma 100%. Isto vai distorcer os cálculos de Rentabilidade.\n\nQueres gravar mesmo assim?'))return;
   }
-  const obj={id:editingClientId||document.getElementById('f-id').value.trim()||getNextClientId(),nif,name,type,irsClient:type==='particular'?document.getElementById('f-irs').value:'nao',contabOrganizada:type==='particular'?document.getElementById('f-contabOrg').value:'sim',temSalarios:document.getElementById('f-temSalarios').value,temAcessoBancario:document.getElementById('f-temAcessoBancario').value,peakwise:document.getElementById('f-peakwise').value,iva:document.getElementById('f-iva').value,tech:document.getElementById('f-tech').value,techContab,techRH,cc,occ:(OCC_DATA.find(o=>o.key===cc)||{}).occ||'',passAT:document.getElementById('f-passAT').value,niss:document.getElementById('f-niss').value,passSS:document.getElementById('f-passSS').value,subUserAT:document.getElementById('f-subUserAT').value,subPassAT:document.getElementById('f-subPassAT').value,subUserSS:document.getElementById('f-subUserSS').value,subPassSS:document.getElementById('f-subPassSS').value,codAutenticador:document.getElementById('f-codAutenticador').value,atAtivo:getRadioValue('f-atAtivo'),ssAtivo:getRadioValue('f-ssAtivo'),group:document.getElementById('f-group').value,entrada:document.getElementById('f-entrada').value,fim:document.getElementById('f-fim').value,obs:document.getElementById('f-obs').value,viacttUser:document.getElementById('f-viacttUser').value,viacttPass:document.getElementById('f-viacttPass').value,iapmeiUser:document.getElementById('f-iapmeiUser').value,iapmeiPass:document.getElementById('f-iapmeiPass').value,_meta:{updatedBy:sessionStorage.getItem('csflow_user')||'—',updatedAt:new Date().toISOString()}};
-  if(editingClientId){const idx=CLIENTS.findIndex(x=>x.id===editingClientId);if(idx>=0)CLIENTS[idx]=obj;}else CLIENTS.push(obj);
+  const novoId=_novoIrsOnly?getNextIrsId():getNextClientId();
+  if(!editingClientId&&cliPorId(novoId)){alert('⚠ O número '+novoId+' já está a ser usado. Fecha a janela e tenta de novo.');return;}
+  const obj={id:editingClientId||novoId,nif,name,type,irsClient:type==='particular'?document.getElementById('f-irs').value:'nao',contabOrganizada:type==='particular'?document.getElementById('f-contabOrg').value:'sim',temSalarios:document.getElementById('f-temSalarios').value,temAcessoBancario:document.getElementById('f-temAcessoBancario').value,peakwise:document.getElementById('f-peakwise').value,iva:document.getElementById('f-iva').value,tech:document.getElementById('f-tech').value,techContab,techRH,cc,occ:(OCC_DATA.find(o=>o.key===cc)||{}).occ||'',passAT:document.getElementById('f-passAT').value,niss:document.getElementById('f-niss').value,passSS:document.getElementById('f-passSS').value,subUserAT:document.getElementById('f-subUserAT').value,subPassAT:document.getElementById('f-subPassAT').value,subUserSS:document.getElementById('f-subUserSS').value,subPassSS:document.getElementById('f-subPassSS').value,codAutenticador:document.getElementById('f-codAutenticador').value,atAtivo:getRadioValue('f-atAtivo'),ssAtivo:getRadioValue('f-ssAtivo'),group:document.getElementById('f-group').value,entrada:document.getElementById('f-entrada').value,fim:document.getElementById('f-fim').value,obs:document.getElementById('f-obs').value,viacttUser:document.getElementById('f-viacttUser').value,viacttPass:document.getElementById('f-viacttPass').value,iapmeiUser:document.getElementById('f-iapmeiUser').value,iapmeiPass:document.getElementById('f-iapmeiPass').value,_meta:{updatedBy:sessionStorage.getItem('csflow_user')||'—',updatedAt:new Date().toISOString()}};
+  if(_novoIrsOnly){obj.irsOnly=true;obj.type='particular';obj.irsClient='sim';
+    if(editingClientId){const j=IRS_ONLY.findIndex(x=>x.id===editingClientId);if(j>=0)IRS_ONLY[j]=obj;}else IRS_ONLY.push(obj);}
+  else if(editingClientId){const idx=CLIENTS.findIndex(x=>x.id===editingClientId);if(idx>=0)CLIENTS[idx]=obj;}else CLIENTS.push(obj);
   sortClientsById();
   clientUpsert(obj);closeModal('modalAdd');renderClients();renderDashboard();renderIrsClients();toast(editingClientId?'Cliente atualizado':'Cliente adicionado');
 }
-function deleteClient(id){if(!isAdmin()){toast('Sem permissão');return;}if(!confirm('Remover este cliente?'))return;CLIENTS=CLIENTS.filter(x=>x.id!==id);clientDelete(id);renderClients();renderDashboard();renderIrsClients();toast('Cliente removido');}
+function deleteClient(id){if(!isAdmin()){toast('Sem permissão');return;}if(!confirm('Remover este cliente?'))return;CLIENTS=CLIENTS.filter(x=>x.id!==id);IRS_ONLY=IRS_ONLY.filter(x=>x.id!==id);try{renderIrsClients();}catch(e){}clientDelete(id);renderClients();renderDashboard();renderIrsClients();toast('Cliente removido');}
 function triggerImport(){if(!isAdmin())return;toast('Importação Excel disponível na V3 com mapeamento de colunas.');}
 function exportClientsCSV(){if(!isAdmin()){toast('Sem permissão');return;}const rows=[['N.º','NIF','Nome','Tipo','IVA','Técnico','CC/OCC','Grupo','Observações']];getFilteredClients().forEach(c=>rows.push([c.id,c.nif,c.name,c.type,c.iva,c.tech,c.cc,c.group||'',c.obs||'']));downloadCSV(rows,'CSFlow_Clientes_'+new Date().toISOString().slice(0,10)+'.csv');}
 
@@ -3079,7 +3093,7 @@ function getRelevantClients(){
   else if(oblModule==='mod22')list=list.filter(c=>c.type==='empresa');
   else if(oblModule==='ru')list=list.filter(c=>c.temSalarios==='sim');
   else if(oblModule==='irs'){
-    let plist=CLIENTS.filter(oblAtivo).filter(c=>c.type==='particular'&&c.irsClient==='sim');
+    let plist=irsTodos().filter(oblAtivo).filter(c=>c.type==='particular'&&c.irsClient==='sim');
     plist=plist.filter(matchesTechFilter);
     plist=plist.filter(matchesGroupFilter);
     if(searchVal)plist=plist.filter(c=>c.name.toLowerCase().includes(searchVal)||c.nif.includes(searchVal));
@@ -4201,7 +4215,7 @@ function ensureAgregado(cid){
 function renderIrsClients(){
   const body=document.getElementById('irsClientsBody');if(!body)return;
   const L1=document.getElementById('irsVtL'),L2=document.getElementById('irsVtC');if(L1)L1.classList.toggle('on',IRS_VISTA!=='cartoes');if(L2)L2.classList.toggle('on',IRS_VISTA==='cartoes');
-  const todos=CLIENTS.filter(c=>c.type==='particular'&&c.irsClient==='sim'&&!cliArquivado(c));
+  const todos=irsTodos().filter(c=>c.type==='particular'&&c.irsClient==='sim'&&!cliArquivado(c));
   if(!todos.length){body.innerHTML='<div class="empty-state"><div class="empty-icon">🧾</div><div class="empty-title">Sem clientes marcados como "Cliente IRS"</div><div>Marca o campo "Cliente IRS" na ficha de um cliente Particular</div></div>';return;}
   const list=irsFiltrados();
   if(!list.length){body.innerHTML='<div class="empty-state"><div class="empty-icon">🔍</div><div class="empty-title">Nenhum agregado corresponde à pesquisa ou aos filtros</div></div>';return;}
@@ -4215,6 +4229,7 @@ function renderIrsClients(){
       <div id="irsAg-${c.id}" style="border:1px solid ${_irsEdit===c.id?'var(--accent)':'var(--gray-200)'};border-radius:10px;margin-bottom:14px;overflow:hidden;background:#fff">
         <div style="background:var(--accent-light);padding:8px 14px;font-size:12px;font-weight:600;color:var(--navy);display:flex;align-items:center;gap:8px">
           <span class="group-badge" style="background:var(--purple-bg);color:var(--purple)">Agregado</span> ${c.name}
+          <span style="margin-left:auto;display:flex;gap:6px;align-items:center">${c.irsOnly?'<span class="group-badge" title="Cliente só de IRS – não aparece na base de dados de clientes">Só IRS · '+c.id+'</span>':'<span class="id-badge" title="Cliente da base de dados">'+c.id+'</span>'}<button class="tbl-btn" onclick="editClient('${c.id}')">Ficha</button></span>
         </div>
         <div class="irs-head" style="${G}">
           <div class="tbl-head-cell">Quem</div><div class="tbl-head-cell">Nome</div><div class="tbl-head-cell">NIF</div><div class="tbl-head-cell">Password</div>
@@ -8935,7 +8950,7 @@ function renderAcessosRapidos(){const el=document.getElementById('sbLinks');if(!
 let IRS_VISTA=(()=>{try{return localStorage.getItem('csflow_irs_vista')||'lista';}catch(e){return'lista';}})(),_irsEdit=null;
 function irsVista(v){IRS_VISTA=v;try{localStorage.setItem('csflow_irs_vista',v);}catch(e){}_irsEdit=null;renderIrsClients();}
 function irsFiltrados(){const q=(searchVal||'').toLowerCase();
-  return CLIENTS.filter(c=>c.type==='particular'&&c.irsClient==='sim'&&!cliArquivado(c)).filter(matchesTechFilter).filter(matchesGroupFilter).filter(c=>{if(!q)return true;
+  return irsTodos().filter(c=>c.type==='particular'&&c.irsClient==='sim'&&!cliArquivado(c)).filter(matchesTechFilter).filter(matchesGroupFilter).filter(c=>{if(!q)return true;
     const ag=getAgregado(c.id);const tx=[c.name,c.nif,ag.sp2&&ag.sp2.nome,ag.sp2&&ag.sp2.nif].concat((ag.dependentes||[]).flatMap(d=>[d.nome,d.nif])).filter(Boolean).join(' ').toLowerCase();return tx.includes(q);})
     .sort((a,b)=>a.name.localeCompare(b.name,'pt'));}
 function irsCopiar(t,lbl){if(!t){toast('Sem '+lbl.toLowerCase()+' registada');return;}copyText(t,lbl+' copiada');}
