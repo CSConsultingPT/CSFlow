@@ -266,16 +266,29 @@ input,select,textarea{font-family:var(--font)}
 .s-entrega-cliente{background:#fdf4ff;color:#7e22ce}
 
 /* V111 — Envio de impostos */
+#page-envio{min-width:0}
+.env-scroll{overflow-x:auto;max-width:calc(100vw - 320px)}
+.env-tabela{min-width:max-content}
 .env-grid .obl-cell,.env-grid .obl-head-cell{border-right:1px solid var(--gray-100)}
 .env-grid .obl-cell:last-child,.env-grid .obl-head-cell:last-child{border-right:none}
+.env-head{position:static}
+.env-gh{text-align:center}
+.env-sub{display:grid;grid-template-columns:118px 98px;font-size:9px;font-weight:500;color:var(--gray-400);margin-top:2px;letter-spacing:.3px}
+.env-nome{font-weight:500;font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .env-c{text-align:center}
-.env-btn{background:transparent!important;padding:2px 4px!important}
-.env-b{display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:none}
-.env-pend{background:#fef3c7;color:#92400e}
-.env-sent{background:#dcfce7;color:#166534}
-.env-na{background:var(--gray-100);color:var(--gray-600)}
-.env-auto{background:transparent;color:var(--gray-400);font-weight:500;font-style:italic}
+.env-par{display:grid;grid-template-columns:112px 92px;gap:6px;align-items:center;padding:6px 4px!important;border-radius:6px}
+.env-data{width:112px!important;font-size:11px!important;padding:3px 4px!important}
+.env-modo{width:92px;font-size:11px!important;padding:3px 3px!important}
+.env-pend{background:#fef9e7}
+.env-sent{background:#ecfdf3}
+.env-na{background:var(--gray-50)}
+.env-auto{background:transparent}
+.env-auto .env-data{opacity:.45}
+.env-auto .env-modo{color:var(--gray-400);font-style:italic}
 .env-vazio{color:var(--gray-200)}
+.env-legenda{display:flex;gap:6px;font-size:10.5px}
+.env-lg{padding:2px 8px;border-radius:5px;border:1px solid var(--gray-100)}
+.env-lg.env-auto{color:var(--gray-400);font-style:italic}
 .env-resumo{display:flex;flex-wrap:wrap;gap:10px;padding:8px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-100);font-size:12px}
 .env-res-item{display:flex;gap:8px;align-items:center;padding:3px 10px;background:#fff;border:1px solid var(--gray-100);border-radius:7px}
 .env-res-pend{color:#92400e}.env-res-ok{color:#166534}
@@ -1627,7 +1640,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V111';
+const APP_VERSION='V113';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2240,6 +2253,7 @@ async function loadData(){
       else if(key.startsWith('occ:'))_occRows.push(value);
       else if(key.startsWith('authmap:'))AUTHMAP[key.slice(8)]=value;
       else if(key.startsWith('bib:'))BIB[key.slice(4)]=value;
+      else if(key.startsWith('envio:'))ENVIO[key.slice(6)]=value;// V111
       else if(key.startsWith('ped:'))PED[key.slice(4)]=value;
       else if(key.startsWith('semana:'))SEMANA[key.slice(7)]=value;
       else if(key.startsWith('tele:'))TELE[key.slice(5)]=value;
@@ -2371,6 +2385,7 @@ function setupRealtime(){
         const{key,value}=payload.new;
         if(key.startsWith('obl:'))oblData[key.slice(4)]=value;
         else if(key.startsWith('sal:'))salData[key.slice(4)]=value;
+        else if(key.startsWith('envio:'))ENVIO[key.slice(6)]=value;// V111
         else if(key.startsWith('proc:'))procData[key.slice(5)]=value;
         else if(key.startsWith('ru:'))ruData[key.slice(3)]=value;
         else if(key.startsWith('avenca:'))avencasData[key.slice(7)]=value;
@@ -2936,9 +2951,9 @@ function changeDBTab(tab){setTimeout(()=>lnCabecalho('clients'),0);
 }
 function renderDBTab(){renderClients();}
 function filterType(t,btn){filterTypeVal=t;document.querySelectorAll('.filter-bar .chip').forEach(el=>el.classList.remove('active'));if(btn)btn.classList.add('active');renderClients();}
-function onGroupFilter(v){filterGroupVal=v;if(document.getElementById('dbView-irs')&&document.getElementById('dbView-irs').style.display!=='none')renderIrsClients();renderClients();renderObligations();renderSalaries();renderProcedures();renderOnboarding();if(document.getElementById('page-simuladores').classList.contains('active')){renderIrcPpc();if(_simTab==='envio-saft')renderSaftPage();}}
-function onSearch(v){searchVal=v.toLowerCase();if(document.getElementById('dbView-irs')&&document.getElementById('dbView-irs').style.display!=='none')renderIrsClients();renderClients();renderObligations();renderSalaries();renderProcedures();renderOnboarding();if(_simTab==='envio-saft'&&document.getElementById('page-simuladores').classList.contains('active'))renderSaftPage();}
-function onTechFilter(v){filterTechVal=v;if(document.getElementById('dbView-irs')&&document.getElementById('dbView-irs').style.display!=='none')renderIrsClients();renderClients();renderObligations();renderSalaries();renderProcedures();renderOnboarding();if(document.getElementById('page-simuladores').classList.contains('active')){renderIrcPpc();if(_simTab==='envio-saft')renderSaftPage();}}
+function onGroupFilter(v){filterGroupVal=v;if(document.getElementById('page-envio')&&document.getElementById('page-envio').classList.contains('active'))envRender();if(document.getElementById('dbView-irs')&&document.getElementById('dbView-irs').style.display!=='none')renderIrsClients();renderClients();renderObligations();renderSalaries();renderProcedures();renderOnboarding();if(document.getElementById('page-simuladores').classList.contains('active')){renderIrcPpc();if(_simTab==='envio-saft')renderSaftPage();}}
+function onSearch(v){searchVal=v.toLowerCase();if(document.getElementById('page-envio')&&document.getElementById('page-envio').classList.contains('active'))envRender();if(document.getElementById('dbView-irs')&&document.getElementById('dbView-irs').style.display!=='none')renderIrsClients();renderClients();renderObligations();renderSalaries();renderProcedures();renderOnboarding();if(_simTab==='envio-saft'&&document.getElementById('page-simuladores').classList.contains('active'))renderSaftPage();}
+function onTechFilter(v){filterTechVal=v;if(document.getElementById('page-envio')&&document.getElementById('page-envio').classList.contains('active'))envRender();if(document.getElementById('dbView-irs')&&document.getElementById('dbView-irs').style.display!=='none')renderIrsClients();renderClients();renderObligations();renderSalaries();renderProcedures();renderOnboarding();if(document.getElementById('page-simuladores').classList.contains('active')){renderIrcPpc();if(_simTab==='envio-saft')renderSaftPage();}}
 function toggleSelect(id,checked){if(checked)selectedClients.add(id);else selectedClients.delete(id);updateBulkBar();const r=document.getElementById('row-'+id);if(r)r.classList.toggle('selected',checked);}
 function toggleSelectAll(checked){getFilteredClients().forEach(c=>{if(checked)selectedClients.add(c.id);else selectedClients.delete(c.id);});renderClients();updateBulkBar();}
 function updateBulkBar(){const b=document.getElementById('bulkBar');if(selectedClients.size>0){b.classList.add('visible');document.getElementById('bulkCount').textContent=selectedClients.size+' selecionados';}else b.classList.remove('visible');}
@@ -3979,7 +3994,7 @@ const SAL_COLS=['salarios','fichSS','fichDMR','penhoras','via','enviado','obs'];
 const SAL_LABELS=['Salários','Fich. SS','Fich. DMR','Penhora','Via','Enviado','Obs.'];
 const SAL_TYPE=['check','check','check','bool','select','check','text'];
 const SAL_COL_DEF='60px 170px 74px 74px 76px 90px 74px 74px 140px 90px';
-const VIA_OPTIONS=[['','—'],['centralgest','Centralgest'],['email','E-mail'],['manual','Manual']];
+const VIA_OPTIONS=[['','—'],['centralgest','Centralgest'],['email','E-mail'],['papel','Papel'],['manual','Manual'],['outro','Outro']];
 function getOrCarryForwardSalVia(clientId,year,month){
   const curKey=`${clientId}_sal_${year}_${month}_via`;
   if(salData[curKey])return salData[curKey];
@@ -8458,13 +8473,15 @@ function lnAbrirOnboarding(){
 
 // ── V111: ENVIO DE IMPOSTOS — controlo, num só sítio, do envio das guias aos clientes ──
 // Lê e grava nos mesmos campos que já existiam (nada é duplicado):
-//   IVA / Modelo 22 / Retenções → oblData[...].enviadoCliente (+ novo campo "envio" com a forma de envio)
-//   Salários → salData[..._enviado] (pending/done/na) + salData[..._via]
-//   Pagamentos por conta → ircPpcData[cid_ano].resultado.enviados[i] (+ novo envioVia[i])
+//   IVA / Modelo 22 / Retenções → oblData[...].enviadoCliente (+ campos novos "envio" = modo e "envioData")
+//   Salários → salData[..._enviado] (pending/done/na) + salData[..._via] (+ novo ..._enviadoData)
+//   Pagamentos por conta → ircPpcData[cid_ano].resultado.enviados[i] (+ novos envioVia[i] e envioData[i])
+//   Taxa da IES e IUC → registo próprio "envio:<cliente>_<tipo>_<ano>_<mês>" = {modo,data}
+let ENVIO={};
 let envMonth=null,envYear=null,envFiltro='';
-const ENV_OPC=[['','Por enviar'],['email','Enviado email'],['manual','Enviado manual'],['centralgest','Enviado CentralGest'],['na','N/A']];
-const ENV_SENT=['email','manual','centralgest'];
-const ENV_VIA_TXT={email:'Email',manual:'Manual',centralgest:'CentralGest'};
+const ENV_MODOS=[['','—'],['email','Email'],['papel','Papel'],['centralgest','CentralGest'],['outro','Outro'],['na','N/A']];
+const ENV_SENT=['email','papel','centralgest','outro','manual'];
+const ENV_MODO_TXT={email:'Email',papel:'Papel',centralgest:'CentralGest',outro:'Outro',manual:'Manual',na:'N/A'};
 function envAbrir(m,y){
   if(envMonth===null){const d=new Date();envMonth=d.getMonth();envYear=d.getFullYear();}
   if(m!=null&&y!=null){envMonth=m;envYear=y;}
@@ -8487,96 +8504,120 @@ function envClientesModulo(mod,ano,mes){
   }
 }
 function envMesDeData(s){if(!s)return null;const d=new Date(s);return isNaN(d)?null:d.getMonth();}
-function envPpcIdx(ano,mes){
-  try{const tax=getEffectiveTaxConfig(getTax('ppc'),ano);const da=tax&&tax.datasAnuais;if(!da)return -1;
-    return['p1','p2','p3'].findIndex(k=>envMesDeData(da[k])===mes);}catch(e){return -1;}
+function envPpcIdx(ano,mes){// V112: meses legais dos pagamentos por conta (art. 105.º CIRC): julho, setembro e dezembro
+  return[6,8,11].indexOf(mes);
 }
+function envIucMeses(ano){return ano>=2028?[3,6,9]:ano===2027?[6,9]:[];}
 function envColunas(ano,mes){
   const cols=[{id:'iva',nome:'IVA'},{id:'sal',nome:'Salários (SS + DMR)'},{id:'ret',nome:'Retenções'}];
   try{
     const tax=getEffectiveTaxConfig(getTax('mod22'),ano);const da=tax&&tax.datasAnuais;
-    const mm=da?envMesDeData(da.pagamento||da.entrega):null;
-    if(mm!==null&&(mes===mm||mes===mm-1))cols.push({id:'m22',nome:'Modelo 22'});
-  }catch(e){}
+    let mm=da?envMesDeData(da.pagamento||da.entrega):null;if(mm===null)mm=5;
+    if(mes===mm||mes===mm-1)cols.push({id:'m22',nome:'Modelo 22'});
+  }catch(e){if(mes===4||mes===5)cols.push({id:'m22',nome:'Modelo 22'});}
+  if(mes===6)cols.push({id:'ies',nome:'Taxa IES'});
   const pi=envPpcIdx(ano,mes);if(pi>=0)cols.push({id:'ppc',nome:(pi+1)+'.º Pag. por conta',idx:pi});
+  if(envIucMeses(ano).includes(mes))cols.push({id:'iuc',nome:'IUC'});
   return cols;
 }
 function envNum(v){if(v===undefined||v===null||v==='')return null;const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n;}
-function envSalVia(cid,ano,mes){// só leitura (sem gravar), com a mesma herança dos meses anteriores dos Salários
+function envSalVia(cid,ano,mes){// só leitura, com a mesma herança dos meses anteriores dos Salários
   let y=ano,m=mes;for(let i=0;i<37;i++){const v=salData[`${cid}_sal_${y}_${m}_via`];if(v)return v;m--;if(m<0){m=11;y--;}}return'';
 }
-// Estado de uma célula: {rel, est:'pend'|'sent'|'na'|'auto', via, txt}
-function envEstado(col,c,ano,mes){
-  if(col.id==='iva'||col.id==='m22'||col.id==='ret'){
-    const key=col.id==='iva'?`${c.id}_iva_${ano}_${mes}`:col.id==='m22'?`${c.id}_mod22_${ano}`:`${c.id}_retencoes_${ano}_${mes}`;
-    const d=oblData[key]||{};
-    if(d.envio==='na')return{est:'na'};
-    if(ENV_SENT.includes(d.envio))return{est:'sent',via:d.envio};
-    if(d.enviadoCliente)return{est:'sent',via:''};
-    if(col.id==='ret'){
-      const vals=['retCatA','retCatB','prediaisF','prediaisR','retCapitais'].map(f=>envNum(d[f])).filter(v=>v!==null);
-      if(!vals.some(v=>v>0))return{est:'auto',txt:'Sem retenções'};
-    } else {
-      const v=envNum(d.valorPagar);if(v!==null&&v<=0)return{est:'auto',txt:'Sem pagamento'};
-    }
-    return{est:'pend'};
-  }
-  if(col.id==='sal'){
-    const e=salData[`${c.id}_sal_${ano}_${mes}_enviado`]||'pending';
-    if(e==='na')return{est:'na'};
-    if(e==='done'){const v=envSalVia(c.id,ano,mes);return{est:'sent',via:ENV_VIA_TXT[v]?v:''};}
-    return{est:'pend'};
-  }
-  if(col.id==='ppc'){
-    const d=ircPpcData[`${c.id}_${ano}`];const r=d&&d.resultado;const i=col.idx;
-    const ev=(r&&r.envioVia&&r.envioVia[i])||'';
-    if(ev==='na')return{est:'na'};
-    if(r&&r.enviados&&r.enviados[i])return{est:'sent',via:ENV_SENT.includes(ev)?ev:''};
-    if(i===2&&d&&d.teste3&&d.teste3.decisao==='suspenso')return{est:'auto',txt:'Suspenso'};
-    return{est:'pend'};
-  }
-  return{est:'pend'};
+function envOblKey(id,cid,ano,mes){return id==='iva'?`${cid}_iva_${ano}_${mes}`:id==='m22'?`${cid}_mod22_${ano}`:`${cid}_retencoes_${ano}_${mes}`;}
+// IUC: só fica "Por enviar" para quem já teve IUC registado num mês anterior; os restantes aparecem como "Sem IUC"
+function envIucTeveAntes(cid,ano,mes){
+  return Object.keys(ENVIO).some(k=>{const m=k.match(/^(.+)_iuc_(\d{4})_(\d{1,2})$/);if(!m||m[1]!==String(cid))return false;
+    const a=+m[2],ms=+m[3];if(a*12+ms>=ano*12+mes)return false;const r=ENVIO[k]||{};return ENV_SENT.includes(r.modo)||!!r.data;});
 }
-function envBadgeHtml(s){
-  if(s.est==='sent')return`<span class="env-b env-sent">✓ ${s.via?ENV_VIA_TXT[s.via]:'Enviado'}</span>`;
-  if(s.est==='na')return`<span class="env-b env-na">N/A</span>`;
-  if(s.est==='auto')return`<span class="env-b env-auto">${s.txt}</span>`;
-  return`<span class="env-b env-pend">Por enviar</span>`;
+// Lê uma célula: {modo, data, flag (enviado sem detalhe), auto (texto cinzento)}
+function envLer(col,c,ano,mes){
+  const id=col.id;
+  if(id==='iva'||id==='m22'||id==='ret'){
+    const d=oblData[envOblKey(id,c.id,ano,mes)]||{};const o={modo:d.envio||'',data:d.envioData||'',flag:!!d.enviadoCliente};
+    if(id==='ret'){const vals=['retCatA','retCatB','prediaisF','prediaisR','retCapitais'].map(f=>envNum(d[f])).filter(v=>v!==null);if(!vals.some(v=>v>0))o.auto='Sem retenções';}
+    else{const v=envNum(d.valorPagar);if(v!==null&&v<=0)o.auto='Sem pagamento';}
+    return o;
+  }
+  if(id==='sal'){
+    const e=salData[`${c.id}_sal_${ano}_${mes}_enviado`]||'pending';const data=salData[`${c.id}_sal_${ano}_${mes}_enviadoData`]||'';
+    if(e==='na')return{modo:'na',data};
+    if(e==='done')return{modo:envSalVia(c.id,ano,mes),data,flag:true};
+    return{modo:'',data};
+  }
+  if(id==='ppc'){
+    const d=ircPpcData[`${c.id}_${ano}`];const i=col.idx;
+    if(!d||!d.resultado){// sem cálculo no simulador IRC – PPC: registo próprio
+      const r=ENVIO[`${c.id}_ppc${i+1}_${ano}_${mes}`]||{};return{modo:r.modo||'',data:r.data||'',auto:'Sem cálculo'};
+    }
+    const r=d.resultado;
+    const o={modo:(r.envioVia&&r.envioVia[i])||'',data:(r.envioData&&r.envioData[i])||'',flag:!!(r.enviados&&r.enviados[i])};
+    if(!r.temPagamento)o.auto='Sem pagamento';
+    else if(i===2&&d.teste3&&d.teste3.decisao==='suspenso')o.auto='Suspenso';
+    return o;
+  }
+  if(id==='ies'||id==='iuc'){
+    const r=ENVIO[`${c.id}_${id}_${ano}_${mes}`]||{};const o={modo:r.modo||'',data:r.data||''};
+    if(id==='iuc'&&!envIucTeveAntes(c.id,ano,mes))o.auto='Sem IUC';
+    return o;
+  }
+  return{modo:'',data:''};
+}
+function envEstado(l){
+  if(l.modo==='na')return'na';
+  if(ENV_SENT.includes(l.modo)||l.data||l.flag)return'sent';
+  if(l.auto)return'auto';
+  return'pend';
+}
+function envNomeCurto(n){
+  let s=String(n||'').split(/\s[-–\/]\s|,|\s\/\s|\(/)[0];
+  s=s.replace(/\b(UNIPESSOAL|SOCIEDADE|UNIP|LDA|LDA\.|L\.DA|S\.?A\.?|SGPS|S\.U\.|SU)\b\.?/gi,' ').replace(/[-–.]+\s*$/,'').replace(/\s+/g,' ').trim();
+  let p=s.split(' ').filter(Boolean);if(p.length>3)p=p.slice(0,3);
+  while(p.length>1&&/^(E|DE|DA|DO|DOS|DAS|&|AND|-)$/i.test(p[p.length-1]))p.pop();s=p.join(' ');
+  return s||String(n||'');
 }
 function envRender(){
   const root=document.getElementById('envRoot');if(!root)return;
   if(envMonth===null){const d=new Date();envMonth=d.getMonth();envYear=d.getFullYear();}
   const ano=envYear,mes=envMonth,cols=envColunas(ano,mes);
-  // Que clientes entram em cada coluna
   const rel={};
   const lIva=envClientesModulo('iva',ano,mes);rel.iva=new Set(lIva.map(c=>c.id));
   const lRet=envClientesModulo('retencoes',ano,mes);rel.ret=new Set(lRet.map(c=>c.id));
   let lSal=CLIENTS.filter(c=>c.temSalarios==='sim'&&cliAtivoEm(c,ano,mes)).filter(matchesTechFilter).filter(matchesGroupFilter);
   if(searchVal)lSal=lSal.filter(c=>c.name.toLowerCase().includes(searchVal)||(c.nif||'').includes(searchVal));
   rel.sal=new Set(lSal.map(c=>c.id));
-  let lM22=[],lPpc=[];
-  if(cols.some(x=>x.id==='m22')){lM22=envClientesModulo('mod22',ano,mes);rel.m22=new Set(lM22.map(c=>c.id));}
-  const cPpc=cols.find(x=>x.id==='ppc');
-  if(cPpc){lPpc=envClientesModulo('mod22',ano,mes).filter(c=>{const d=ircPpcData[`${c.id}_${ano}`];return d&&d.resultado&&d.resultado.temPagamento;});rel.ppc=new Set(lPpc.map(c=>c.id));}
-  const porId={};[lIva,lRet,lSal,lM22,lPpc].forEach(L=>L.forEach(c=>{porId[c.id]=c;}));
+  const listas=[lIva,lRet,lSal];
+  const ids=cols.map(x=>x.id);
+  if(ids.includes('m22')){const L=envClientesModulo('mod22',ano,mes);rel.m22=new Set(L.map(c=>c.id));listas.push(L);}
+  if(ids.includes('ies')){const L=envClientesModulo('ies',ano,mes);rel.ies=new Set(L.map(c=>c.id));listas.push(L);}
+  if(ids.includes('ppc')){const L=envClientesModulo('mod22',ano,mes);rel.ppc=new Set(L.map(c=>c.id));listas.push(L);}
+  if(ids.includes('iuc')){const L=envClientesModulo('retencoes',ano,mes);rel.iuc=new Set(L.map(c=>c.id));}
+  const porId={};listas.forEach(L=>L.forEach(c=>{porId[c.id]=c;}));
+  // o IUC não acrescenta linhas sozinho, exceto para quem já tem IUC registado
+  if(rel.iuc)CLIENTS.forEach(c=>{if(rel.iuc.has(c.id)&&!porId[c.id]&&envIucTeveAntes(c.id,ano,mes))porId[c.id]=c;});
   let linhas=Object.values(porId).sort((a,b)=>String(a.id).localeCompare(String(b.id),'pt',{numeric:true}));
-  // Estados + totais por coluna
   const tot={};cols.forEach(x=>tot[x.id]={pend:0,feito:0});
   const est={};
-  linhas.forEach(c=>{est[c.id]={};cols.forEach(x=>{if(!rel[x.id]||!rel[x.id].has(c.id))return;const s=envEstado(x,c,ano,mes);est[c.id][x.id]=s;if(s.est==='pend')tot[x.id].pend++;else tot[x.id].feito++;});});
-  const temPend=c=>cols.some(x=>est[c.id][x.id]&&est[c.id][x.id].est==='pend');
+  linhas.forEach(c=>{est[c.id]={};cols.forEach(x=>{if(!rel[x.id]||!rel[x.id].has(c.id))return;const l=envLer(x,c,ano,mes);l.st=envEstado(l);est[c.id][x.id]=l;
+    if(l.st==='pend')tot[x.id].pend++;else if(l.st!=='auto')tot[x.id].feito++;});});
+  const temPend=c=>cols.some(x=>est[c.id][x.id]&&est[c.id][x.id].st==='pend');
   const totalPend=linhas.filter(temPend).length;
   if(envFiltro==='pend')linhas=linhas.filter(temPend);
   else if(envFiltro==='ok')linhas=linhas.filter(c=>!temPend(c));
-  const colDef=`60px minmax(200px,1fr) 90px ${cols.map(()=>'150px').join(' ')}`;
-  const head=`<div class="obl-head env-grid" style="grid-template-columns:${colDef}"><div class="obl-head-cell">N.º</div><div class="obl-head-cell">Cliente</div><div class="obl-head-cell">Técnico</div>${cols.map(x=>`<div class="obl-head-cell" style="text-align:center">${x.nome}</div>`).join('')}</div>`;
+  const colDef=`44px 150px 70px ${cols.map(()=>'118px 98px').join(' ')}`;
+  const head=`<div class="obl-head env-grid env-head" style="grid-template-columns:${colDef}"><div class="obl-head-cell">N.º</div><div class="obl-head-cell">Cliente</div><div class="obl-head-cell">Técnico</div>${cols.map(x=>`<div class="obl-head-cell env-gh" style="grid-column:span 2"><div>${x.nome}</div><div class="env-sub"><span>Data de envio</span><span>Modo</span></div></div>`).join('')}</div>`;
   const body=linhas.length?linhas.map(c=>{
     const tech=TECHNICIANS.find(t=>t.id===c.tech);
-    return`<div class="obl-row env-grid" style="grid-template-columns:${colDef}"><div class="obl-cell" style="font-size:12px;color:var(--gray-400)">${c.id}</div>
-      <div class="obl-cell" style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(c.name||'').replace(/"/g,'&quot;')}">${c.name}</div>
-      <div class="obl-cell"><span style="color:${tech?tech.color:'var(--gray-300)'};font-weight:600;font-size:11px;white-space:nowrap">${tech?tech.name:'—'}</span></div>
-      ${cols.map(x=>{const s=est[c.id][x.id];if(!s)return`<div class="obl-cell env-c"><span class="env-vazio">—</span></div>`;
-        return`<div class="obl-cell env-c"><button class="status-badge env-btn" onclick="envMenu(event,'${x.id}','${c.id}',${x.idx==null?-1:x.idx})">${envBadgeHtml(s)} ▾</button></div>`;}).join('')}</div>`;
+    return`<div class="obl-row env-grid" style="grid-template-columns:${colDef}"><div class="obl-cell" style="font-size:11px;color:var(--gray-400)">${c.id}</div>
+      <div class="obl-cell env-nome" title="${(c.name||'').replace(/"/g,'&quot;')}">${envNomeCurto(c.name)}</div>
+      <div class="obl-cell"><span style="color:${tech?tech.color:'var(--gray-300)'};font-weight:600;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block">${tech?tech.name:'—'}</span></div>
+      ${cols.map(x=>{const l=est[c.id][x.id];if(!l)return`<div class="obl-cell env-c" style="grid-column:span 2"><span class="env-vazio">—</span></div>`;
+        const arg=`'${x.id}','${c.id}',${x.idx==null?-1:x.idx}`;
+        const opts=ENV_MODOS.concat(l.modo&&!ENV_MODOS.some(o=>o[0]===l.modo)?[[l.modo,ENV_MODO_TXT[l.modo]||l.modo]]:[]);
+        const tip=l.st==='auto'?l.auto:l.st==='sent'?(l.modo||l.data?'Enviado':'Enviado (marcado no separador, sem data nem modo)'):l.st==='na'?'Não aplicável':'Por enviar';
+        return`<div class="obl-cell env-par env-${l.st}" style="grid-column:span 2" title="${tip}">
+          <input type="date" class="date-input env-data" value="${l.data||''}" onchange="envGravar(${arg},'data',this.value)"/>
+          <select class="tb-select env-modo" onchange="envGravar(${arg},'modo',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${l.modo===v?'selected':''}>${v===''?(l.st==='auto'?l.auto:l.st==='sent'?'✓ Enviado':'—'):t}</option>`).join('')}</select></div>`;}).join('')}</div>`;
   }).join(''):`<div class="empty-state"><div class="empty-icon">📨</div><div class="empty-title">${envFiltro?'Sem clientes com este filtro':'Sem impostos a enviar neste mês'}</div></div>`;
   root.innerHTML=lnHead('envio',['Controlo de Declarações','Envio de impostos'],"lnMenu('obligations',document.getElementById('navObligations'))")+
   `<div class="obl-controls">
@@ -8585,34 +8626,39 @@ function envRender(){
        <option value="" ${envFiltro===''?'selected':''}>Todos os clientes</option>
        <option value="pend" ${envFiltro==='pend'?'selected':''}>Com envios por fazer (${totalPend})</option>
        <option value="ok" ${envFiltro==='ok'?'selected':''}>Tudo tratado</option></select>
-     <div style="margin-left:auto;font-size:11px;color:var(--gray-400);max-width:420px;text-align:right">Os meses são os mesmos de cada separador (IVA, Retenções, Salários…). Marcar aqui atualiza também o separador respetivo, e vice-versa.</div>
+     <div class="env-legenda"><span class="env-lg env-pend">Por enviar</span><span class="env-lg env-sent">Enviado</span><span class="env-lg env-na">N/A</span><span class="env-lg env-auto">Sem pagamento</span></div>
+     <div style="margin-left:auto;font-size:11px;color:var(--gray-400);max-width:380px;text-align:right">Preencher a data ou o modo dá o envio como feito. Os meses são os mesmos de cada separador, e marcar aqui atualiza também o separador respetivo.</div>
    </div>
    <div class="env-resumo">${cols.map(x=>`<div class="env-res-item"><b>${x.nome}</b><span class="env-res-pend">${tot[x.id].pend} por enviar</span><span class="env-res-ok">${tot[x.id].feito} tratados</span></div>`).join('')}</div>
-   <div class="obl-table">${head}${body}</div>`;
+   <div class="env-scroll"><div class="obl-table env-tabela">${head}${body}</div></div>`;
 }
-function envMenu(e,tipo,cid,idx){
-  e.stopPropagation();
-  const menu=document.getElementById('statusMenu');
-  menu.innerHTML=ENV_OPC.map(([v,l])=>`<div class="status-option" onclick="envDefinir('${tipo}','${cid}',${idx},'${v}')"><span class="env-b ${v===''?'env-pend':v==='na'?'env-na':'env-sent'}">${v&&v!=='na'?'✓ ':''}${l}</span></div>`).join('');
-  positionMenu(menu,e.currentTarget.getBoundingClientRect());
-}
-function envDefinir(tipo,cid,idx,val){
-  document.getElementById('statusMenu').style.display='none';
-  const ano=envYear,mes=envMonth,enviado=ENV_SENT.includes(val);
+function envGravar(tipo,cid,idx,campo,val){
+  const ano=envYear,mes=envMonth;
+  const feito=(modo,data)=>ENV_SENT.includes(modo)||!!data;
   if(tipo==='iva'||tipo==='m22'||tipo==='ret'){
-    const key=tipo==='iva'?`${cid}_iva_${ano}_${mes}`:tipo==='m22'?`${cid}_mod22_${ano}`:`${cid}_retencoes_${ano}_${mes}`;
-    oblData[key]=oblData[key]||{};oblData[key].envio=val;oblData[key].enviadoCliente=enviado;
-    kvUpsert('obl:'+key,oblData[key]);
+    const key=envOblKey(tipo,cid,ano,mes);const d=oblData[key]=oblData[key]||{};
+    if(campo==='modo')d.envio=val;else d.envioData=val;
+    d.enviadoCliente=d.envio==='na'?false:feito(d.envio,d.envioData);
+    kvUpsert('obl:'+key,d);
   } else if(tipo==='sal'){
-    const kE=`${cid}_sal_${ano}_${mes}_enviado`,kV=`${cid}_sal_${ano}_${mes}_via`;
-    const nE=val==='na'?'na':enviado?'done':'pending';
+    const kE=`${cid}_sal_${ano}_${mes}_enviado`,kV=`${cid}_sal_${ano}_${mes}_via`,kD=`${cid}_sal_${ano}_${mes}_enviadoData`;
+    if(campo==='data'){salData[kD]=val;kvUpsert('sal:'+kD,val);}
+    else if(ENV_SENT.includes(val)){salData[kV]=val;kvUpsert('sal:'+kV,val);}
+    const modo=campo==='modo'?val:(salData[kE]==='na'?'na':(salData[kE]==='done'?envSalVia(cid,ano,mes):''));
+    const data=salData[kD]||'';
+    const nE=modo==='na'?'na':feito(modo,data)?'done':'pending';
     salData[kE]=nE;kvUpsert('sal:'+kE,nE);
-    if(enviado){salData[kV]=val;kvUpsert('sal:'+kV,val);}
   } else if(tipo==='ppc'){
-    const key=`${cid}_${ano}`;const d=ircPpcData[key];if(!d||!d.resultado){toast('Sem pagamentos por conta calculados para este cliente');return;}
-    const r=d.resultado;r.enviados=r.enviados||[false,false,false];r.envioVia=r.envioVia||['','',''];
-    r.enviados[idx]=enviado;r.envioVia[idx]=val;
+    const key=`${cid}_${ano}`;const d=ircPpcData[key];
+    if(!d||!d.resultado){const k2=`${cid}_ppc${idx+1}_${ano}_${mes}`;const r2=ENVIO[k2]=Object.assign({},ENVIO[k2]||{});r2[campo]=val;r2.por=sessionStorage.getItem('csflow_user')||'';r2.em=new Date().toISOString();kvUpsert('envio:'+k2,r2);envRender();return;}
+    const r=d.resultado;r.enviados=r.enviados||[false,false,false];r.envioVia=r.envioVia||['','',''];r.envioData=r.envioData||['','',''];
+    if(campo==='modo')r.envioVia[idx]=val;else r.envioData[idx]=val;
+    r.enviados[idx]=r.envioVia[idx]==='na'?false:feito(r.envioVia[idx],r.envioData[idx]);
     kvUpsert('ircppc:'+key,d);
+  } else if(tipo==='ies'||tipo==='iuc'){
+    const key=`${cid}_${tipo}_${ano}_${mes}`;const r=ENVIO[key]=Object.assign({},ENVIO[key]||{});
+    r[campo]=val;r.por=sessionStorage.getItem('csflow_user')||'';r.em=new Date().toISOString();
+    kvUpsert('envio:'+key,r);
   }
   envRender();
 }
