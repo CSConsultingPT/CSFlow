@@ -264,6 +264,21 @@ input,select,textarea{font-family:var(--font)}
 .s-sem-fat{background:var(--gray-100);color:var(--gray-600)}
 .s-processado{background:#f0fdf4;color:#166534}
 .s-entrega-cliente{background:#fdf4ff;color:#7e22ce}
+
+/* V111 — Envio de impostos */
+.env-grid .obl-cell,.env-grid .obl-head-cell{border-right:1px solid var(--gray-100)}
+.env-grid .obl-cell:last-child,.env-grid .obl-head-cell:last-child{border-right:none}
+.env-c{text-align:center}
+.env-btn{background:transparent!important;padding:2px 4px!important}
+.env-b{display:inline-block;padding:3px 8px;border-radius:5px;font-size:11px;font-weight:600;white-space:nowrap;pointer-events:none}
+.env-pend{background:#fef3c7;color:#92400e}
+.env-sent{background:#dcfce7;color:#166534}
+.env-na{background:var(--gray-100);color:var(--gray-600)}
+.env-auto{background:transparent;color:var(--gray-400);font-weight:500;font-style:italic}
+.env-vazio{color:var(--gray-200)}
+.env-resumo{display:flex;flex-wrap:wrap;gap:10px;padding:8px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-100);font-size:12px}
+.env-res-item{display:flex;gap:8px;align-items:center;padding:3px 10px;background:#fff;border:1px solid var(--gray-100);border-radius:7px}
+.env-res-pend{color:#92400e}.env-res-ok{color:#166534}
 .status-menu{position:fixed;background:#fff;border:1px solid var(--gray-200);border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.12);z-index:400;min-width:180px;padding:4px}
 .status-option{padding:7px 10px;font-size:12px;cursor:pointer;border-radius:6px;transition:background .1s}
 .status-option:hover{background:var(--gray-50)}
@@ -726,7 +741,7 @@ input,select,textarea{font-family:var(--font)}
           <button class="mod-tab" data-mod="dectrimss" onclick="changeModule('dectrimss',this)">Dec. Trimestral SS</button>
           <button class="mod-tab" data-mod="retencoes" onclick="changeModule('retencoes',this)">Retenções na Fonte</button>
         </div>
-        <div style="margin-left:auto"><button class="tb-btn tb-btn-outline" onclick="exportOblCSV()" id="btnOblExport" style="font-size:12px">↓ Exportar</button></div>
+        <div style="margin-left:auto;display:flex;gap:6px"><button class="tb-btn tb-btn-outline" onclick="envAbrir(oblMonth,oblYear)" style="font-size:12px" title="Abrir o controlo de envio dos impostos aos clientes">📨 Envio de impostos</button> <button class="tb-btn tb-btn-outline" onclick="exportOblCSV()" id="btnOblExport" style="font-size:12px">↓ Exportar</button></div>
       </div>
       <div class="filter-bar" style="margin-bottom:10px">
         <div style="position:relative">
@@ -767,7 +782,7 @@ input,select,textarea{font-family:var(--font)}
           <div class="month-label" id="salMonthLabel">Abril 2026</div>
           <button class="month-arrow" onclick="changeSalMonth(1)">›</button>
         </div>
-        <div style="margin-left:auto"><button class="tb-btn tb-btn-outline" id="btnSalExport" onclick="exportSalCSV()" style="font-size:12px">↓ Exportar</button></div>
+        <div style="margin-left:auto;display:flex;gap:6px"><button class="tb-btn tb-btn-outline" onclick="envAbrir(salMonth,salYear)" style="font-size:12px" title="Abrir o controlo de envio dos impostos aos clientes">📨 Envio de impostos</button> <button class="tb-btn tb-btn-outline" id="btnSalExport" onclick="exportSalCSV()" style="font-size:12px">↓ Exportar</button></div>
       </div>
       <div id="salSummaryBar" style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-100);font-size:12px"></div>
       <div class="obl-table"><div class="sal-head" id="salHead"></div><div id="salBody"></div></div>
@@ -823,6 +838,7 @@ input,select,textarea{font-family:var(--font)}
             <button class="month-arrow" onclick="changeIrcPpcYear(1)">›</button>
           </div>
           <button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="openIrcPpcNaoAplicaveis()">🚫 Não aplicáveis (<span id="ircPpcNaoAplCount">0</span>)</button>
+          <button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="envAbrir(envPpcMesAtual(),ircPpcYear)" title="Abrir o controlo de envio dos impostos aos clientes">📨 Envio de impostos</button>
         </div>
         <div id="ircPpcContent"></div>
       </div>
@@ -848,6 +864,7 @@ input,select,textarea{font-family:var(--font)}
     <!-- RENTABILIDADES -->
     <div id="page-gestao" class="page"><div id="gcConteudo"></div></div>
     <div id="page-planeamento" class="page"><div id="plRoot"></div></div>
+    <div id="page-envio" class="page"><div id="envRoot"></div></div>
     <div id="page-pedidos" class="page"><div style="margin-bottom:12px"><div class="card-title" style="font-size:15px">Pedidos e sugestões</div><div style="font-size:12px;color:var(--gray-400);margin-top:3px">Erros, sugestões e pedidos de desenvolvimento do CSFlow — todos veem a lista; o estado é atualizado pela gestão.</div></div><div id="pedRoot"></div></div>
     <div id="page-rentabilidades" class="page">
       <div class="filter-bar">
@@ -1610,7 +1627,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V110';
+const APP_VERSION='V111';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2404,6 +2421,7 @@ function setupRealtime(){
           else if(pid==='plans')renderPlans();
           else if(pid==='crm')renderCRM();
           else if(pid==='onboarding')renderOnboarding();
+          else if(pid==='envio')envRender();// V111
         }
       }
     })
@@ -2451,14 +2469,15 @@ function showPage(p,btn){
   document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
   if(btn)btn.classList.add('active');
-  const titles={gestao:'Gestão CS',dashboard:'Dashboard',clients:'Base de Dados',obligations:'Controlo de Declarações',salaries:'Salários',plans:'Planos Prestacionais',procedures:'Procedimentos',simuladores:'Ferramentas',rentabilidades:'Rentabilidades',peakwise:'Parceria Peakwise',crm:'CRM',onboarding:'Onboarding',pedidos:'Pedidos e sugestões',planeamento:'Planeamento semanal'};
+  const titles={gestao:'Gestão CS',dashboard:'Dashboard',clients:'Base de Dados',obligations:'Controlo de Declarações',salaries:'Salários',plans:'Planos Prestacionais',procedures:'Procedimentos',simuladores:'Ferramentas',rentabilidades:'Rentabilidades',peakwise:'Parceria Peakwise',crm:'CRM',onboarding:'Onboarding',pedidos:'Pedidos e sugestões',planeamento:'Planeamento semanal',envio:'Controlo de Declarações'};
   document.getElementById('tbTitle').textContent=titles[p]||p;
-  const showSearch=['clients','obligations','salaries','procedures','onboarding','simuladores'].includes(p);
+  const showSearch=['clients','obligations','salaries','procedures','onboarding','simuladores','envio'].includes(p);
   document.getElementById('tbSearch').style.display=showSearch?'':'none';
   document.getElementById('tbFilters').style.display=showSearch?'flex':'none';
   if(p==='dashboard')renderDashboard();
   if(p==='pedidos')renderPedidos();
   if(p==='planeamento')plRenderPagina();
+  if(p==='envio')envRender();// V111
   if(p==='obligations')renderObligations();
   if(p==='salaries')renderSalaries();
   if(p==='plans')renderPlans();
@@ -3330,7 +3349,10 @@ function onValorBlur(input,key){
 }
 function setPlataforma(key,val){oblData[key]=oblData[key]||{};oblData[key].plataforma=val;kvUpsert('obl:'+key,oblData[key]);}
 function setNumSaft(key,val){oblData[key]=oblData[key]||{};oblData[key].numSaft=parseInt(val)||1;kvUpsert('obl:'+key,oblData[key]);renderObligations();}
-function setOblValue(key,field,val){oblData[key]=oblData[key]||{};oblData[key][field]=val;kvUpsert('obl:'+key,oblData[key]);}
+function setOblValue(key,field,val){oblData[key]=oblData[key]||{};oblData[key][field]=val;
+  // V111: mantém a forma de envio coerente com a caixa "Enviado ao cliente"
+  if(field==='enviadoCliente'){const e=oblData[key].envio;if(!val&&['email','manual','centralgest'].includes(e))oblData[key].envio='';if(val&&e==='na')oblData[key].envio='';}
+  kvUpsert('obl:'+key,oblData[key]);}
 function openAddIsentoMenu(e){
   e.stopPropagation();
   const menu=document.getElementById('isentoMenu');
@@ -8349,7 +8371,7 @@ const LN_MENUS={
     ['mod30','Modelo 30','Rendimentos de não residentes','doc'],['saft','SAFT','Comunicação do SAF-T de faturação','upload'],
     ['irs','IRS','Declarações de IRS','receipt'],['ru','RU','Relatório Único','people2'],
     ['dectrimss','Dec. Trimestral SS','Declaração trimestral à Segurança Social','shield'],['retencoes','Retenções na Fonte','Guias de retenções na fonte','calc']
-  ].map(([m,nome,desc,icon])=>({id:m,nome,desc,icon,btn:()=>document.querySelector('#page-obligations .mod-tab[data-mod="'+m+'"]')}))},
+  ].map(([m,nome,desc,icon])=>({id:m,nome,desc,icon,btn:()=>document.querySelector('#page-obligations .mod-tab[data-mod="'+m+'"]')})).concat([{id:'envio',nome:'Envio de impostos',desc:'Controlo do envio dos impostos aos clientes',icon:'mail',abrir:()=>envAbrir()}])},
   simuladores:{titulo:'Ferramentas',itens:[
     {id:'irc-ppc',nome:'IRC - PPC',desc:'Simulador de pagamentos por conta',icon:'calc',btn:()=>document.querySelector('#page-simuladores .mod-tab[onclick*="\'irc-ppc\'"]')},
     {id:'ss-ti',nome:'Seg. Social - Regime TI',desc:'Contribuições de trabalhadores independentes',icon:'shield',btn:()=>document.querySelector('#page-simuladores .mod-tab[onclick*="\'ss-ti\'"]')},
@@ -8433,6 +8455,168 @@ function lnAbrirOnboarding(){
   document.getElementById('tbTitle').textContent='CRM';
 }
 // Entrada pelo menu lateral
+
+// ── V111: ENVIO DE IMPOSTOS — controlo, num só sítio, do envio das guias aos clientes ──
+// Lê e grava nos mesmos campos que já existiam (nada é duplicado):
+//   IVA / Modelo 22 / Retenções → oblData[...].enviadoCliente (+ novo campo "envio" com a forma de envio)
+//   Salários → salData[..._enviado] (pending/done/na) + salData[..._via]
+//   Pagamentos por conta → ircPpcData[cid_ano].resultado.enviados[i] (+ novo envioVia[i])
+let envMonth=null,envYear=null,envFiltro='';
+const ENV_OPC=[['','Por enviar'],['email','Enviado email'],['manual','Enviado manual'],['centralgest','Enviado CentralGest'],['na','N/A']];
+const ENV_SENT=['email','manual','centralgest'];
+const ENV_VIA_TXT={email:'Email',manual:'Manual',centralgest:'CentralGest'};
+function envAbrir(m,y){
+  if(envMonth===null){const d=new Date();envMonth=d.getMonth();envYear=d.getFullYear();}
+  if(m!=null&&y!=null){envMonth=m;envYear=y;}
+  _filtroManter=true;
+  showPage('envio',document.getElementById('navObligations'));
+}
+function envPpcMesAtual(){// abre no mês do próximo pagamento por conta (ou no mês atual)
+  const m=new Date().getMonth();try{const tax=getEffectiveTaxConfig(getTax('ppc'),ircPpcYear);const da=tax&&tax.datasAnuais;if(da){const ms=['p1','p2','p3'].map(k=>envMesDeData(da[k])).filter(x=>x!==null);const prox=ms.find(x=>x>=m);if(prox!=null)return prox;}}catch(e){}return m;}
+function envMudarMes(d){envMonth+=d;if(envMonth<0){envMonth=11;envYear--;}if(envMonth>11){envMonth=0;envYear++;}envRender();}
+// Usa a mesma regra de cada separador do Controlo de Declarações para saber que clientes entram
+function envClientesModulo(mod,ano,mes){
+  const sv={oblModule,oblMonth,oblYear,pendentesOnlyActive,filterEstadoVals,filterPlanoVal,filterPlataformaVal,filterConferenciaVal};
+  try{
+    oblModule=mod;oblMonth=mes;oblYear=ano;pendentesOnlyActive=false;filterEstadoVals=[];filterPlanoVal='';filterPlataformaVal='';filterConferenciaVal='';
+    return getRelevantClients()||[];
+  }catch(e){console.error('envClientesModulo',mod,e);return[];}
+  finally{
+    oblModule=sv.oblModule;oblMonth=sv.oblMonth;oblYear=sv.oblYear;pendentesOnlyActive=sv.pendentesOnlyActive;
+    filterEstadoVals=sv.filterEstadoVals;filterPlanoVal=sv.filterPlanoVal;filterPlataformaVal=sv.filterPlataformaVal;filterConferenciaVal=sv.filterConferenciaVal;
+  }
+}
+function envMesDeData(s){if(!s)return null;const d=new Date(s);return isNaN(d)?null:d.getMonth();}
+function envPpcIdx(ano,mes){
+  try{const tax=getEffectiveTaxConfig(getTax('ppc'),ano);const da=tax&&tax.datasAnuais;if(!da)return -1;
+    return['p1','p2','p3'].findIndex(k=>envMesDeData(da[k])===mes);}catch(e){return -1;}
+}
+function envColunas(ano,mes){
+  const cols=[{id:'iva',nome:'IVA'},{id:'sal',nome:'Salários (SS + DMR)'},{id:'ret',nome:'Retenções'}];
+  try{
+    const tax=getEffectiveTaxConfig(getTax('mod22'),ano);const da=tax&&tax.datasAnuais;
+    const mm=da?envMesDeData(da.pagamento||da.entrega):null;
+    if(mm!==null&&(mes===mm||mes===mm-1))cols.push({id:'m22',nome:'Modelo 22'});
+  }catch(e){}
+  const pi=envPpcIdx(ano,mes);if(pi>=0)cols.push({id:'ppc',nome:(pi+1)+'.º Pag. por conta',idx:pi});
+  return cols;
+}
+function envNum(v){if(v===undefined||v===null||v==='')return null;const n=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(n)?null:n;}
+function envSalVia(cid,ano,mes){// só leitura (sem gravar), com a mesma herança dos meses anteriores dos Salários
+  let y=ano,m=mes;for(let i=0;i<37;i++){const v=salData[`${cid}_sal_${y}_${m}_via`];if(v)return v;m--;if(m<0){m=11;y--;}}return'';
+}
+// Estado de uma célula: {rel, est:'pend'|'sent'|'na'|'auto', via, txt}
+function envEstado(col,c,ano,mes){
+  if(col.id==='iva'||col.id==='m22'||col.id==='ret'){
+    const key=col.id==='iva'?`${c.id}_iva_${ano}_${mes}`:col.id==='m22'?`${c.id}_mod22_${ano}`:`${c.id}_retencoes_${ano}_${mes}`;
+    const d=oblData[key]||{};
+    if(d.envio==='na')return{est:'na'};
+    if(ENV_SENT.includes(d.envio))return{est:'sent',via:d.envio};
+    if(d.enviadoCliente)return{est:'sent',via:''};
+    if(col.id==='ret'){
+      const vals=['retCatA','retCatB','prediaisF','prediaisR','retCapitais'].map(f=>envNum(d[f])).filter(v=>v!==null);
+      if(!vals.some(v=>v>0))return{est:'auto',txt:'Sem retenções'};
+    } else {
+      const v=envNum(d.valorPagar);if(v!==null&&v<=0)return{est:'auto',txt:'Sem pagamento'};
+    }
+    return{est:'pend'};
+  }
+  if(col.id==='sal'){
+    const e=salData[`${c.id}_sal_${ano}_${mes}_enviado`]||'pending';
+    if(e==='na')return{est:'na'};
+    if(e==='done'){const v=envSalVia(c.id,ano,mes);return{est:'sent',via:ENV_VIA_TXT[v]?v:''};}
+    return{est:'pend'};
+  }
+  if(col.id==='ppc'){
+    const d=ircPpcData[`${c.id}_${ano}`];const r=d&&d.resultado;const i=col.idx;
+    const ev=(r&&r.envioVia&&r.envioVia[i])||'';
+    if(ev==='na')return{est:'na'};
+    if(r&&r.enviados&&r.enviados[i])return{est:'sent',via:ENV_SENT.includes(ev)?ev:''};
+    if(i===2&&d&&d.teste3&&d.teste3.decisao==='suspenso')return{est:'auto',txt:'Suspenso'};
+    return{est:'pend'};
+  }
+  return{est:'pend'};
+}
+function envBadgeHtml(s){
+  if(s.est==='sent')return`<span class="env-b env-sent">✓ ${s.via?ENV_VIA_TXT[s.via]:'Enviado'}</span>`;
+  if(s.est==='na')return`<span class="env-b env-na">N/A</span>`;
+  if(s.est==='auto')return`<span class="env-b env-auto">${s.txt}</span>`;
+  return`<span class="env-b env-pend">Por enviar</span>`;
+}
+function envRender(){
+  const root=document.getElementById('envRoot');if(!root)return;
+  if(envMonth===null){const d=new Date();envMonth=d.getMonth();envYear=d.getFullYear();}
+  const ano=envYear,mes=envMonth,cols=envColunas(ano,mes);
+  // Que clientes entram em cada coluna
+  const rel={};
+  const lIva=envClientesModulo('iva',ano,mes);rel.iva=new Set(lIva.map(c=>c.id));
+  const lRet=envClientesModulo('retencoes',ano,mes);rel.ret=new Set(lRet.map(c=>c.id));
+  let lSal=CLIENTS.filter(c=>c.temSalarios==='sim'&&cliAtivoEm(c,ano,mes)).filter(matchesTechFilter).filter(matchesGroupFilter);
+  if(searchVal)lSal=lSal.filter(c=>c.name.toLowerCase().includes(searchVal)||(c.nif||'').includes(searchVal));
+  rel.sal=new Set(lSal.map(c=>c.id));
+  let lM22=[],lPpc=[];
+  if(cols.some(x=>x.id==='m22')){lM22=envClientesModulo('mod22',ano,mes);rel.m22=new Set(lM22.map(c=>c.id));}
+  const cPpc=cols.find(x=>x.id==='ppc');
+  if(cPpc){lPpc=envClientesModulo('mod22',ano,mes).filter(c=>{const d=ircPpcData[`${c.id}_${ano}`];return d&&d.resultado&&d.resultado.temPagamento;});rel.ppc=new Set(lPpc.map(c=>c.id));}
+  const porId={};[lIva,lRet,lSal,lM22,lPpc].forEach(L=>L.forEach(c=>{porId[c.id]=c;}));
+  let linhas=Object.values(porId).sort((a,b)=>String(a.id).localeCompare(String(b.id),'pt',{numeric:true}));
+  // Estados + totais por coluna
+  const tot={};cols.forEach(x=>tot[x.id]={pend:0,feito:0});
+  const est={};
+  linhas.forEach(c=>{est[c.id]={};cols.forEach(x=>{if(!rel[x.id]||!rel[x.id].has(c.id))return;const s=envEstado(x,c,ano,mes);est[c.id][x.id]=s;if(s.est==='pend')tot[x.id].pend++;else tot[x.id].feito++;});});
+  const temPend=c=>cols.some(x=>est[c.id][x.id]&&est[c.id][x.id].est==='pend');
+  const totalPend=linhas.filter(temPend).length;
+  if(envFiltro==='pend')linhas=linhas.filter(temPend);
+  else if(envFiltro==='ok')linhas=linhas.filter(c=>!temPend(c));
+  const colDef=`60px minmax(200px,1fr) 90px ${cols.map(()=>'150px').join(' ')}`;
+  const head=`<div class="obl-head env-grid" style="grid-template-columns:${colDef}"><div class="obl-head-cell">N.º</div><div class="obl-head-cell">Cliente</div><div class="obl-head-cell">Técnico</div>${cols.map(x=>`<div class="obl-head-cell" style="text-align:center">${x.nome}</div>`).join('')}</div>`;
+  const body=linhas.length?linhas.map(c=>{
+    const tech=TECHNICIANS.find(t=>t.id===c.tech);
+    return`<div class="obl-row env-grid" style="grid-template-columns:${colDef}"><div class="obl-cell" style="font-size:12px;color:var(--gray-400)">${c.id}</div>
+      <div class="obl-cell" style="font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${(c.name||'').replace(/"/g,'&quot;')}">${c.name}</div>
+      <div class="obl-cell"><span style="color:${tech?tech.color:'var(--gray-300)'};font-weight:600;font-size:11px;white-space:nowrap">${tech?tech.name:'—'}</span></div>
+      ${cols.map(x=>{const s=est[c.id][x.id];if(!s)return`<div class="obl-cell env-c"><span class="env-vazio">—</span></div>`;
+        return`<div class="obl-cell env-c"><button class="status-badge env-btn" onclick="envMenu(event,'${x.id}','${c.id}',${x.idx==null?-1:x.idx})">${envBadgeHtml(s)} ▾</button></div>`;}).join('')}</div>`;
+  }).join(''):`<div class="empty-state"><div class="empty-icon">📨</div><div class="empty-title">${envFiltro?'Sem clientes com este filtro':'Sem impostos a enviar neste mês'}</div></div>`;
+  root.innerHTML=lnHead('envio',['Controlo de Declarações','Envio de impostos'],"lnMenu('obligations',document.getElementById('navObligations'))")+
+  `<div class="obl-controls">
+     <div class="month-nav"><button class="month-arrow" onclick="envMudarMes(-1)">‹</button><div class="month-label">${MONTHS_PT[mes]} ${ano}</div><button class="month-arrow" onclick="envMudarMes(1)">›</button></div>
+     <select class="tb-select" style="font-size:12px" onchange="envFiltro=this.value;envRender()">
+       <option value="" ${envFiltro===''?'selected':''}>Todos os clientes</option>
+       <option value="pend" ${envFiltro==='pend'?'selected':''}>Com envios por fazer (${totalPend})</option>
+       <option value="ok" ${envFiltro==='ok'?'selected':''}>Tudo tratado</option></select>
+     <div style="margin-left:auto;font-size:11px;color:var(--gray-400);max-width:420px;text-align:right">Os meses são os mesmos de cada separador (IVA, Retenções, Salários…). Marcar aqui atualiza também o separador respetivo, e vice-versa.</div>
+   </div>
+   <div class="env-resumo">${cols.map(x=>`<div class="env-res-item"><b>${x.nome}</b><span class="env-res-pend">${tot[x.id].pend} por enviar</span><span class="env-res-ok">${tot[x.id].feito} tratados</span></div>`).join('')}</div>
+   <div class="obl-table">${head}${body}</div>`;
+}
+function envMenu(e,tipo,cid,idx){
+  e.stopPropagation();
+  const menu=document.getElementById('statusMenu');
+  menu.innerHTML=ENV_OPC.map(([v,l])=>`<div class="status-option" onclick="envDefinir('${tipo}','${cid}',${idx},'${v}')"><span class="env-b ${v===''?'env-pend':v==='na'?'env-na':'env-sent'}">${v&&v!=='na'?'✓ ':''}${l}</span></div>`).join('');
+  positionMenu(menu,e.currentTarget.getBoundingClientRect());
+}
+function envDefinir(tipo,cid,idx,val){
+  document.getElementById('statusMenu').style.display='none';
+  const ano=envYear,mes=envMonth,enviado=ENV_SENT.includes(val);
+  if(tipo==='iva'||tipo==='m22'||tipo==='ret'){
+    const key=tipo==='iva'?`${cid}_iva_${ano}_${mes}`:tipo==='m22'?`${cid}_mod22_${ano}`:`${cid}_retencoes_${ano}_${mes}`;
+    oblData[key]=oblData[key]||{};oblData[key].envio=val;oblData[key].enviadoCliente=enviado;
+    kvUpsert('obl:'+key,oblData[key]);
+  } else if(tipo==='sal'){
+    const kE=`${cid}_sal_${ano}_${mes}_enviado`,kV=`${cid}_sal_${ano}_${mes}_via`;
+    const nE=val==='na'?'na':enviado?'done':'pending';
+    salData[kE]=nE;kvUpsert('sal:'+kE,nE);
+    if(enviado){salData[kV]=val;kvUpsert('sal:'+kV,val);}
+  } else if(tipo==='ppc'){
+    const key=`${cid}_${ano}`;const d=ircPpcData[key];if(!d||!d.resultado){toast('Sem pagamentos por conta calculados para este cliente');return;}
+    const r=d.resultado;r.enviados=r.enviados||[false,false,false];r.envioVia=r.envioVia||['','',''];
+    r.enviados[idx]=enviado;r.envioVia[idx]=val;
+    kvUpsert('ircppc:'+key,d);
+  }
+  envRender();
+}
+
 function lnMenu(p,btn){showPage(p,btn);if(document.getElementById('page-'+p).classList.contains('active'))lnMostrar(p);}
 // V91 — Gestão CS: Rentabilidades e Peakwise abrem a sua página, com "Retroceder" para o menu
 function gcAbrirPagina(p,nome){
