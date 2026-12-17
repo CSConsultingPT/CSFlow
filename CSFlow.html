@@ -392,6 +392,33 @@ input,select,textarea{font-family:var(--font)}
 .av-head{background:var(--gray-50);font-size:10px;font-weight:600;color:var(--gray-400);text-transform:uppercase;letter-spacing:.5px}
 .av-tot{background:var(--gray-50);font-weight:700}
 .av-lemb{display:flex;align-items:center;gap:8px;padding:9px 16px;border-top:1px solid var(--gray-100);font-size:13px}
+.av-link{cursor:pointer;text-decoration:underline dotted var(--gray-300);text-underline-offset:3px}.av-link:hover{color:var(--blue,#2f6fdb)}
+.av-dif{cursor:pointer}.av-dif:hover{background:#fff5f5}
+.av-ftab{min-width:1200px;border:1px solid var(--gray-100);border-radius:8px;overflow:hidden}
+.av-frow{display:grid;grid-template-columns:minmax(230px,1.5fr) repeat(12,minmax(72px,1fr)) minmax(90px,1fr);font-size:12px;border-bottom:1px solid var(--gray-100)}
+.av-frow>div{padding:6px 8px;border-right:1px solid var(--gray-100);overflow:hidden;text-overflow:ellipsis}.av-frow>div:last-child{border-right:none}
+.av-frow .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.av-fsub{font-size:10.5px;color:var(--gray-400);font-weight:400;margin-top:1px}
+.av-ftot{font-weight:700;background:var(--gray-50)}
+.av-fsum{font-weight:700;background:var(--gray-50)}
+.av-fnc{color:#b42318}
+.av-fref{color:var(--gray-500);font-style:italic}
+.av-fexp{font-size:12px;padding:3px 0;border-bottom:1px dashed var(--gray-100)}
+.av-drow{display:grid;grid-template-columns:1fr 110px 110px 110px;font-size:12.5px;border-bottom:1px solid var(--gray-100)}
+.av-drow>div{padding:6px 9px;border-right:1px solid var(--gray-100)}.av-drow>div:last-child{border-right:none}.av-drow .r{text-align:right;font-variant-numeric:tabular-nums}
+.av-dop{display:block;font-size:13px;padding:3px 0;cursor:pointer}
+.fp-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.fp-row,.fp-grow{display:grid;font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center}
+.fp-row{grid-template-columns:82px minmax(150px,1fr) 150px minmax(200px,2fr) 90px 110px 120px 120px;min-width:1000px}
+.fp-row.fp-sc{grid-template-columns:82px 150px minmax(200px,2fr) 90px 110px 120px 120px;min-width:850px}
+.fp-grow{grid-template-columns:82px minmax(150px,1fr) 150px minmax(200px,2fr) 96px 150px 110px 110px;min-width:1050px}
+.fp-row>div,.fp-grow>div{padding:7px 9px;border-right:1px solid var(--gray-100)}.fp-row>div:last-child,.fp-grow>div:last-child{border-right:none}
+.fp-row .r,.fp-grow .r{text-align:right;font-variant-numeric:tabular-nums}
+.fp-val{width:80px;text-align:right;padding:3px 6px!important;font-size:12px!important}
+.fp-mes{width:135px;padding:3px 6px!important;font-size:12px!important}
+.fp-est{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600}
+.fp-pend{background:#fef3c7;color:#92400e}.fp-feito{background:#dcfce7;color:#166534}.fp-canc{background:var(--gray-100);color:var(--gray-500)}
+.fp-n{font-size:11px;font-weight:700;background:#dc2626;color:#fff;border-radius:9px;padding:1px 8px;margin-left:6px}
 .av-art{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:13px}.av-art select{max-width:250px}
 .avq{border:1px solid var(--gray-200);border-left:4px solid #999;border-radius:8px;padding:10px 12px;margin-bottom:10px}
 .avq-t{font-weight:700;color:var(--navy);font-size:13px}.avq-x{font-size:12.5px;color:var(--gray-600);margin:4px 0 8px}
@@ -485,6 +512,7 @@ input,select,textarea{font-family:var(--font)}
     <button class="nav-btn" id="navCRM" onclick="lnMenu('crm',this)" style="display:none"><span class="nav-icon">🎯</span> CRM</button>
     <button class="nav-btn" id="navOnb" onclick="showPage('onboarding',this)" style="display:none"><span class="nav-icon">🚀</span> Onboarding</button>
     <button class="nav-btn" id="navPedidos" onclick="showPage('pedidos',this)"><span class="nav-icon">💡</span> Pedidos e sugestões <span id="navPedBadge" style="display:none;margin-left:auto;background:#dc2626;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px">0</span></button>
+    <button class="nav-btn" id="navFatPed" onclick="showPage('fatped',this)"><span class="nav-icon">🧾</span> Faturação extra e alterações <span id="navFatPedBadge" style="display:none;margin-left:auto;background:#dc2626;color:#fff;border-radius:9px;font-size:10px;padding:1px 6px">0</span></button>
   </nav>
   <div class="occ-box"><div class="occ-title">Contabilistas Certificados</div><div id="occEntries"></div></div>
   <div class="occ-box" id="sbLinks"></div>
@@ -878,6 +906,7 @@ input,select,textarea{font-family:var(--font)}
     <div id="page-gestao" class="page"><div id="gcConteudo"></div></div>
     <div id="page-planeamento" class="page"><div id="plRoot"></div></div>
     <div id="page-envio" class="page"><div id="envRoot"></div></div>
+    <div id="page-fatped" class="page"><div id="fpRoot"></div></div>
     <div id="page-pedidos" class="page"><div style="margin-bottom:12px"><div class="card-title" style="font-size:15px">Pedidos e sugestões</div><div style="font-size:12px;color:var(--gray-400);margin-top:3px">Erros, sugestões e pedidos de desenvolvimento do CSFlow — todos veem a lista; o estado é atualizado pela gestão.</div></div><div id="pedRoot"></div></div>
     <div id="page-rentabilidades" class="page">
       <div class="filter-bar">
@@ -1640,7 +1669,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V113';
+const APP_VERSION='V114';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2263,6 +2292,7 @@ async function loadData(){
       else if(key==='outlook:estado')OUTLOOK=value;
       else if(key.startsWith('fat:'))FAT[key.slice(4)]=value;
       else if(key.startsWith('avhist:'))AVHIST[key.slice(7)]=value;
+      else if(key.startsWith('fped:'))FPED[key.slice(5)]=value;// V114
       else if(key.startsWith('planomanual:'))manualPlans[value.id]=value;
       else if(key.startsWith('bankacc:'))BANK_ACCESS[key.slice(8)]=value;
       else if(key.startsWith('extconta:'))EXT_CONTAS[key.slice(9)]=value;
@@ -2410,6 +2440,7 @@ function setupRealtime(){
         else if(key.startsWith('planomanual:')){manualPlans[value.id]=value;}
         else if(key.startsWith('bib:')){BIB[key.slice(4)]=value;if(_simTab==='biblioteca')renderBiblioteca();}
         else if(key.startsWith('semana:')){SEMANA[key.slice(7)]=value;plRefrescar();}
+        else if(key.startsWith('fped:')){FPED[key.slice(5)]=value;fpBadge();if(document.getElementById('page-fatped').classList.contains('active'))fpRender();if(document.getElementById('avConteudo'))try{renderAvencas();}catch(e){}}
         else if(key.startsWith('ped:')){PED[key.slice(4)]=value;pedBadge();if(document.getElementById('page-pedidos').classList.contains('active'))renderPedidos();}
         else if(key.startsWith('parceiro:')||key.startsWith('comissao:')||key.startsWith('pwliq:')){({parceiro:PARCEIROS,comissao:COMISSOES,pwliq:PWLIQ})[key.split(':')[0]][key.slice(key.indexOf(':')+1)]=value;if(document.getElementById('parcConteudo'))try{renderParceiros();}catch(e){}}
         else if(key==='outlook:estado')OUTLOOK=value;
@@ -2484,7 +2515,7 @@ function showPage(p,btn){
   document.querySelectorAll('.nav-btn').forEach(el=>el.classList.remove('active'));
   document.getElementById('page-'+p).classList.add('active');
   if(btn)btn.classList.add('active');
-  const titles={gestao:'Gestão CS',dashboard:'Dashboard',clients:'Base de Dados',obligations:'Controlo de Declarações',salaries:'Salários',plans:'Planos Prestacionais',procedures:'Procedimentos',simuladores:'Ferramentas',rentabilidades:'Rentabilidades',peakwise:'Parceria Peakwise',crm:'CRM',onboarding:'Onboarding',pedidos:'Pedidos e sugestões',planeamento:'Planeamento semanal',envio:'Controlo de Declarações'};
+  const titles={gestao:'Gestão CS',dashboard:'Dashboard',clients:'Base de Dados',obligations:'Controlo de Declarações',salaries:'Salários',plans:'Planos Prestacionais',procedures:'Procedimentos',simuladores:'Ferramentas',rentabilidades:'Rentabilidades',peakwise:'Parceria Peakwise',crm:'CRM',onboarding:'Onboarding',pedidos:'Pedidos e sugestões',planeamento:'Planeamento semanal',envio:'Controlo de Declarações',fatped:'Faturação extra e alterações'};
   document.getElementById('tbTitle').textContent=titles[p]||p;
   const showSearch=['clients','obligations','salaries','procedures','onboarding','simuladores','envio'].includes(p);
   document.getElementById('tbSearch').style.display=showSearch?'':'none';
@@ -2493,6 +2524,7 @@ function showPage(p,btn){
   if(p==='pedidos')renderPedidos();
   if(p==='planeamento')plRenderPagina();
   if(p==='envio')envRender();// V111
+  if(p==='fatped')fpRender();// V114
   if(p==='obligations')renderObligations();
   if(p==='salaries')renderSalaries();
   if(p==='plans')renderPlans();
@@ -2605,6 +2637,7 @@ function renderDeadlineListHTML(items,emptyMsg){
 }
 function renderDashboard(){try{plRenderDash();}catch(e){console.warn(e);}
   try{pedBadge();}catch(e){}
+  try{fpBadge();}catch(e){}
   if(alertsMonth===undefined){const t=new Date();alertsMonth=t.getMonth();alertsYear=t.getFullYear();}
   document.getElementById('statTotal').textContent=CLIENTS.length;
   document.getElementById('statDone').textContent=Object.values(oblData).filter(v=>v.status==='entregue').length;
@@ -8939,9 +8972,11 @@ async function avLerSaft(file){
   const meses={};let n=0;
   for(const inv of doc.getElementsByTagName('Invoice')){
     if(g(inv,'InvoiceStatus')==='A')continue;const tipo=g(inv,'InvoiceType');const ym=g(inv,'InvoiceDate').slice(0,7);const conta=g(inv,'CustomerID');if(!ym||!conta)continue;
-    const M=meses[ym]=meses[ym]||{};const C=M[conta]=M[conta]||{a:{},nc:0,docs:0,nome:(cust[conta]||{}).nome||'',nif:(cust[conta]||{}).nif||''};C.docs++;n++;
-    for(const l of inv.getElementsByTagName('Line')){const art=g(l,'ProductCode');const v=(parseFloat(g(l,'CreditAmount'))||0)-(parseFloat(g(l,'DebitAmount'))||0);
-      if(tipo==='NC')C.nc=avR2(C.nc+v);else C.a[art]=avR2((C.a[art]||0)+v);}
+    const M=meses[ym]=meses[ym]||{};const C=M[conta]=M[conta]||{a:{},nc:0,ncA:{},docsL:[],docs:0,nome:(cust[conta]||{}).nome||'',nif:(cust[conta]||{}).nif||''};C.docs++;n++;
+    let totDoc=0;
+    for(const l of inv.getElementsByTagName('Line')){const art=g(l,'ProductCode');const v=(parseFloat(g(l,'CreditAmount'))||0)-(parseFloat(g(l,'DebitAmount'))||0);totDoc+=v;
+      if(tipo==='NC'){C.nc=avR2(C.nc+v);C.ncA[art]=avR2((C.ncA[art]||0)+v);}else C.a[art]=avR2((C.a[art]||0)+v);}// V114: NC também por artigo
+    C.docsL.push({n:g(inv,'InvoiceNo'),d:g(inv,'InvoiceDate'),t:tipo,v:avR2(totDoc)});
   }
   const ms=Object.keys(meses).sort();if(!ms.length)throw new Error('não encontrei faturas no ficheiro');
   ms.forEach(ym=>{Object.keys(meses[ym]).forEach(conta=>{const C=meses[ym][conta];avCliDaConta(conta,C.nif,C.nome);});
@@ -9112,12 +9147,220 @@ async function avCarregar(tipo,files){files=[...(files||[])];if(!files.length)re
 }
 function avArtigos(){const cfg=avCfg();const arts=[...new Set(Object.keys(AV_ART_NOMES).concat(Object.keys(cfg.nomes||{})).concat(Object.keys(cfg.artigos)))].sort();
   let m=document.getElementById('modalAvArt');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvArt';document.body.appendChild(m);}
-  m.innerHTML=`<div class="modal" style="max-width:640px"><div class="modal-header"><div class="modal-title">⚙️ Artigos de faturação</div><button class="modal-close" onclick="closeModal('modalAvArt')">✕</button></div>
-    <div class="modal-body"><div style="font-size:12.5px;color:var(--gray-500);margin-bottom:10px">Indica o que conta como avença. Fica guardado para os próximos meses.</div>
-    ${arts.map(a=>`<div class="av-art"><div><b>${a}</b> · ${avEsc(avNomeArt(a))}</div><select class="form-select" onchange="avCfg().artigos['${a}']=this.value;avGuardarCfg()">${['',...Object.keys(AV_TIPOS)].map(k=>`<option value="${k}" ${avTipoArt(a)===k||(!k&&!avTipoArt(a))?'selected':''}>${k?AV_TIPOS[k]:'— escolher —'}</option>`).join('')}</select></div>`).join('')}
+  m.innerHTML=`<div class="modal" style="max-width:720px"><div class="modal-header"><div class="modal-title">⚙️ Artigos de faturação</div><button class="modal-close" onclick="closeModal('modalAvArt')">✕</button></div>
+    <div class="modal-body"><div style="font-size:12.5px;color:var(--gray-500);margin-bottom:10px">Indica a área e a periodicidade de cada artigo. Fica guardado para os próximos meses.</div>
+    <div class="av-art" style="font-size:11px;color:var(--gray-400);font-weight:600;text-transform:uppercase;letter-spacing:.4px"><div>Artigo</div><div style="display:flex;gap:8px"><span style="width:150px">Área</span><span style="width:130px">Periodicidade</span></div></div>
+    ${arts.map(a=>{const ap=avArtAP(a);return`<div class="av-art"><div><b>${a}</b> · ${avEsc(avNomeArt(a))}</div><div style="display:flex;gap:8px"><select class="form-select" style="width:150px" onchange="avArtSet('${a}','area',this.value)"><option value="">— não conta —</option>${Object.entries(AV_AREAS).map(([k,l])=>`<option value="${k}" ${ap.area===k?'selected':''}>${l}</option>`).join('')}</select><select class="form-select" style="width:130px" onchange="avArtSet('${a}','per',this.value)"><option value="">— escolher —</option>${Object.entries(AV_PERS).map(([k,l])=>`<option value="${k}" ${ap.per===k?'selected':''}>${l}</option>`).join('')}</select></div></div>`;}).join('')}
+    <div style="font-size:11.5px;color:var(--gray-400);margin-top:8px">Mensal e Anual contam como avença (o anual entra no Total/mês ÷12). Variável e Pontual ficam fora da avença: aparecem por baixo do faturado e na ficha de cada cliente.</div>
     ${(()=>{const L=[];Object.keys(cfg.artCli).forEach(cid=>Object.keys(cfg.artCli[cid]||{}).forEach(a=>L.push([cid,a,cfg.artCli[cid][a]])));
       return L.length?`<div style="font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 6px">Exceções por cliente</div>`+L.map(([cid,a,t])=>`<div class="av-art"><div><b>${avEsc((CLIENTS.find(c=>c.id===cid)||{}).name||cid)}</b> · ${a} conta como ${avEsc(AV_TIPOS[t]||t)}</div><button class="btn btn-ghost" style="font-size:12px" onclick="delete avCfg().artCli['${cid}']['${a}'];avGuardarCfg();avArtigos()">Retirar</button></div>`).join(''):'';})()}</div>
     <div class="modal-foot"><button class="btn btn-primary" onclick="closeModal('modalAvArt');renderAvencas();if(avPendentes().length)avAbrirDuvidas(true)">Concluído</button></div></div>`;m.classList.add('open');}
+
+// ── V114: Avenças — artigos por área e periodicidade, ficha do cliente por mês, explicação das diferenças ──
+const AV_AREAS={contab:'Contabilidade',rh:'RH',outros:'Outros'};
+const AV_PERS={mensal:'Mensal',anual:'Anual',variavel:'Variável',pontual:'Pontual'};
+const AV_AP_DE_TIPO={contab:['contab','mensal'],contabAnual:['contab','anual'],rh:['rh','mensal'],rhAnual:['rh','anual'],rhPontual:['rh','variavel'],outra:['outros','mensal'],pontual:['outros','pontual']};
+function avTipoDeAP(area,per){
+  if(!area||!per)return'';
+  if(per==='mensal')return{contab:'contab',rh:'rh',outros:'outra'}[area]||'';
+  if(per==='anual')return area==='contab'?'contabAnual':area==='rh'?'rhAnual':'pontual';
+  if(per==='variavel')return area==='rh'?'rhPontual':'pontual';
+  return'pontual';
+}
+function avArtAP(a,cid){
+  const cfg=avCfg();const x=cid&&cfg.artCli[cid]&&cfg.artCli[cid][a];
+  if(!x&&cfg.artArea&&cfg.artArea[a]!==undefined)return{area:cfg.artArea[a]||'',per:(cfg.artPer||{})[a]||''};
+  const t=avTipoArt(a,cid);const d=AV_AP_DE_TIPO[t]||['',''];return{area:d[0],per:d[1]};
+}
+function avArtSet(a,campo,val){
+  const cfg=avCfg();cfg.artArea=cfg.artArea||{};cfg.artPer=cfg.artPer||{};
+  const ap=avArtAP(a);if(campo==='area')ap.area=val;else ap.per=val;
+  cfg.artArea[a]=ap.area;cfg.artPer[a]=ap.per;
+  const t=avTipoDeAP(ap.area,ap.per);
+  if(t)cfg.artigos[a]=t;else if(!ap.area)cfg.artigos[a]='';
+  avGuardarCfg();
+}
+function avArtTag(a,cid){const ap=avArtAP(a,cid);return ap.area?`${AV_AREAS[ap.area]||''} · ${AV_PERS[ap.per]||'—'}`:'sem classificação';}
+// contas do CentralGest ligadas a um cliente
+function avContasDoCli(cid){const cfg=avCfg();return Object.keys(cfg.contas).filter(k=>cfg.contas[k]===cid);}
+// faturado por artigo num mês (soma de todas as contas do cliente)
+function avFatCliMes(cid,ym){
+  const M=FAT['mes:'+ym];const o={a:{},ncA:{},nc:0,docs:[]};if(!M)return o;
+  avContasDoCli(cid).forEach(conta=>{const C=M.contas[conta];if(!C)return;
+    Object.entries(C.a||{}).forEach(([k,v])=>{o.a[k]=avR2((o.a[k]||0)+v);});
+    if(C.ncA)Object.entries(C.ncA).forEach(([k,v])=>{o.ncA[k]=avR2((o.ncA[k]||0)+v);});
+    else if(C.nc)o.nc=avR2(o.nc+C.nc);
+    (C.docsL||[]).forEach(d=>o.docs.push(d));});
+  return o;
+}
+// ── Ficha do cliente: faturado por artigo e por mês ──
+function avFicha(cid,ano){
+  const c=CLIENTS.find(x=>x.id===cid);if(!c)return;
+  const anos=[...new Set(Object.keys(FAT).filter(k=>k.startsWith('mes:')).map(k=>+k.slice(4,8)))].sort();
+  if(!ano)ano=anos.length?anos[anos.length-1]:new Date().getFullYear();
+  const meses=[...Array(12).keys()].map(i=>ano+'-'+String(i+1).padStart(2,'0'));
+  const F=meses.map(ym=>avFatCliMes(cid,ym));
+  const arts=[...new Set(F.flatMap(f=>Object.keys(f.a).concat(Object.keys(f.ncA))))].sort();
+  const ncPorArt=F.some(f=>Object.keys(f.ncA).length),ncTot=F.some(f=>f.nc);
+  const sumF=i=>avR2(Object.values(F[i].a).reduce((s,v)=>s+v,0));
+  const sumNC=i=>avR2(Object.values(F[i].ncA).reduce((s,v)=>s+v,0)+F[i].nc);
+  const cel=(v,cls)=>`<div class="r ${cls||''}">${v?avEur(v):'<span style="color:var(--gray-200)">—</span>'}</div>`;
+  const linha=(lab,vals,cls,sub)=>`<div class="av-frow ${cls||''}"><div>${lab}${sub?`<div class="av-fsub">${sub}</div>`:''}</div>${vals.map(v=>cel(v)).join('')}${cel(avR2(vals.reduce((s,v)=>s+(v||0),0)),'av-ftot')}</div>`;
+  let corpo='';
+  arts.forEach(a=>{const vals=F.map(f=>f.a[a]||0);if(vals.some(v=>v))corpo+=linha(`<b>${avEsc(a)}</b> · ${avEsc(avNomeArt(a))}`,vals,'',avArtTag(a,cid));});
+  const totF=F.map((f,i)=>sumF(i));
+  corpo+=linha('Total faturado',totF,'av-fsum');
+  if(ncPorArt||ncTot){
+    if(ncPorArt)arts.forEach(a=>{const vals=F.map(f=>f.ncA[a]||0);if(vals.some(v=>v))corpo+=linha(`Nota de crédito · ${avEsc(a)}`,vals,'av-fnc');});
+    if(ncTot)corpo+=linha('Notas de crédito'+(ncPorArt?' (sem detalhe)':''),F.map(f=>f.nc||0),'av-fnc','carregadas antes da V114, sem detalhe por artigo');
+    corpo+=linha('Líquido faturado',F.map((f,i)=>avR2(totF[i]+sumNC(i))),'av-fsum');
+  }
+  const av=avMensal(cid);
+  corpo+=`<div class="av-frow av-fref"><div>Avença mensal atual<div class="av-fsub">referência: contab. ${avEur(av.contabM)} · RH ${avEur(av.rhM)} · outras ${avEur(av.outras)}</div></div>${meses.map(()=>`<div class="r">${avEur(av.mensal)}</div>`).join('')}<div class="r av-ftot">${avEur(av.mensal*12)}</div></div>`;
+  const expl=meses.map(ym=>(avCfg().difResp||{})[ym+'|'+cid]).map((r,i)=>r?`<div class="av-fexp"><b>${AV_MESES[i]}:</b> ${avEsc(AV_DIF_OPS[r.op]||r.op)}${r.nota?' — '+avEsc(r.nota):''} <span style="color:var(--gray-400)">(${avEsc(r.por)}, ${new Date(r.em).toLocaleDateString('pt-PT')})</span></div>`:'').join('');
+  const peds=fpLista().filter(p=>p.cid===cid).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  let m=document.getElementById('modalAvFicha');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvFicha';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="width:min(1320px,97vw);max-width:none"><div class="modal-header"><div class="modal-title">💶 ${avEsc(c.name)} — faturado por artigo</div><button class="modal-close" onclick="closeModal('modalAvFicha')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;flex-wrap:wrap">
+        <div class="month-nav"><button class="month-arrow" onclick="avFicha('${cid}',${ano-1})">‹</button><div class="month-label">${ano}</div><button class="month-arrow" onclick="avFicha('${cid}',${ano+1})">›</button></div>
+        <span style="font-size:11.5px;color:var(--gray-400)">Valores sem IVA, lidos dos SAF-T de faturação carregados.${avContasDoCli(cid).length?'':' Este cliente ainda não está ligado a nenhuma conta do CentralGest.'}</span>
+        <span style="margin-left:auto;display:flex;gap:6px"><button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="openAvencaModal('${cid}',true)">✎ Alterar avença</button><button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="avHistorico('${cid}')">📜 Histórico da avença</button></span></div>
+      <div style="overflow-x:auto"><div class="av-ftab"><div class="av-frow av-head"><div>Artigo</div>${AV_MESES.map(n=>`<div class="r">${n.slice(0,3)}</div>`).join('')}<div class="r">Total</div></div>
+      ${arts.length?corpo:`<div style="padding:18px;color:var(--gray-400);font-size:13px">Sem faturação registada em ${ano}.</div>`}</div></div>
+      ${expl?`<div style="margin-top:12px"><div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px">Diferenças explicadas</div>${expl}</div>`:''}
+      <div style="margin-top:14px"><div style="font-size:12.5px;font-weight:700;color:var(--navy);margin-bottom:4px">Pedidos de faturação extra e alterações (${peds.length})</div>
+      ${peds.length?fpTabela(peds,true):'<div style="font-size:12.5px;color:var(--gray-400)">Sem pedidos.</div>'}</div>
+    </div></div>`;
+  m.classList.add('open');
+}
+// ── Diferença entre faturado e avença: explicar ──
+const AV_DIF_OPS={atualizacao:'Atualização de avença',extra:'Faturação extra / pontual neste mês',acerto:'Acerto de meses anteriores',erro:'Erro na faturação — a corrigir',outro:'Outro motivo'};
+function avDifAbrir(cid){
+  const ym=avMesCompleto();if(!ym)return;const c=CLIENTS.find(x=>x.id===cid);if(!c)return;
+  const f=avFatCliMes(cid,ym);const T=avPorTipo(Object.entries(f.a),cid);const av=avMensal(cid);
+  const comp=[['contab','Contabilidade (mensal)',av.contabM,avR2(T.contab||0)],['rh','RH (mensal)',av.rhM,avR2(T.rh||0)],['outra','Outras avenças',av.outras,avR2(T.outra||0)]];
+  const r=(avCfg().difResp||{})[ym+'|'+cid];
+  let m=document.getElementById('modalAvDif');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvDif';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:620px"><div class="modal-header"><div class="modal-title">Diferença em ${avMesTxt(ym)} — ${avEsc(c.name)}</div><button class="modal-close" onclick="closeModal('modalAvDif')">✕</button></div>
+    <div class="modal-body">
+      <div class="av-tab" style="margin-bottom:12px"><div class="av-drow av-head"><div>Componente</div><div class="r">Avença</div><div class="r">Faturado</div><div class="r">Diferença</div></div>
+      ${comp.map(([k,l,a,v])=>`<div class="av-drow"><div>${l}</div><div class="r">${avEur(a)}</div><div class="r">${avEur(v)}</div><div class="r" style="color:${Math.abs(v-a)>0.01?'var(--red)':'var(--gray-400)'}">${avEur(avR2(v-a))}</div></div>`).join('')}</div>
+      <div style="font-size:12.5px;font-weight:600;margin-bottom:6px">O que explica a diferença?</div>
+      ${Object.entries(AV_DIF_OPS).map(([k,l])=>`<label class="av-dop"><input type="radio" name="avDifOp" value="${k}" ${r&&r.op===k?'checked':''} onchange="document.getElementById('avDifAtu').style.display=this.value==='atualizacao'?'':'none'"> ${l}</label>`).join('')}
+      <div id="avDifAtu" style="display:${r&&r.op==='atualizacao'?'':'none'};margin:6px 0 4px 24px;font-size:12.5px">
+        ${comp.filter(([k,l,a,v])=>k!=='outra'&&Math.abs(v-a)>0.01).map(([k,l,a,v])=>`<label style="display:block;margin:3px 0"><input type="checkbox" class="avDifChk" value="${k}" data-v="${v}" checked> ${l}: passa de ${avEur(a)} para <b>${avEur(v)}</b></label>`).join('')||'<span style="color:var(--gray-400)">Sem diferença na contabilidade ou no RH mensais.</span>'}
+        ${Math.abs(comp[2][3]-comp[2][2])>0.01?'<div style="color:var(--gray-500);margin-top:4px">As "outras avenças" atualizam-se no ✎ Alterar avença.</div>':''}</div>
+      <textarea class="form-input" id="avDifNota" rows="2" style="margin-top:8px;width:100%" placeholder="Nota (opcional)">${r?avEsc(r.nota||''):''}</textarea>
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalAvDif')">Cancelar</button><button class="btn btn-primary" onclick="avDifGuardar('${cid}','${ym}')">Guardar</button></div></div>`;
+  m.classList.add('open');
+}
+function avDifGuardar(cid,ym){
+  const op=(document.querySelector('input[name=avDifOp]:checked')||{}).value;if(!op){toast('Escolhe o motivo');return;}
+  const nota=(document.getElementById('avDifNota').value||'').trim();
+  if(op==='atualizacao')document.querySelectorAll('.avDifChk:checked').forEach(ch=>avAtualizar(cid,ch.value,+ch.dataset.v,'faturação '+avMesTxt(ym),nota));
+  const cfg=avCfg();cfg.difResp=cfg.difResp||{};cfg.difResp[ym+'|'+cid]={op,nota,por:parcUser(),em:new Date().toISOString()};
+  avGuardarCfg();closeModal('modalAvDif');renderAvencas();toast('Guardado');
+}
+
+// ── V114: Pedidos de faturação extra e alterações (qualquer colaborador comunica; a gestão trata) ──
+let FPED={};
+const FP_TIPOS={extra:'Faturação extra',entrada:'Entrada de colaborador',saida:'Saída de colaborador',alteracao:'Alteração de serviço / avença',outro:'Outro'};
+function fpLista(){return Object.values(FPED).filter(p=>p&&p.id);}
+function fpPendentes(){return fpLista().filter(p=>p.estado==='pendente');}
+function fpBadge(){const b=document.getElementById('navFatPedBadge');if(!b)return;const n=isGestaoCS()?fpPendentes().length:0;b.textContent=n;b.style.display=n?'':'none';}
+function fpGuardar(p){FPED[p.id]=p;kvUpsert('fped:'+p.id,p);fpBadge();}
+function fpEstadoTxt(p){
+  if(p.estado==='feito')return`<span class="fp-est fp-feito">✓ Efetuado</span><div class="av-fsub">${p.feitoEm?new Date(p.feitoEm).toLocaleDateString('pt-PT'):''} · ${avEsc(p.feitoPor||'')}</div>`;
+  if(p.estado==='cancelado')return`<span class="fp-est fp-canc">Cancelado</span>`;
+  return`<span class="fp-est fp-pend">Pendente</span>`;
+}
+function fpDet(p){const x=[];if(p.colab)x.push((p.tipo==='saida'?'Sai: ':'Entra: ')+avEsc(p.colab)+(p.dataEf?' ('+p.dataEf.split('-').reverse().join('/')+')':''));else if(p.dataEf)x.push('Efeito: '+p.dataEf.split('-').reverse().join('/'));return x.join(' · ');}
+function fpTabela(L,semCliente){
+  return`<div class="av-tab"><div class="fp-row av-head${semCliente?' fp-sc':''}"><div>Data</div>${semCliente?'':'<div>Cliente</div>'}<div>Tipo</div><div>Descrição</div><div class="r">Valor</div><div>Mês a faturar</div><div>Pedido por</div><div>Estado</div></div>
+  ${L.map(p=>{const c=CLIENTS.find(x=>x.id===p.cid);return`<div class="fp-row${semCliente?' fp-sc':''}"><div>${new Date(p.em).toLocaleDateString('pt-PT')}</div>${semCliente?'':`<div><b>${avEsc(c?c.name:p.cid)}</b></div>`}<div>${avEsc(FP_TIPOS[p.tipo]||p.tipo)}</div>
+    <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}${p.notaFeito?`<div class="av-fsub">Nota: ${avEsc(p.notaFeito)}</div>`:''}</div>
+    <div class="r">${p.valor!==''&&p.valor!=null?avEur(+p.valor):'—'}</div><div>${p.mes?avMesTxt(p.mes):'—'}</div><div>${avEsc(p.por)}</div><div>${fpEstadoTxt(p)}</div></div>`;}).join('')}</div>`;
+}
+let _fpTipo='extra';
+function fpRender(){
+  fpBadge();const box=document.getElementById('fpRoot');if(!box)return;
+  const eu=parcUser();
+  const meus=fpLista().filter(p=>p.por===eu).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  const hoje=new Date();const mesDef=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
+  const opsCli=CLIENTS.filter(c=>!cliArquivado(c)).slice().sort((a,b)=>a.name.localeCompare(b.name,'pt')).map(c=>`<option value="${c.id}">${avEsc(c.name)}</option>`).join('');
+  const colab=_fpTipo==='entrada'||_fpTipo==='saida';
+  box.innerHTML=`<div style="margin-bottom:12px"><div class="card-title" style="font-size:15px">Faturação extra e alterações</div><div style="font-size:12px;color:var(--gray-400);margin-top:3px">Comunica aqui tudo o que muda a faturação de um cliente: serviços extra (COPE, Relatório Único…), entradas e saídas de colaboradores, alterações de serviço. A gestão trata e marca como efetuado.</div></div>
+  <div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">➕ Novo pedido</div></div><div style="padding:14px 16px">
+    <div class="fp-form">
+      <div><label class="form-label">Cliente *</label><select class="form-select" id="fpCli"><option value="">— escolher —</option>${opsCli}</select></div>
+      <div><label class="form-label">Tipo *</label><select class="form-select" id="fpTipo" onchange="_fpTipo=this.value;fpRenderManter()">${Object.entries(FP_TIPOS).map(([k,l])=>`<option value="${k}" ${_fpTipo===k?'selected':''}>${l}</option>`).join('')}</select></div>
+      ${colab?`<div><label class="form-label">Nome do colaborador *</label><input class="form-input" id="fpColab"></div><div><label class="form-label">Data de ${_fpTipo==='entrada'?'entrada':'saída'} *</label><input type="date" class="form-input" id="fpData"></div>`
+        :_fpTipo==='alteracao'?`<div><label class="form-label">Data de efeito</label><input type="date" class="form-input" id="fpData"></div>`:''}
+      <div><label class="form-label">Valor (€, sem IVA)</label><input class="form-input" id="fpValor" inputmode="decimal" placeholder="opcional"></div>
+      <div><label class="form-label">Mês a faturar</label><input type="month" class="form-input" id="fpMes" value="${mesDef}"></div>
+      <div style="grid-column:1/-1"><label class="form-label">Descrição *</label><textarea class="form-input" id="fpDesc" rows="2" placeholder="Ex.: COPE de dezembro; Relatório Único 2026; admissão do João Silva a tempo parcial…"></textarea></div>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" onclick="fpSubmeter()">Enviar pedido</button></div></div></div>
+  <div class="card"><div class="card-header"><div class="card-title">📋 Os meus pedidos (${meus.length})</div>${isGestaoCS()?`<div style="margin-left:auto;font-size:11.5px;color:var(--gray-400)">Os pedidos de toda a equipa estão em Gestão CS › Avenças.</div>`:''}</div>
+    ${meus.length?fpTabela(meus)+`<div style="padding:8px 14px;font-size:11.5px;color:var(--gray-400)">Um pedido pendente pode ser cancelado: ${meus.filter(p=>p.estado==='pendente').map(p=>`<button class="copy-btn" onclick="fpCancelar('${p.id}')">Cancelar ${new Date(p.em).toLocaleDateString('pt-PT')} · ${avEsc((CLIENTS.find(c=>c.id===p.cid)||{}).name||'')}</button>`).join(' ')||'—'}</div>`
+      :'<div class="empty-state"><div class="empty-title">Ainda não fizeste nenhum pedido</div></div>'}</div>`;
+}
+function fpRenderManter(){// mantém o que já estava escrito ao mudar o tipo
+  const keep={cli:(document.getElementById('fpCli')||{}).value,valor:(document.getElementById('fpValor')||{}).value,mes:(document.getElementById('fpMes')||{}).value,desc:(document.getElementById('fpDesc')||{}).value};
+  fpRender();if(keep.cli)document.getElementById('fpCli').value=keep.cli;if(keep.valor)document.getElementById('fpValor').value=keep.valor;if(keep.mes)document.getElementById('fpMes').value=keep.mes;if(keep.desc)document.getElementById('fpDesc').value=keep.desc;
+}
+function fpSubmeter(){
+  const v=id=>((document.getElementById(id)||{}).value||'').trim();
+  const cid=v('fpCli'),tipo=v('fpTipo'),desc=v('fpDesc');
+  if(!cid){toast('Escolhe o cliente');return;}if(!desc){toast('Escreve a descrição');return;}
+  if((tipo==='entrada'||tipo==='saida')&&(!v('fpColab')||!v('fpData'))){toast('Indica o nome e a data do colaborador');return;}
+  let valor=v('fpValor').replace(/\s/g,'').replace(',','.');if(valor&&isNaN(+valor)){toast('Valor inválido');return;}
+  const id='fp'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+  fpGuardar({id,cid,tipo,desc,valor:valor===''?'':avR2(+valor),mes:v('fpMes'),colab:v('fpColab'),dataEf:v('fpData'),por:parcUser(),em:new Date().toISOString(),estado:'pendente',hist:[]});
+  toast('Pedido enviado');_fpTipo='extra';fpRender();
+}
+function fpCancelar(id){const p=FPED[id];if(!p||p.estado!=='pendente')return;p.estado='cancelado';p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'cancelado'}]);fpGuardar(p);fpRender();toast('Pedido cancelado');}
+// Gestão (Avenças): caixa dos pedidos pendentes
+function fpCaixaHtml(){
+  const P=fpPendentes().sort((a,b)=>String(a.em).localeCompare(String(b.em)));
+  return`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">📥 Pedidos de faturação extra e alterações${P.length?` <span class="fp-n">${P.length} por tratar</span>`:''}</div><button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="fpHistorico()">📜 Histórico</button></div>
+  ${P.length?`<div class="av-tab"><div class="fp-grow av-head"><div>Data</div><div>Cliente</div><div>Tipo</div><div>Descrição</div><div class="r">Valor (€)</div><div>Mês a faturar</div><div>Pedido por</div><div></div></div>
+  ${P.map(p=>{const c=CLIENTS.find(x=>x.id===p.cid);return`<div class="fp-grow"><div>${new Date(p.em).toLocaleDateString('pt-PT')}</div><div><b style="cursor:pointer;text-decoration:underline dotted" onclick="avFicha('${p.cid}')">${avEsc(c?c.name:p.cid)}</b></div><div>${avEsc(FP_TIPOS[p.tipo]||p.tipo)}</div>
+    <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}</div>
+    <div class="r"><input class="form-input fp-val" value="${p.valor!==''&&p.valor!=null?String(p.valor).replace('.',','):''}" placeholder="—" onchange="fpValor('${p.id}',this.value)"></div>
+    <div><input type="month" class="form-input fp-mes" value="${p.mes||''}" onchange="fpMes('${p.id}',this.value)"></div><div>${avEsc(p.por)}</div>
+    <div style="white-space:nowrap"><button class="btn btn-primary" style="padding:4px 10px;font-size:12px" onclick="fpConcluirAbrir('${p.id}')">✓ Efetuado</button></div></div>`;}).join('')}</div>`
+  :'<div style="padding:12px 16px;font-size:12.5px;color:var(--gray-400)">Não há pedidos por tratar.</div>'}</div>`;
+}
+function fpValor(id,val){const p=FPED[id];if(!p)return;let v=String(val||'').replace(/\s/g,'').replace(',','.');if(v&&isNaN(+v)){toast('Valor inválido');return;}
+  const novo=v===''?'':avR2(+v);p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'valor',de:p.valor,para:novo}]);p.valor=novo;fpGuardar(p);toast('Valor atualizado');}
+function fpMes(id,val){const p=FPED[id];if(!p)return;p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'mes',de:p.mes,para:val}]);p.mes=val;fpGuardar(p);}
+function fpConcluirAbrir(id){const p=FPED[id];if(!p)return;const c=CLIENTS.find(x=>x.id===p.cid);
+  let m=document.getElementById('modalFpOk');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalFpOk';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:520px"><div class="modal-header"><div class="modal-title">Marcar como efetuado</div><button class="modal-close" onclick="closeModal('modalFpOk')">✕</button></div>
+    <div class="modal-body"><div style="font-size:13px;margin-bottom:8px"><b>${avEsc(c?c.name:'')}</b> · ${avEsc(FP_TIPOS[p.tipo]||p.tipo)}<br>${avEsc(p.desc)}</div>
+    <textarea class="form-input" id="fpNotaOk" rows="2" style="width:100%" placeholder="Nota (opcional) — ex.: faturado na fatura FT 2026/123; contrato atualizado no CentralGest"></textarea></div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalFpOk')">Cancelar</button><button class="btn btn-primary" onclick="fpConcluir('${id}')">✓ Efetuado</button></div></div>`;
+  m.classList.add('open');}
+function fpConcluir(id){const p=FPED[id];if(!p)return;p.estado='feito';p.feitoPor=parcUser();p.feitoEm=new Date().toISOString();p.notaFeito=(document.getElementById('fpNotaOk').value||'').trim();
+  p.hist=(p.hist||[]).concat([{em:p.feitoEm,por:p.feitoPor,acao:'feito'}]);fpGuardar(p);closeModal('modalFpOk');renderAvencas();toast('Marcado como efetuado');}
+let _fpHist={estado:'',tipo:'',q:''};
+function fpHistorico(){
+  const f=_fpHist;const q=(f.q||'').toLowerCase();
+  const L=fpLista().filter(p=>(!f.estado||p.estado===f.estado)&&(!f.tipo||p.tipo===f.tipo)&&(!q||((CLIENTS.find(c=>c.id===p.cid)||{}).name||'').toLowerCase().includes(q)||String(p.desc||'').toLowerCase().includes(q)||String(p.por||'').toLowerCase().includes(q))).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  let m=document.getElementById('modalFpHist');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalFpHist';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="width:min(1150px,96vw);max-width:none"><div class="modal-header"><div class="modal-title">📜 Histórico de pedidos de faturação e alterações</div><button class="modal-close" onclick="closeModal('modalFpHist')">✕</button></div>
+    <div class="modal-body"><div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      <select class="form-select" style="width:auto" onchange="_fpHist.estado=this.value;fpHistorico()"><option value="">Todos os estados</option>${[['pendente','Pendentes'],['feito','Efetuados'],['cancelado','Cancelados']].map(([k,l])=>`<option value="${k}" ${f.estado===k?'selected':''}>${l}</option>`).join('')}</select>
+      <select class="form-select" style="width:auto" onchange="_fpHist.tipo=this.value;fpHistorico()"><option value="">Todos os tipos</option>${Object.entries(FP_TIPOS).map(([k,l])=>`<option value="${k}" ${f.tipo===k?'selected':''}>${l}</option>`).join('')}</select>
+      <input class="form-input" style="max-width:260px" placeholder="Procurar cliente, descrição ou pessoa…" value="${avEsc(f.q)}" onchange="_fpHist.q=this.value;fpHistorico()">
+      <span style="margin-left:auto;font-size:12px;color:var(--gray-400);align-self:center">${L.length} pedido(s)</span></div>
+    ${L.length?fpTabela(L):'<div class="empty-state"><div class="empty-title">Sem pedidos</div></div>'}</div></div>`;
+  m.classList.add('open');
+}
+
 function avHistorico(cid){const c=CLIENTS.find(x=>x.id===cid);const H=(AVHIST[cid]||[]).slice().reverse();
   let m=document.getElementById('modalAvHist');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvHist';document.body.appendChild(m);}
   const lab={contab:'Contabilidade (mensal)',rh:'RH (mensal)',contabAnual:'Contabilidade (anual)',rhAnual:'RH (anual)',outras:'Outras',tudo:'Avença'};
@@ -9148,12 +9391,14 @@ function renderAvencas(){
       <div class="stat-card"><div class="stat-label">Mensal · Anual</div><div class="stat-value" style="font-size:18px">${avEur(tot.mensal)}<span style="font-size:12px;color:var(--gray-400)">/mês</span></div><div class="stat-sub">contab. ${avEur(tot.contabM)} · RH ${avEur(tot.rhM)} · outras ${avEur(tot.outras)}<br>anual: contab. ${avEur(tot.contabA)} · RH ${avEur(tot.rhA)}</div></div>
       <div class="stat-card"><div class="stat-label">Último SAF-T lido</div><div class="stat-value" style="font-size:18px">${um?avMesTxt(um):'—'}</div><div class="stat-sub">${Mu?'faturado '+avEur(Object.values(fatTot).reduce((s,v)=>s+v,0))+' a clientes do CSFlow':'carrega o SAF-T de faturação'}</div></div>
       <div class="stat-card"><div class="stat-label">Última verificação antes de emitir</div><div class="stat-value" style="font-size:18px">${FAT.prev?avMesTxt(FAT.prev.ym):'—'}</div><div class="stat-sub">${FAT.prev?FAT.prev.n+' contratos · '+new Date(FAT.prev.em).toLocaleDateString('pt-PT'):'carrega o PDF das linhas dos contratos'}</div></div></div>
+    ${fpCaixaHtml()}
     ${lembs.length?`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">🔔 Lembretes de faturação (${lembs.length})</div></div>${lembs.map(l=>`<div class="av-lemb"><span class="parc-tag">${avMesTxt(l.mes)}</span> ${avEsc(l.txt)}<button class="copy-btn" style="margin-left:auto" onclick="avResponder('lemb:${l.id}','feito')">✓ Feito</button></div>`).join('')}</div>`:''}
     <div class="card"><div class="card-header" style="gap:10px"><div class="card-title">💶 Avenças por cliente</div><input class="form-input" style="max-width:260px;margin-left:auto" placeholder="Procurar cliente ou NIF…" value="${avEsc(_avFiltro)}" oninput="_avFiltro=this.value;clearTimeout(window._avT);window._avT=setTimeout(()=>{renderAvencas();const i=document.querySelector('#avConteudo .card-header input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)"></div>
     <div class="av-tab"><div class="av-row av-head"><div>Cliente</div><div>Técnico</div><div class="r">Contab. mensal</div><div class="r">RH mensal</div><div class="r">Outras</div><div class="r">Anual contab.</div><div class="r">Anual RH</div><div class="r">Total/mês</div><div class="r">Avenças faturadas ${um?avMesTxt(um).split(' ')[0]:''}</div><div>Última alteração</div><div></div></div>
     ${L.map(x=>{const t=(TECHNICIANS||[]).find(z=>z.id===x.c.tech);const dif=x.f!=null&&Math.abs(x.f-x.av.mensal)>0.01;
-      return `<div class="av-row"><div><b>${avEsc(x.c.name)}</b></div><div>${avEsc(t?t.name:'—')}</div><div class="r">${avEur(x.av.contabM)}</div><div class="r">${avEur(x.av.rhM)}</div><div class="r">${avEur(x.av.outras)}</div><div class="r">${x.av.contabA?avEur(x.av.contabA):'—'}</div><div class="r">${x.av.rhA?avEur(x.av.rhA):'—'}</div><div class="r"><b>${avEur(x.av.total)}</b></div>
-        <div class="r" title="${x.f==null?'':'Avenças mensais faturadas '+avEur(x.f)+' · total faturado '+avEur(fatTot[x.c.id])}" style="color:${x.f==null?'var(--gray-400)':dif?'var(--orange)':'var(--green)'}">${x.f==null?'—':avEur(x.f)}${x.f!=null?xtra(fatX[x.c.id]):''}</div><div style="font-size:11.5px;color:var(--gray-500)">${x.h?new Date(x.h.em).toLocaleDateString('pt-PT')+' · '+avEsc(x.h.origem||''):'—'}</div>
+      const dr=dif&&(avCfg().difResp||{})[um+'|'+x.c.id];
+      return `<div class="av-row"><div><b class="av-link" title="Ver o faturado por mês" onclick="avFicha('${x.c.id}')">${avEsc(x.c.name)}</b></div><div>${avEsc(t?t.name:'—')}</div><div class="r">${avEur(x.av.contabM)}</div><div class="r">${avEur(x.av.rhM)}</div><div class="r">${avEur(x.av.outras)}</div><div class="r">${x.av.contabA?avEur(x.av.contabA):'—'}</div><div class="r">${x.av.rhA?avEur(x.av.rhA):'—'}</div><div class="r"><b>${avEur(x.av.total)}</b></div>
+        <div class="r${dif?' av-dif':''}" ${dif?`onclick="avDifAbrir('${x.c.id}')"`:''} title="${x.f==null?'':(dif?(dr?'Explicado: '+avEsc(AV_DIF_OPS[dr.op]||dr.op)+(dr.nota?' — '+avEsc(dr.nota):'')+' · clica para alterar':'Clica para explicar a diferença')+' · ':'')+'Avenças mensais faturadas '+avEur(x.f)+' · total faturado '+avEur(fatTot[x.c.id])}" style="color:${x.f==null?'var(--gray-400)':dif?(dr?'var(--gray-500)':'var(--red)'):'var(--green)'}">${x.f==null?'—':avEur(x.f)}${dif?(dr?'<div style="font-size:10px">✓ explicado</div>':'<div style="font-size:10px">explicar ›</div>'):''}${x.f!=null?xtra(fatX[x.c.id]):''}</div><div style="font-size:11.5px;color:var(--gray-500)">${x.h?new Date(x.h.em).toLocaleDateString('pt-PT')+' · '+avEsc(x.h.origem||''):'—'}</div>
         <div class="r" style="white-space:nowrap"><button class="copy-btn" title="Alterar avença" onclick="openAvencaModal('${x.c.id}',true)">✎</button><button class="copy-btn" title="Histórico" onclick="avHistorico('${x.c.id}')">📜</button></div></div>`;}).join('')||'<div class="empty-state"><div class="empty-title">Sem avenças</div></div>'}
     <div class="av-row av-tot"><div>Total</div><div></div><div class="r">${avEur(tot.contabM)}</div><div class="r">${avEur(tot.rhM)}</div><div class="r">${avEur(tot.outras)}</div><div class="r">${avEur(tot.contabA)}</div><div class="r">${avEur(tot.rhA)}</div><div class="r">${avEur(tot.total)}</div><div class="r">${Mu?avEur(L.reduce((s,x)=>s+(x.f||0),0)):''}</div><div></div><div></div></div></div>
     <div style="font-size:11.5px;color:var(--gray-400);padding:8px 14px">Para acrescentar a avença de um cliente que não aparece aqui, abre a ficha dele na lista abaixo de "Procurar" ou procura-o pelo nome. O Total/mês inclui os valores anuais convertidos para mensais (÷12). A coluna do faturado compara só as avenças mensais; o anual e os pontuais aparecem por baixo.</div>
