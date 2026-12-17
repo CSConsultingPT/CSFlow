@@ -404,6 +404,9 @@ input,select,textarea{font-family:var(--font)}
 .av-fnc{color:#b42318}
 .av-fref{color:var(--gray-500);font-style:italic}
 .av-fexp{font-size:12px;padding:3px 0;border-bottom:1px dashed var(--gray-100)}
+.av-crow{display:grid;grid-template-columns:34px minmax(200px,1.6fr) 120px 100px 100px 110px minmax(180px,1.3fr);font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center;min-width:900px}
+.av-crow>div{padding:7px 8px;border-right:1px solid var(--gray-100)}.av-crow>div:last-child{border-right:0}.av-crow.av-cwarn{background:#fffaf3}
+.av-fdif{background:#fbfcfe}
 .av-drow{display:grid;grid-template-columns:1fr 110px 110px 110px;font-size:12.5px;border-bottom:1px solid var(--gray-100)}
 .av-drow>div{padding:6px 9px;border-right:1px solid var(--gray-100)}.av-drow>div:last-child{border-right:none}.av-drow .r{text-align:right;font-variant-numeric:tabular-nums}
 .av-dop{display:block;font-size:13px;padding:3px 0;cursor:pointer}
@@ -1676,7 +1679,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V116';
+const APP_VERSION='V117';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -9138,7 +9141,8 @@ function avAbrirDuvidas(forcar){
     <div class="modal-foot"><button class="btn btn-ghost" onclick="_avAdiado=true;closeModal('modalAvQ')">Responder mais tarde</button></div></div>`;
   m.classList.add('open');
 }
-function avLembreteEntrada(){if(!isGestaoCS()||_avAdiado)return;if(!avPendentes().length)return;
+function avLembreteEntrada(){return;// V117: deixou de haver a janela das dúvidas
+  if(!isGestaoCS()||_avAdiado)return;if(!avPendentes().length)return;
   const ocupado=[...document.querySelectorAll('.modal-overlay.open')].some(x=>x.id!=='modalAvQ');if(ocupado){setTimeout(avLembreteEntrada,1500);return;}avAbrirDuvidas();}
 // ── Ecrã Gestão CS › Avenças ──
 function avAbrirGestao(){lnSair('gestao');const c=document.getElementById('gcConteudo');if(!c)return;
@@ -9147,7 +9151,7 @@ async function avCarregar(tipo,files){files=[...(files||[])];if(!files.length)re
   try{
     if(tipo==='saft'){let tot=null;for(const f of files){const r=await avLerSaft(f);tot=r;}const ym=avMesCompleto();avVerificarSaft(ym);
       if(ym!==avUltimoMes())toast('Verificado '+avMesTxt(ym)+' — '+avMesTxt(avUltimoMes())+' ainda está a meio da faturação');
-      const novos=tot.artigos.filter(a=>!avTipoArt(a));toast('SAF-T lido: '+tot.meses.length+' mês(es), '+tot.docs+' documentos');renderAvencas();if(novos.length)avArtigos();else avAbrirDuvidas(true);}
+      const novos=tot.artigos.filter(a=>!avTipoArt(a));toast('SAF-T lido: '+tot.meses.length+' mês(es), '+tot.docs+' documentos');renderAvencas();if(novos.length)avArtigos();}
     else if(tipo==='pdf'){const P=await avLerPdfContratos(files[0]);_avPend=_avPend||{};_avPend.P=P;avVerificarPrev(P,_avPend.X||null);toast('Listagem lida: '+P.n+' contratos de '+avMesTxt(P.ym));renderAvencas();avAbrirDuvidas(true);}
     else if(tipo==='xls'){const X=await avLerExcelContratos(files[0]);_avPend=_avPend||{};_avPend.X=X;if(_avPend.P){avVerificarPrev(_avPend.P,X);avAbrirDuvidas(true);}else toast('Lista de contratos lida ('+Object.keys(X).length+'). Carrega agora o PDF das linhas para a verificação.');renderAvencas();}
   }catch(e){console.error(e);toast('Não foi possível ler: '+e.message);}
@@ -9161,7 +9165,7 @@ function avArtigos(){const cfg=avCfg();const arts=[...new Set(Object.keys(AV_ART
     <div style="font-size:11.5px;color:var(--gray-400);margin-top:8px">Mensal e Anual contam como avença (o anual entra no Total/mês ÷12). Variável e Pontual ficam fora da avença: aparecem por baixo do faturado e na ficha de cada cliente.</div>
     ${(()=>{const L=[];Object.keys(cfg.artCli).forEach(cid=>Object.keys(cfg.artCli[cid]||{}).forEach(a=>L.push([cid,a,cfg.artCli[cid][a]])));
       return L.length?`<div style="font-size:13px;font-weight:700;color:var(--navy);margin:16px 0 6px">Exceções por cliente</div>`+L.map(([cid,a,t])=>`<div class="av-art"><div><b>${avEsc((CLIENTS.find(c=>c.id===cid)||{}).name||cid)}</b> · ${a} conta como ${avEsc(AV_TIPOS[t]||t)}</div><button class="btn btn-ghost" style="font-size:12px" onclick="delete avCfg().artCli['${cid}']['${a}'];avGuardarCfg();avArtigos()">Retirar</button></div>`).join(''):'';})()}</div>
-    <div class="modal-foot"><button class="btn btn-primary" onclick="closeModal('modalAvArt');renderAvencas();if(avPendentes().length)avAbrirDuvidas(true)">Concluído</button></div></div>`;m.classList.add('open');}
+    <div class="modal-foot"><button class="btn btn-primary" onclick="closeModal('modalAvArt');renderAvencas()">Concluído</button></div></div>`;m.classList.add('open');}
 
 // ── V114: Avenças — artigos por área e periodicidade, ficha do cliente por mês, explicação das diferenças ──
 const AV_AREAS={contab:'Contabilidade',rh:'RH',outros:'Outros'};
@@ -9223,7 +9227,11 @@ function avFicha(cid,ano){
     corpo+=linha('Líquido faturado',F.map((f,i)=>avR2(totF[i]+sumNC(i))),'av-fsum');
   }
   const av=avMensal(cid);
-  corpo+=`<div class="av-frow av-fref"><div>Avença mensal atual<div class="av-fsub">só nos meses em carteira · referência: contab. ${avEur(av.contabM)} · RH ${avEur(av.rhM)} · outras ${avEur(av.outras)}</div></div>${meses.map(ym=>avRefMes(c,ym)?`<div class="r">${avEur(av.mensal)}</div>`:'<div class="r"><span style="color:var(--gray-200)">—</span></div>').join('')}<div class="r av-ftot">${avEur(av.mensal*meses.filter(ym=>avRefMes(c,ym)).length)}</div></div>`;
+  corpo+=`<div class="av-frow av-fref"><div>Avença mensal atual<div class="av-fsub">só nos meses em carteira · referência: contab. ${avEur(av.contabM)} · RH ${avEur(av.rhM)} · outras ${avEur(avOutrasM(cid))}</div></div>${meses.map(ym=>avRefMes(c,ym)?`<div class="r">${avEur(avMensalM(cid))}</div>`:'<div class="r"><span style="color:var(--gray-200)">—</span></div>').join('')}<div class="r av-ftot">${avEur(avMensalM(cid)*meses.filter(ym=>avRefMes(c,ym)).length)}</div></div>`;
+  {const mm=avMensalM(cid);const D=meses.map(ym=>{if(!avRefMes(c,ym)||!FAT['mes:'+ym])return null;const fc=avFatComp(cid,ym);if(!fc||!fc.tem)return null;return avR2(fc.contab+fc.rh+fc.outra-mm);});
+   const dc=d=>d==null?'<div class="r"><span style="color:var(--gray-200)">—</span></div>':`<div class="r" style="font-weight:600;color:${Math.abs(d)<=0.01?'var(--green)':'var(--red)'}">${Math.abs(d)<=0.01?'✓':(d>0?'+':'')+avEur(d)}</div>`;
+   const dt=avR2(D.reduce((s,d)=>s+(d||0),0));
+   corpo+=`<div class="av-frow av-fdif"><div>Diferença<div class="av-fsub">avenças mensais faturadas − avença mensal atual (o anual fica de fora)</div></div>${D.map(dc).join('')}${dc(D.some(d=>d!=null)?dt:null).replace('class="r"','class="r av-ftot"')}</div>`;}
   const expl=meses.map(ym=>(avCfg().difResp||{})[ym+'|'+cid]).map((r,i)=>r?`<div class="av-fexp"><b>${AV_MESES[i]}:</b> ${avEsc(AV_DIF_OPS[r.op]||r.op)}${r.nota?' — '+avEsc(r.nota):''} <span style="color:var(--gray-400)">(${avEsc(r.por)}, ${new Date(r.em).toLocaleDateString('pt-PT')})</span></div>`:'').join('');
   const peds=fpLista().filter(p=>p.cid===cid).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
   let m=document.getElementById('modalAvFicha');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvFicha';document.body.appendChild(m);}
@@ -9243,10 +9251,10 @@ function avFicha(cid,ano){
 }
 // ── Diferença entre faturado e avença: explicar ──
 const AV_DIF_OPS={atualizacao:'Atualização de avença',extra:'Faturação extra / pontual neste mês',acerto:'Acerto de meses anteriores',erro:'Erro na faturação — a corrigir',outro:'Outro motivo'};
-function avDifAbrir(cid){
-  const ym=avMesCompleto();if(!ym)return;const c=CLIENTS.find(x=>x.id===cid);if(!c)return;
+function avDifAbrir(cid,ymSel){
+  const ym=ymSel||avMesCol();if(!ym)return;const c=CLIENTS.find(x=>x.id===cid);if(!c)return;
   const f=avFatCliMes(cid,ym);const T=avPorTipo(Object.entries(f.a),cid);const av=avMensal(cid);
-  const comp=[['contab','Contabilidade (mensal)',av.contabM,avR2(T.contab||0)],['rh','RH (mensal)',av.rhM,avR2(T.rh||0)],['outra','Outras avenças',av.outras,avR2(T.outra||0)]];
+  const comp=[['contab','Contabilidade (mensal)',av.contabM,avR2(T.contab||0)],['rh','RH (mensal)',av.rhM,avR2(T.rh||0)],['outra','Outras avenças (mensais)',avOutrasM(cid),avR2(T.outra||0)]];
   const r=(avCfg().difResp||{})[ym+'|'+cid];
   let m=document.getElementById('modalAvDif');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvDif';document.body.appendChild(m);}
   m.innerHTML=`<div class="modal" style="max-width:620px"><div class="modal-header"><div class="modal-title">Diferença em ${avMesTxt(ym)} — ${avEsc(c.name)}</div><button class="modal-close" onclick="closeModal('modalAvDif')">✕</button></div>
@@ -9463,6 +9471,67 @@ function afHtml(){
     ${itens.length?itens.map(i=>`<div class="af-item${i.feito?' af-feito':''}"><div>${i.html}</div><div>${i.acao}</div></div>`).join(''):'<div style="padding:12px 16px;font-size:12.5px;color:var(--gray-400)">Nada a acrescentar neste mês.</div>'}</div>`;
 }
 
+// ══ V117: mês da coluna do faturado, linha "Diferença" e acerto de avenças em lote ══
+function avOutrasM(cid){const a=avencasData[cid]||{};return avR2((a.outras||[]).filter(o=>(o.periodicidade||'mensal')!=='anual').reduce((s,o)=>s+(parseFloat(o.valor)||0),0));}
+function avMensalM(cid){const av=avMensal(cid);return avR2(av.contabM+av.rhM+avOutrasM(cid));}
+// mês comparado na tabela: o escolhido em "A faturar em" se já tiver SAF-T; senão o último mês completo
+function avMesCol(){if(!_afYM)_afYM=avYM(new Date());return FAT['mes:'+_afYM]?_afYM:avMesCompleto();}
+function avYMmenos(ym,n){const[a,m]=ym.split('-').map(Number);const x=new Date(a,m-1-n,1);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');}
+// faturado mensal por componente (contab / rh / outra) de um cliente num mês
+function avFatComp(cid,ym){if(!FAT['mes:'+ym])return null;const f=avFatCliMes(cid,ym);const T=avPorTipo(Object.entries(f.a),cid);
+  const arts={contab:[],rh:[],outra:[]};Object.keys(f.a).forEach(a=>{const t=avTipoArt(a,cid);if(arts[t])arts[t].push(a);});
+  return{contab:avR2(T.contab||0),rh:avR2(T.rh||0),outra:avR2(T.outra||0),tem:Object.keys(f.a).length>0,arts};}
+// outras avenças mensais: muda o valor sem perder a descrição
+function avOutrasSet(cid,valor,origem,arts){
+  const a=Object.assign({contabMensal:'',contabAnual:'',rhMensal:'',rhAnual:'',outras:[]},avencasData[cid]||{});a.outras=(a.outras||[]).map(o=>Object.assign({},o));
+  const ant=avOutrasM(cid);const mens=a.outras.filter(o=>(o.periodicidade||'mensal')!=='anual');
+  if(mens.length===1)mens[0].valor=String(avR2(valor));
+  else if(!mens.length)a.outras.push({desc:(arts&&arts.length?arts.map(x=>x+' · '+avNomeArt(x)).join(' + '):'Outras avenças'),valor:String(avR2(valor)),periodicidade:'mensal'});
+  else return false;// várias: tem de ser no ✎ Alterar avença
+  avencasData[cid]=a;kvUpsert('avenca:'+cid,a);
+  avHistAdd(cid,[{em:new Date().toISOString(),por:parcUser(),origem,campo:'outras',de:ant,para:avR2(valor),nota:''}]);return true;}
+let _acYM=null,_acLinhas=[];
+function avAcertoAbrir(ym){
+  const ms=Object.keys(FAT).filter(k=>k.startsWith('mes:')).map(k=>k.slice(4)).sort();if(!ms.length){toast('Carrega primeiro o SAF-T de faturação');return;}
+  _acYM=ym||_acYM||avMesCol();const cfg=avCfg();const L=[];
+  CLIENTS.filter(c=>!cliArquivado(c)).forEach(c=>{const F=avFatComp(c.id,_acYM);if(!F||!F.tem)return;
+    const av=avMensal(c.id);const P=FAT['mes:'+avYMmenos(_acYM,1)]?avFatComp(c.id,avYMmenos(_acYM,1)):null;
+    const dr=(cfg.difResp||{})[_acYM+'|'+c.id];const nOutM=(avencasData[c.id]&&avencasData[c.id].outras||[]).filter(o=>(o.periodicidade||'mensal')!=='anual').length;
+    [['contab','Contabilidade',av.contabM],['rh','RH',av.rhM],['outra','Outras',avOutrasM(c.id)]].forEach(([k,lab,atual])=>{
+      const v=F[k];if(Math.abs(v-atual)<=0.01)return;
+      let aviso='';
+      if(k==='outra'&&nOutM>1)aviso='tem várias "outras avenças" — alterar no ✎';
+      else if(dr&&dr.op!=='atualizacao')aviso='já explicado: '+(AV_DIF_OPS[dr.op]||dr.op);
+      else if(P&&P.tem&&Math.abs(P[k]-v)>0.01)aviso='em '+avMesTxt(avYMmenos(_acYM,1))+' foi '+avEur(P[k])+' — pode ser pontual';
+      L.push({id:c.id+'|'+k,cid:c.id,nome:c.name,k,lab,atual,v,aviso,bloq:k==='outra'&&nOutM>1,arts:F.arts[k],marcado:!aviso});});});
+  L.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));_acLinhas=L;
+  let m=document.getElementById('modalAvAc');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvAc';document.body.appendChild(m);}
+  const nM=L.filter(x=>x.marcado).length;
+  m.innerHTML=`<div class="modal" style="width:min(1000px,96vw);max-width:none"><div class="modal-header"><div class="modal-title">⚖️ Acertar avenças pelo faturado</div><button class="modal-close" onclick="closeModal('modalAvAc')">✕</button></div>
+    <div class="modal-body">
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+        <span style="font-size:12.5px">Mês de referência:</span><select class="form-select" style="max-width:190px" onchange="avAcertoAbrir(this.value)">${ms.slice().reverse().map(x=>`<option value="${x}" ${x===_acYM?'selected':''}>${avMesTxt(x)}</option>`).join('')}</select>
+        <span style="font-size:12px;color:var(--gray-400)">${L.length} diferenças · as que têm ⚠ vêm desmarcadas</span>
+        <span style="margin-left:auto;display:flex;gap:6px"><button class="copy-btn" onclick="avAcertoTodos(true)">Marcar todas</button><button class="copy-btn" onclick="avAcertoTodos(false)">Desmarcar todas</button></span></div>
+      <div style="font-size:12px;color:var(--gray-500);background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;padding:8px 10px;margin-bottom:10px">As avenças marcadas passam a ser iguais ao que foi faturado em ${avMesTxt(_acYM)}. Os valores antigos ficam no 📜 Histórico de cada cliente ("acerto pelo SAF-T").</div>
+      ${L.length?`<div class="av-tab"><div class="av-crow av-head"><div></div><div>Cliente</div><div>Componente</div><div class="r">Avença atual</div><div class="r">Faturado</div><div class="r">Nova avença</div><div>Observação</div></div>
+      ${L.map((x,i)=>`<div class="av-crow${x.aviso?' av-cwarn':''}"><div><input type="checkbox" class="avAcChk" data-i="${i}" ${x.marcado?'checked':''} ${x.bloq?'disabled':''} onchange="avAcertoConta()"></div><div><b class="av-link" onclick="avFicha('${x.cid}')">${avEsc(x.nome)}</b></div><div>${x.lab}${x.arts.length?`<div class="av-fsub">${x.arts.map(avEsc).join(', ')}</div>`:''}</div>
+        <div class="r">${avEur(x.atual)}</div><div class="r">${avEur(x.v)}</div><div class="r"><b>${avEur(x.v)}</b><div class="av-fsub" style="color:${x.v>x.atual?'var(--green)':'var(--red)'}">${x.v>x.atual?'+':''}${avEur(avR2(x.v-x.atual))}</div></div><div style="font-size:11.5px;color:${x.aviso?'#9a3412':'var(--gray-400)'}">${x.aviso?'⚠ '+avEsc(x.aviso):'igual ao mês anterior'}</div></div>`).join('')}</div>`
+      :`<div class="empty-state"><div class="empty-title">✓ Todas as avenças batem certo com ${avMesTxt(_acYM)}</div></div>`}
+    </div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalAvAc')">Fechar</button>${L.length?`<button class="btn btn-primary" id="avAcBtn" onclick="avAcertoAplicar()">Aplicar ${nM} alteraç${nM===1?'ão':'ões'}</button>`:''}</div></div>`;
+  m.classList.add('open');
+}
+function avAcertoTodos(v){document.querySelectorAll('.avAcChk:not(:disabled)').forEach(c=>c.checked=v);avAcertoConta();}
+function avAcertoConta(){const n=document.querySelectorAll('.avAcChk:checked').length;const b=document.getElementById('avAcBtn');if(b)b.textContent='Aplicar '+n+' alteraç'+(n===1?'ão':'ões');}
+function avAcertoAplicar(){
+  const sel=[...document.querySelectorAll('.avAcChk:checked')].map(c=>_acLinhas[+c.dataset.i]).filter(Boolean);if(!sel.length){toast('Nenhuma alteração marcada');return;}
+  if(!confirm('Tens a certeza? Vão ser atualizadas '+sel.length+' avenças para o valor faturado em '+avMesTxt(_acYM)+'. Os valores antigos ficam no histórico.'))return;
+  const orig='acerto pelo SAF-T '+avMesTxt(_acYM);let ok=0,falhou=0;
+  sel.forEach(x=>{if(x.k==='outra'){if(avOutrasSet(x.cid,x.v,orig,x.arts))ok++;else falhou++;}else{avAtualizar(x.cid,x.k,x.v,orig,'');ok++;}});
+  closeModal('modalAvAc');renderAvencas();toast(ok+' avenças atualizadas'+(falhou?' · '+falhou+' por fazer no ✎':''));
+}
+
 function avHistorico(cid){const c=CLIENTS.find(x=>x.id===cid);const H=(AVHIST[cid]||[]).slice().reverse();
   let m=document.getElementById('modalAvHist');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvHist';document.body.appendChild(m);}
   const lab={contab:'Contabilidade (mensal)',rh:'RH (mensal)',contabAnual:'Contabilidade (anual)',rhAnual:'RH (anual)',outras:'Outras',tudo:'Avença'};
@@ -9471,32 +9540,32 @@ function avHistorico(cid){const c=CLIENTS.find(x=>x.id===cid);const H=(AVHIST[ci
 let _avFiltro='';
 function renderAvencas(){
   const el=document.getElementById('avConteudo');if(!el)return;if(!isGestaoCS()){el.innerHTML='<div class="empty-state"><div class="empty-title">Sem permissão</div></div>';return;}
-  const um=avMesCompleto();const Mu=um?FAT['mes:'+um]:null;const fatCli={},fatTot={},fatX={};if(Mu)Object.keys(Mu.contas).forEach(conta=>{const cid=avCfg().contas[conta];if(cid){const C=Mu.contas[conta];const T=avPorTipo(Object.entries(C.a));
+  const um=avMesCol(),umL=avMesCompleto();const Mu=um?FAT['mes:'+um]:null;const fatCli={},fatTot={},fatX={};if(Mu)Object.keys(Mu.contas).forEach(conta=>{const cid=avCfg().contas[conta];if(cid){const C=Mu.contas[conta];const T=avPorTipo(Object.entries(C.a),cid);
     fatCli[cid]=avR2((fatCli[cid]||0)+AV_MENSAIS.reduce((s,t)=>s+(T[t]||0),0));fatTot[cid]=avR2((fatTot[cid]||0)+Object.values(C.a).reduce((s,v)=>s+v,0));
     const X=fatX[cid]=fatX[cid]||{anual:0,rhP:0,pont:0};X.anual+=(T.contabAnual||0)+(T.rhAnual||0);X.rhP+=T.rhPontual||0;X.pont+=T.pontual||0;}});
   const q=_avFiltro.toLowerCase();
   const L=CLIENTS.filter(c=>!cliArquivado(c)).filter(c=>!q||c.name.toLowerCase().includes(q)||String(c.nif||'').includes(q)).map(c=>({c,av:avMensal(c.id),f:fatCli[c.id],h:(AVHIST[c.id]||[]).slice(-1)[0]})).filter(x=>x.av.total>0||x.f).sort((a,b)=>a.c.name.localeCompare(b.c.name,'pt'));
   const tot=L.reduce((s,x)=>({contabM:s.contabM+x.av.contabM,rhM:s.rhM+x.av.rhM,contabA:s.contabA+x.av.contabA,rhA:s.rhA+x.av.rhA,outras:s.outras+x.av.outras,mensal:s.mensal+x.av.mensal,total:s.total+x.av.total}),{contabM:0,rhM:0,contabA:0,rhA:0,outras:0,mensal:0,total:0});
   const xtra=X=>X?[[X.anual,'anual'],[X.rhP,'pontuais RH'],[X.pont,'outros pontuais']].filter(z=>z[0]>0.005).map(([v,t])=>'<div style="font-size:10.5px;color:var(--gray-400)">+ '+avEur(v)+' '+t+'</div>').join(''):'';
-  const nP=avPendentes().length;const lembs=Object.values(avLemb()).filter(l=>!l.feito).sort((a,b)=>a.mes.localeCompare(b.mes));
+  const lembs=Object.values(avLemb()).filter(l=>!l.feito).sort((a,b)=>a.mes.localeCompare(b.mes));
   el.innerHTML=`<div class="av-bar">
       <label class="tb-btn tb-btn-primary" style="font-size:12px;cursor:pointer">🧾 Carregar SAF-T de faturação<input type="file" accept=".xml" multiple style="display:none" onchange="avCarregar('saft',this.files);this.value=''"></label>
       <button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="avArtigos()">⚙️ Artigos</button>
-      <button class="tb-btn ${nP?'tb-btn-primary':'tb-btn-outline'}" style="font-size:12px;margin-left:auto${nP?';background:var(--red);border-color:var(--red)':''}" onclick="avAbrirDuvidas(true)">❓ Dúvidas por responder (${nP})</button></div>
+      <button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="avAcertoAbrir()">⚖️ Acertar avenças pelo faturado</button></div>
     <details class="av-ajuda"><summary>Como exportar do CentralGest</summary><div>
       Depois de emitir: o <b>SAF-T de faturação</b> do mês (ou do ano até à data — os meses já lidos são substituídos, não somam). O NIF liga as contas do CentralGest aos clientes do CSFlow; as notas de crédito ficam por artigo.</div></details>
     <div class="parc-stats"><div class="stat-card"><div class="stat-label">Avenças da carteira (equivalente mensal)</div><div class="stat-value">${avEur(tot.total)}</div><div class="stat-sub">${L.filter(x=>x.av.total>0).length} clientes · ${avEur(tot.total*12)} por ano</div></div>
       <div class="stat-card"><div class="stat-label">Mensal · Anual</div><div class="stat-value" style="font-size:18px">${avEur(tot.mensal)}<span style="font-size:12px;color:var(--gray-400)">/mês</span></div><div class="stat-sub">contab. ${avEur(tot.contabM)} · RH ${avEur(tot.rhM)} · outras ${avEur(tot.outras)}<br>anual: contab. ${avEur(tot.contabA)} · RH ${avEur(tot.rhA)}</div></div>
-      <div class="stat-card"><div class="stat-label">Último SAF-T lido</div><div class="stat-value" style="font-size:18px">${um?avMesTxt(um):'—'}</div><div class="stat-sub">${Mu?'faturado '+avEur(Object.values(fatTot).reduce((s,v)=>s+v,0))+' a clientes do CSFlow':'carrega o SAF-T de faturação'}</div></div>
+      <div class="stat-card"><div class="stat-label">Último SAF-T lido</div><div class="stat-value" style="font-size:18px">${umL?avMesTxt(umL):'—'}</div><div class="stat-sub">${Mu?'faturado '+avEur(Object.values(fatTot).reduce((s,v)=>s+v,0))+' a clientes do CSFlow':'carrega o SAF-T de faturação'}</div></div>
       <div class="stat-card"><div class="stat-label">Pedidos por tratar</div><div class="stat-value" style="font-size:18px">${fpPendentes().length}</div><div class="stat-sub">faturação extra e alterações comunicadas pela equipa</div></div></div>
     ${afHtml()}
     ${fpCaixaHtml()}
     <div class="card"><div class="card-header" style="gap:10px"><div class="card-title">💶 Avenças por cliente</div><input class="form-input" style="max-width:260px;margin-left:auto" placeholder="Procurar cliente ou NIF…" value="${avEsc(_avFiltro)}" oninput="_avFiltro=this.value;clearTimeout(window._avT);window._avT=setTimeout(()=>{renderAvencas();const i=document.querySelector('#avConteudo .card-header input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)"></div>
-    <div class="av-tab"><div class="av-row av-head"><div>Cliente</div><div>Técnico</div><div class="r">Contab. mensal</div><div class="r">RH mensal</div><div class="r">Outras</div><div class="r">Anual contab.</div><div class="r">Anual RH</div><div class="r">Total/mês</div><div class="r">Avenças faturadas ${um?avMesTxt(um).split(' ')[0]:''}</div><div>Última alteração</div><div></div></div>
-    ${L.map(x=>{const t=(TECHNICIANS||[]).find(z=>z.id===x.c.tech);const dif=x.f!=null&&Math.abs(x.f-x.av.mensal)>0.01;
+    <div class="av-tab"><div class="av-row av-head"><div>Cliente</div><div>Técnico</div><div class="r">Contab. mensal</div><div class="r">RH mensal</div><div class="r">Outras</div><div class="r">Anual contab.</div><div class="r">Anual RH</div><div class="r">Total/mês</div><div class="r">Avenças faturadas ${um?avMesTxt(um):''}${um&&_afYM&&um!==_afYM?'<div style="font-size:9.5px;text-transform:none;font-weight:400">(sem SAF-T de '+avMesTxt(_afYM)+')</div>':''}</div><div>Última alteração</div><div></div></div>
+    ${L.map(x=>{const t=(TECHNICIANS||[]).find(z=>z.id===x.c.tech);const dif=x.f!=null&&Math.abs(x.f-avMensalM(x.c.id))>0.01;
       const dr=dif&&(avCfg().difResp||{})[um+'|'+x.c.id];
       return `<div class="av-row"><div><b class="av-link" title="Ver o faturado por mês" onclick="avFicha('${x.c.id}')">${avEsc(x.c.name)}</b></div><div>${avEsc(t?t.name:'—')}</div><div class="r">${avEur(x.av.contabM)}</div><div class="r">${avEur(x.av.rhM)}</div><div class="r">${avEur(x.av.outras)}</div><div class="r">${x.av.contabA?avEur(x.av.contabA):'—'}</div><div class="r">${x.av.rhA?avEur(x.av.rhA):'—'}</div><div class="r"><b>${avEur(x.av.total)}</b></div>
-        <div class="r${dif?' av-dif':''}" ${dif?`onclick="avDifAbrir('${x.c.id}')"`:''} title="${x.f==null?'':(dif?(dr?'Explicado: '+avEsc(AV_DIF_OPS[dr.op]||dr.op)+(dr.nota?' — '+avEsc(dr.nota):'')+' · clica para alterar':'Clica para explicar a diferença')+' · ':'')+'Avenças mensais faturadas '+avEur(x.f)+' · total faturado '+avEur(fatTot[x.c.id])}" style="color:${x.f==null?'var(--gray-400)':dif?(dr?'var(--gray-500)':'var(--red)'):'var(--green)'}">${x.f==null?'—':avEur(x.f)}${dif?(dr?'<div style="font-size:10px">✓ explicado</div>':'<div style="font-size:10px">explicar ›</div>'):''}${x.f!=null?xtra(fatX[x.c.id]):''}</div><div style="font-size:11.5px;color:var(--gray-500)">${x.h?new Date(x.h.em).toLocaleDateString('pt-PT')+' · '+avEsc(x.h.origem||''):'—'}</div>
+        <div class="r${dif?' av-dif':''}" ${dif?`onclick="avDifAbrir('${x.c.id}','${um}')"`:''} title="${x.f==null?'':(dif?(dr?'Explicado: '+avEsc(AV_DIF_OPS[dr.op]||dr.op)+(dr.nota?' — '+avEsc(dr.nota):'')+' · clica para alterar':'Clica para explicar a diferença')+' · ':'')+'Avenças mensais faturadas '+avEur(x.f)+' · total faturado '+avEur(fatTot[x.c.id])}" style="color:${x.f==null?'var(--gray-400)':dif?(dr?'var(--gray-500)':'var(--red)'):'var(--green)'}">${x.f==null?'—':avEur(x.f)}${dif?(dr?'<div style="font-size:10px">✓ explicado</div>':'<div style="font-size:10px">explicar ›</div>'):''}${x.f!=null?xtra(fatX[x.c.id]):''}</div><div style="font-size:11.5px;color:var(--gray-500)">${x.h?new Date(x.h.em).toLocaleDateString('pt-PT')+' · '+avEsc(x.h.origem||''):'—'}</div>
         <div class="r" style="white-space:nowrap"><button class="copy-btn" title="Alterar avença" onclick="openAvencaModal('${x.c.id}',true)">✎</button><button class="copy-btn" title="Histórico" onclick="avHistorico('${x.c.id}')">📜</button></div></div>`;}).join('')||'<div class="empty-state"><div class="empty-title">Sem avenças</div></div>'}
     <div class="av-row av-tot"><div>Total</div><div></div><div class="r">${avEur(tot.contabM)}</div><div class="r">${avEur(tot.rhM)}</div><div class="r">${avEur(tot.outras)}</div><div class="r">${avEur(tot.contabA)}</div><div class="r">${avEur(tot.rhA)}</div><div class="r">${avEur(tot.total)}</div><div class="r">${Mu?avEur(L.reduce((s,x)=>s+(x.f||0),0)):''}</div><div></div><div></div></div></div>
     <div style="font-size:11.5px;color:var(--gray-400);padding:8px 14px">Para acrescentar a avença de um cliente que não aparece aqui, abre a ficha dele na lista abaixo de "Procurar" ou procura-o pelo nome. O Total/mês inclui os valores anuais convertidos para mensais (÷12). A coluna do faturado compara só as avenças mensais; o anual e os pontuais aparecem por baixo.</div>
