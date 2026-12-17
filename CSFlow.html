@@ -408,16 +408,23 @@ input,select,textarea{font-family:var(--font)}
 .av-drow>div{padding:6px 9px;border-right:1px solid var(--gray-100)}.av-drow>div:last-child{border-right:none}.av-drow .r{text-align:right;font-variant-numeric:tabular-nums}
 .av-dop{display:block;font-size:13px;padding:3px 0;cursor:pointer}
 .fp-form{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px 14px}
+.fp-form .form-label{display:block;margin-bottom:4px}.fp-form .form-select,.fp-form .form-input{width:100%;box-sizing:border-box}
 .fp-row,.fp-grow{display:grid;font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center}
-.fp-row{grid-template-columns:82px minmax(150px,1fr) 150px minmax(200px,2fr) 90px 110px 120px 120px;min-width:1000px}
-.fp-row.fp-sc{grid-template-columns:82px 150px minmax(200px,2fr) 90px 110px 120px 120px;min-width:850px}
-.fp-grow{grid-template-columns:82px minmax(150px,1fr) 150px minmax(200px,2fr) 96px 150px 110px 110px;min-width:1050px}
+.fp-row{grid-template-columns:82px minmax(150px,1fr) 140px minmax(200px,2fr) 50px 90px 90px 110px 120px 120px;min-width:1150px}
+.fp-row.fp-sc{grid-template-columns:82px 140px minmax(200px,2fr) 50px 90px 90px 110px 120px 120px;min-width:1000px}
+.fp-grow{grid-template-columns:82px minmax(150px,1fr) 140px minmax(200px,2fr) 70px 96px 90px 150px 110px 110px;min-width:1250px}
 .fp-row>div,.fp-grow>div{padding:7px 9px;border-right:1px solid var(--gray-100)}.fp-row>div:last-child,.fp-grow>div:last-child{border-right:none}
 .fp-row .r,.fp-grow .r{text-align:right;font-variant-numeric:tabular-nums}
 .fp-val{width:80px;text-align:right;padding:3px 6px!important;font-size:12px!important}
 .fp-mes{width:135px;padding:3px 6px!important;font-size:12px!important}
 .fp-est{display:inline-block;padding:2px 8px;border-radius:5px;font-size:11px;font-weight:600}
 .fp-pend{background:#fef3c7;color:#92400e}.fp-feito{background:#dcfce7;color:#166534}.fp-canc{background:var(--gray-100);color:var(--gray-500)}
+.fp-row.fp-ac{grid-template-columns:82px minmax(150px,1fr) 140px minmax(200px,2fr) 50px 90px 90px 110px 120px 120px 150px;min-width:1300px}
+.fp-lock{font-size:11.5px;color:var(--gray-400)}
+.fp-saft{font-size:11px;margin-top:3px;padding:2px 6px;border-radius:5px;display:inline-block}
+.fp-saft-ok{background:#ecfdf3;color:#166534}.fp-saft-no{background:#fff7ed;color:#9a3412}
+.af-item{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 16px;border-bottom:1px solid var(--gray-100);font-size:12.5px}
+.af-item.af-feito{opacity:.55}
 .fp-n{font-size:11px;font-weight:700;background:#dc2626;color:#fff;border-radius:9px;padding:1px 8px;margin-left:6px}
 .av-art{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--gray-100);font-size:13px}.av-art select{max-width:250px}
 .avq{border:1px solid var(--gray-200);border-left:4px solid #999;border-radius:8px;padding:10px 12px;margin-bottom:10px}
@@ -1669,7 +1676,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V114';
+const APP_VERSION='V116';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -9216,7 +9223,7 @@ function avFicha(cid,ano){
     corpo+=linha('Líquido faturado',F.map((f,i)=>avR2(totF[i]+sumNC(i))),'av-fsum');
   }
   const av=avMensal(cid);
-  corpo+=`<div class="av-frow av-fref"><div>Avença mensal atual<div class="av-fsub">referência: contab. ${avEur(av.contabM)} · RH ${avEur(av.rhM)} · outras ${avEur(av.outras)}</div></div>${meses.map(()=>`<div class="r">${avEur(av.mensal)}</div>`).join('')}<div class="r av-ftot">${avEur(av.mensal*12)}</div></div>`;
+  corpo+=`<div class="av-frow av-fref"><div>Avença mensal atual<div class="av-fsub">só nos meses em carteira · referência: contab. ${avEur(av.contabM)} · RH ${avEur(av.rhM)} · outras ${avEur(av.outras)}</div></div>${meses.map(ym=>avRefMes(c,ym)?`<div class="r">${avEur(av.mensal)}</div>`:'<div class="r"><span style="color:var(--gray-200)">—</span></div>').join('')}<div class="r av-ftot">${avEur(av.mensal*meses.filter(ym=>avRefMes(c,ym)).length)}</div></div>`;
   const expl=meses.map(ym=>(avCfg().difResp||{})[ym+'|'+cid]).map((r,i)=>r?`<div class="av-fexp"><b>${AV_MESES[i]}:</b> ${avEsc(AV_DIF_OPS[r.op]||r.op)}${r.nota?' — '+avEsc(r.nota):''} <span style="color:var(--gray-400)">(${avEsc(r.por)}, ${new Date(r.em).toLocaleDateString('pt-PT')})</span></div>`:'').join('');
   const peds=fpLista().filter(p=>p.cid===cid).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
   let m=document.getElementById('modalAvFicha');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvFicha';document.body.appendChild(m);}
@@ -9277,66 +9284,103 @@ function fpEstadoTxt(p){
   return`<span class="fp-est fp-pend">Pendente</span>`;
 }
 function fpDet(p){const x=[];if(p.colab)x.push((p.tipo==='saida'?'Sai: ':'Entra: ')+avEsc(p.colab)+(p.dataEf?' ('+p.dataEf.split('-').reverse().join('/')+')':''));else if(p.dataEf)x.push('Efeito: '+p.dataEf.split('-').reverse().join('/'));return x.join(' · ');}
-function fpTabela(L,semCliente){
-  return`<div class="av-tab"><div class="fp-row av-head${semCliente?' fp-sc':''}"><div>Data</div>${semCliente?'':'<div>Cliente</div>'}<div>Tipo</div><div>Descrição</div><div class="r">Valor</div><div>Mês a faturar</div><div>Pedido por</div><div>Estado</div></div>
-  ${L.map(p=>{const c=CLIENTS.find(x=>x.id===p.cid);return`<div class="fp-row${semCliente?' fp-sc':''}"><div>${new Date(p.em).toLocaleDateString('pt-PT')}</div>${semCliente?'':`<div><b>${avEsc(c?c.name:p.cid)}</b></div>`}<div>${avEsc(FP_TIPOS[p.tipo]||p.tipo)}</div>
-    <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}${p.notaFeito?`<div class="av-fsub">Nota: ${avEsc(p.notaFeito)}</div>`:''}</div>
-    <div class="r">${p.valor!==''&&p.valor!=null?avEur(+p.valor):'—'}</div><div>${p.mes?avMesTxt(p.mes):'—'}</div><div>${avEsc(p.por)}</div><div>${fpEstadoTxt(p)}</div></div>`;}).join('')}</div>`;
+// V116: quantidade × valor unitário = total (pedidos antigos: quantidade 1 e unitário = valor)
+function fpTem(x){return x!==''&&x!=null&&!isNaN(+x);}
+function fpQtd(p){return fpTem(p.qtd)?+p.qtd:(fpTem(p.valor)?1:'');}
+function fpVU(p){return fpTem(p.vu)?+p.vu:(fpTem(p.valor)?+p.valor:'');}
+function fpNum(x){return fpTem(x)?String(x).replace('.',','):'';}
+function fpQtdTxt(q){return fpTem(q)?(+q).toLocaleString('pt-PT',{maximumFractionDigits:2}):'—';}
+function fpValTxt(p){if(!fpTem(p.valor))return'';const q=fpQtd(p);return(q!==1&&fpTem(q)?fpQtdTxt(q)+' × '+avEur(fpVU(p))+' = ':'')+avEur(+p.valor);}
+function fpLer(s){s=String(s==null?'':s).replace(/\s/g,'').replace(',','.');if(s==='')return'';return isNaN(+s)?null:+s;}
+function fpTotal(q,vu){if(vu===''||vu==null)return'';return avR2((q===''||q==null?1:+q)*(+vu));}
+function fpFormTotal(){const q=fpLer((document.getElementById('fpQtd')||{}).value),vu=fpLer((document.getElementById('fpVU')||{}).value);const e=document.getElementById('fpTot');if(!e)return;
+  e.value=(q===null||vu===null)?'valor inválido':(vu===''?'':avEur(fpTotal(q,vu)));}
+function fpTabela(L,semCliente,acoes){
+  const cl=(semCliente?' fp-sc':'')+(acoes?' fp-ac':'');const gestao=isGestaoCS();
+  return`<div class="av-tab"><div class="fp-row av-head${cl}"><div>Data</div>${semCliente?'':'<div>Cliente</div>'}<div>Tipo</div><div>Descrição</div><div class="r">Qtd.</div><div class="r">Valor unit.</div><div class="r">Total</div><div>Mês a faturar</div><div>Pedido por</div><div>Estado</div>${acoes?'<div></div>':''}</div>
+  ${L.map(p=>{const c=CLIENTS.find(x=>x.id===p.cid);return`<div class="fp-row${cl}"><div>${new Date(p.em).toLocaleDateString('pt-PT')}</div>${semCliente?'':`<div><b>${avEsc(c?c.name:p.cid)}</b></div>`}<div>${avEsc(FP_TIPOS[p.tipo]||p.tipo)}</div>
+    <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}${p.notaFeito?`<div class="av-fsub">Nota: ${avEsc(p.notaFeito)}</div>`:''}${gestao?fpSaftHtml(p):''}</div>
+    <div class="r">${fpQtdTxt(fpQtd(p))}</div><div class="r">${fpTem(fpVU(p))?avEur(fpVU(p)):'—'}</div><div class="r"><b>${fpTem(p.valor)?avEur(+p.valor):'—'}</b></div><div>${p.mes?avMesTxt(p.mes):'—'}</div><div>${avEsc(p.por)}</div><div>${fpEstadoTxt(p)}</div>
+    ${acoes?`<div style="white-space:nowrap">${p.estado==='pendente'?`<button class="copy-btn" onclick="fpEditar('${p.id}')">✎ Editar</button> <button class="copy-btn" onclick="fpCancelar('${p.id}')">✕ Cancelar</button>`:p.estado==='feito'?'<span class="fp-lock" title="Tratado pela gestão — já não pode ser alterado">🔒 Tratado</span>':''}</div>`:''}</div>`;}).join('')}</div>`;
 }
 let _fpTipo='extra';
 function fpRender(){
   fpBadge();const box=document.getElementById('fpRoot');if(!box)return;
   const eu=parcUser();
-  const meus=fpLista().filter(p=>p.por===eu).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  const meus=fpLista().filter(p=>p.por===eu&&p.estado!=='cancelado').sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+  const ed=_fpEdit&&FPED[_fpEdit]&&FPED[_fpEdit].estado==='pendente'?FPED[_fpEdit]:null;if(!ed)_fpEdit=null;if(ed&&!_fpTipoFixo){_fpTipo=ed.tipo;_fpTipoFixo=true;}
   const hoje=new Date();const mesDef=hoje.getFullYear()+'-'+String(hoje.getMonth()+1).padStart(2,'0');
   const opsCli=CLIENTS.filter(c=>!cliArquivado(c)).slice().sort((a,b)=>a.name.localeCompare(b.name,'pt')).map(c=>`<option value="${c.id}">${avEsc(c.name)}</option>`).join('');
   const colab=_fpTipo==='entrada'||_fpTipo==='saida';
   box.innerHTML=`<div style="margin-bottom:12px"><div class="card-title" style="font-size:15px">Faturação extra e alterações</div><div style="font-size:12px;color:var(--gray-400);margin-top:3px">Comunica aqui tudo o que muda a faturação de um cliente: serviços extra (COPE, Relatório Único…), entradas e saídas de colaboradores, alterações de serviço. A gestão trata e marca como efetuado.</div></div>
-  <div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">➕ Novo pedido</div></div><div style="padding:14px 16px">
+  <div class="card" style="margin-bottom:14px${ed?';border:2px solid var(--orange)':''}"><div class="card-header"><div class="card-title">${ed?'✎ Editar pedido':'➕ Novo pedido'}</div></div><div style="padding:14px 16px">
     <div class="fp-form">
       <div><label class="form-label">Cliente *</label><select class="form-select" id="fpCli"><option value="">— escolher —</option>${opsCli}</select></div>
       <div><label class="form-label">Tipo *</label><select class="form-select" id="fpTipo" onchange="_fpTipo=this.value;fpRenderManter()">${Object.entries(FP_TIPOS).map(([k,l])=>`<option value="${k}" ${_fpTipo===k?'selected':''}>${l}</option>`).join('')}</select></div>
       ${colab?`<div><label class="form-label">Nome do colaborador *</label><input class="form-input" id="fpColab"></div><div><label class="form-label">Data de ${_fpTipo==='entrada'?'entrada':'saída'} *</label><input type="date" class="form-input" id="fpData"></div>`
         :_fpTipo==='alteracao'?`<div><label class="form-label">Data de efeito</label><input type="date" class="form-input" id="fpData"></div>`:''}
-      <div><label class="form-label">Valor (€, sem IVA)</label><input class="form-input" id="fpValor" inputmode="decimal" placeholder="opcional"></div>
+      <div><label class="form-label">Quantidade</label><input class="form-input" id="fpQtd" inputmode="decimal" value="1" oninput="fpFormTotal()"></div>
+      <div><label class="form-label">Valor unitário (€, sem IVA)</label><input class="form-input" id="fpVU" inputmode="decimal" placeholder="opcional" oninput="fpFormTotal()"></div>
+      <div><label class="form-label">Total (€, sem IVA)</label><input class="form-input" id="fpTot" readonly tabindex="-1" style="background:var(--gray-50);font-weight:600" placeholder="quantidade × valor unitário"></div>
       <div><label class="form-label">Mês a faturar</label><input type="month" class="form-input" id="fpMes" value="${mesDef}"></div>
-      <div style="grid-column:1/-1"><label class="form-label">Descrição *</label><textarea class="form-input" id="fpDesc" rows="2" placeholder="Ex.: COPE de dezembro; Relatório Único 2026; admissão do João Silva a tempo parcial…"></textarea></div>
+      <div style="grid-column:1/-1"><label class="form-label" style="display:block">Descrição *</label><textarea class="form-input" id="fpDesc" rows="2" style="width:100%;display:block;resize:vertical" placeholder="Ex.: COPE de dezembro; Relatório Único 2026; admissão do João Silva a tempo parcial…"></textarea></div>
     </div>
-    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn btn-primary" onclick="fpSubmeter()">Enviar pedido</button></div></div></div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">${ed?'<button class="btn btn-ghost" onclick="fpEditarSair()">Cancelar edição</button>':''}<button class="btn btn-primary" onclick="fpSubmeter()">${ed?'Guardar alterações':'Enviar pedido'}</button></div></div></div>
   <div class="card"><div class="card-header"><div class="card-title">📋 Os meus pedidos (${meus.length})</div>${isGestaoCS()?`<div style="margin-left:auto;font-size:11.5px;color:var(--gray-400)">Os pedidos de toda a equipa estão em Gestão CS › Avenças.</div>`:''}</div>
-    ${meus.length?fpTabela(meus)+`<div style="padding:8px 14px;font-size:11.5px;color:var(--gray-400)">Um pedido pendente pode ser cancelado: ${meus.filter(p=>p.estado==='pendente').map(p=>`<button class="copy-btn" onclick="fpCancelar('${p.id}')">Cancelar ${new Date(p.em).toLocaleDateString('pt-PT')} · ${avEsc((CLIENTS.find(c=>c.id===p.cid)||{}).name||'')}</button>`).join(' ')||'—'}</div>`
+    ${meus.length?fpTabela(meus,false,true)+'<div style="padding:8px 14px;font-size:11.5px;color:var(--gray-400)">Enquanto um pedido está pendente podes editá-lo ou cancelá-lo; os cancelados deixam de aparecer aqui.</div>'
       :'<div class="empty-state"><div class="empty-title">Ainda não fizeste nenhum pedido</div></div>'}</div>`;
+  if(ed){const s=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
+    s('fpCli',ed.cid);s('fpQtd',fpNum(fpQtd(ed))||'1');s('fpVU',fpNum(fpVU(ed)));fpFormTotal();s('fpMes',ed.mes||'');s('fpDesc',ed.desc||'');s('fpColab',ed.colab||'');s('fpData',ed.dataEf||'');
+    box.querySelector('.card').scrollIntoView({behavior:'smooth',block:'start'});}
 }
+let _fpEdit=null,_fpTipoFixo=false;
+function fpEditar(id){const p=FPED[id];if(!p||p.estado!=='pendente')return;_fpEdit=id;_fpTipoFixo=false;fpRender();}
+function fpEditarSair(){_fpEdit=null;_fpTipoFixo=false;_fpTipo='extra';fpRender();}
 function fpRenderManter(){// mantém o que já estava escrito ao mudar o tipo
-  const keep={cli:(document.getElementById('fpCli')||{}).value,valor:(document.getElementById('fpValor')||{}).value,mes:(document.getElementById('fpMes')||{}).value,desc:(document.getElementById('fpDesc')||{}).value};
-  fpRender();if(keep.cli)document.getElementById('fpCli').value=keep.cli;if(keep.valor)document.getElementById('fpValor').value=keep.valor;if(keep.mes)document.getElementById('fpMes').value=keep.mes;if(keep.desc)document.getElementById('fpDesc').value=keep.desc;
+  _fpTipoFixo=true;const keep={cli:(document.getElementById('fpCli')||{}).value,qtd:(document.getElementById('fpQtd')||{}).value,vu:(document.getElementById('fpVU')||{}).value,mes:(document.getElementById('fpMes')||{}).value,desc:(document.getElementById('fpDesc')||{}).value};
+  fpRender();if(keep.cli)document.getElementById('fpCli').value=keep.cli;if(keep.qtd)document.getElementById('fpQtd').value=keep.qtd;if(keep.vu)document.getElementById('fpVU').value=keep.vu;fpFormTotal();if(keep.mes)document.getElementById('fpMes').value=keep.mes;if(keep.desc)document.getElementById('fpDesc').value=keep.desc;
 }
 function fpSubmeter(){
   const v=id=>((document.getElementById(id)||{}).value||'').trim();
   const cid=v('fpCli'),tipo=v('fpTipo'),desc=v('fpDesc');
   if(!cid){toast('Escolhe o cliente');return;}if(!desc){toast('Escreve a descrição');return;}
   if((tipo==='entrada'||tipo==='saida')&&(!v('fpColab')||!v('fpData'))){toast('Indica o nome e a data do colaborador');return;}
-  let valor=v('fpValor').replace(/\s/g,'').replace(',','.');if(valor&&isNaN(+valor)){toast('Valor inválido');return;}
+  const qtd=fpLer(v('fpQtd')),vu=fpLer(v('fpVU'));if(qtd===null||vu===null){toast('Quantidade ou valor inválido');return;}
+  const dados={cid,tipo,desc,qtd:qtd===''?1:qtd,vu:vu===''?'':avR2(vu),valor:fpTotal(qtd,vu),mes:v('fpMes'),colab:v('fpColab'),dataEf:v('fpData')};
+  if(_fpEdit&&(!FPED[_fpEdit]||FPED[_fpEdit].estado!=='pendente')){_fpEdit=null;_fpTipoFixo=false;fpRender();toast('Este pedido já foi tratado pela gestão e ficou trancado');return;}
+  if(_fpEdit){
+    const p=FPED[_fpEdit];const antes={cid:p.cid,tipo:p.tipo,desc:p.desc,qtd:p.qtd,vu:p.vu,valor:p.valor,mes:p.mes,colab:p.colab,dataEf:p.dataEf};
+    Object.assign(p,dados);p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'editado',de:antes}]);fpGuardar(p);
+    toast('Pedido atualizado');_fpEdit=null;_fpTipoFixo=false;_fpTipo='extra';fpRender();return;
+  }
   const id='fp'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  fpGuardar({id,cid,tipo,desc,valor:valor===''?'':avR2(+valor),mes:v('fpMes'),colab:v('fpColab'),dataEf:v('fpData'),por:parcUser(),em:new Date().toISOString(),estado:'pendente',hist:[]});
-  toast('Pedido enviado');_fpTipo='extra';fpRender();
+  fpGuardar(Object.assign({id},dados,{por:parcUser(),em:new Date().toISOString(),estado:'pendente',hist:[]}));
+  toast('Pedido enviado');_fpTipo='extra';_fpTipoFixo=false;fpRender();
 }
-function fpCancelar(id){const p=FPED[id];if(!p||p.estado!=='pendente')return;p.estado='cancelado';p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'cancelado'}]);fpGuardar(p);fpRender();toast('Pedido cancelado');}
+function fpCancelar(id){const p=FPED[id];if(!p||p.estado!=='pendente')return;if(_fpEdit===id){_fpEdit=null;_fpTipoFixo=false;}p.estado='cancelado';p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'cancelado'}]);fpGuardar(p);fpRender();toast('Pedido cancelado');}
 // Gestão (Avenças): caixa dos pedidos pendentes
 function fpCaixaHtml(){
   const P=fpPendentes().sort((a,b)=>String(a.em).localeCompare(String(b.em)));
   return`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">📥 Pedidos de faturação extra e alterações${P.length?` <span class="fp-n">${P.length} por tratar</span>`:''}</div><button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="fpHistorico()">📜 Histórico</button></div>
-  ${P.length?`<div class="av-tab"><div class="fp-grow av-head"><div>Data</div><div>Cliente</div><div>Tipo</div><div>Descrição</div><div class="r">Valor (€)</div><div>Mês a faturar</div><div>Pedido por</div><div></div></div>
+  ${P.length?`<div class="av-tab"><div class="fp-grow av-head"><div>Data</div><div>Cliente</div><div>Tipo</div><div>Descrição</div><div class="r">Qtd.</div><div class="r">Valor unit. (€)</div><div class="r">Total</div><div>Mês a faturar</div><div>Pedido por</div><div></div></div>
   ${P.map(p=>{const c=CLIENTS.find(x=>x.id===p.cid);return`<div class="fp-grow"><div>${new Date(p.em).toLocaleDateString('pt-PT')}</div><div><b style="cursor:pointer;text-decoration:underline dotted" onclick="avFicha('${p.cid}')">${avEsc(c?c.name:p.cid)}</b></div><div>${avEsc(FP_TIPOS[p.tipo]||p.tipo)}</div>
-    <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}</div>
-    <div class="r"><input class="form-input fp-val" value="${p.valor!==''&&p.valor!=null?String(p.valor).replace('.',','):''}" placeholder="—" onchange="fpValor('${p.id}',this.value)"></div>
+    <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}${fpSaftHtml(p)}</div>
+    <div class="r"><input class="form-input fp-val" style="width:56px" value="${fpNum(fpQtd(p))}" placeholder="1" onchange="fpQV('${p.id}','qtd',this.value)"></div>
+    <div class="r"><input class="form-input fp-val" value="${fpNum(fpVU(p))}" placeholder="—" onchange="fpQV('${p.id}','vu',this.value)"></div>
+    <div class="r"><b id="fpTot_${p.id}">${fpTem(p.valor)?avEur(+p.valor):'—'}</b></div>
     <div><input type="month" class="form-input fp-mes" value="${p.mes||''}" onchange="fpMes('${p.id}',this.value)"></div><div>${avEsc(p.por)}</div>
     <div style="white-space:nowrap"><button class="btn btn-primary" style="padding:4px 10px;font-size:12px" onclick="fpConcluirAbrir('${p.id}')">✓ Efetuado</button></div></div>`;}).join('')}</div>`
   :'<div style="padding:12px 16px;font-size:12.5px;color:var(--gray-400)">Não há pedidos por tratar.</div>'}</div>`;
 }
-function fpValor(id,val){const p=FPED[id];if(!p)return;let v=String(val||'').replace(/\s/g,'').replace(',','.');if(v&&isNaN(+v)){toast('Valor inválido');return;}
+function fpQV(id,campo,val){const p=FPED[id];if(!p||p.estado!=='pendente'){toast('Pedido já tratado — está trancado');return;}
+  const x=fpLer(val);if(x===null){toast('Valor inválido');return;}
+  const q=campo==='qtd'?(x===''?1:x):fpQtd(p),vu=campo==='vu'?(x===''?'':avR2(x)):fpVU(p);
+  const antes={qtd:p.qtd,vu:p.vu,valor:p.valor};p.qtd=q===''?1:q;p.vu=vu;p.valor=fpTotal(q,vu);
+  p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:campo==='qtd'?'quantidade':'valor unitário',de:antes,para:{qtd:p.qtd,vu:p.vu,valor:p.valor}}]);fpGuardar(p);
+  const e=document.getElementById('fpTot_'+id);if(e)e.textContent=fpTem(p.valor)?avEur(+p.valor):'—';toast('Atualizado · total '+(fpTem(p.valor)?avEur(+p.valor):'—'));}
+function fpValor(id,val){const p=FPED[id];if(!p||p.estado!=='pendente')return;let v=String(val||'').replace(/\s/g,'').replace(',','.');if(v&&isNaN(+v)){toast('Valor inválido');return;}
   const novo=v===''?'':avR2(+v);p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'valor',de:p.valor,para:novo}]);p.valor=novo;fpGuardar(p);toast('Valor atualizado');}
-function fpMes(id,val){const p=FPED[id];if(!p)return;p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'mes',de:p.mes,para:val}]);p.mes=val;fpGuardar(p);}
+function fpMes(id,val){const p=FPED[id];if(!p||p.estado!=='pendente'){toast('Pedido já tratado — está trancado');return;}p.hist=(p.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),acao:'mes',de:p.mes,para:val}]);p.mes=val;fpGuardar(p);}
 function fpConcluirAbrir(id){const p=FPED[id];if(!p)return;const c=CLIENTS.find(x=>x.id===p.cid);
   let m=document.getElementById('modalFpOk');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalFpOk';document.body.appendChild(m);}
   m.innerHTML=`<div class="modal" style="max-width:520px"><div class="modal-header"><div class="modal-title">Marcar como efetuado</div><button class="modal-close" onclick="closeModal('modalFpOk')">✕</button></div>
@@ -9361,6 +9405,64 @@ function fpHistorico(){
   m.classList.add('open');
 }
 
+
+// ── V115: referência da avença só nos meses em que o cliente estava na carteira ──
+function avPrimeiroMesFat(cid){
+  const ms=Object.keys(FAT).filter(k=>k.startsWith('mes:')).map(k=>k.slice(4)).sort();
+  for(const ym of ms){const f=avFatCliMes(cid,ym);if(Object.values(f.a).some(v=>v))return ym;}return null;
+}
+function avRefMes(c,ym){
+  const hoje=avYM(new Date());if(ym>hoje)return false;
+  const ini=c.entrada?String(c.entrada).slice(0,7):avPrimeiroMesFat(c.id);if(ini&&ym<ini)return false;
+  return cliAtivoEm(c,+ym.slice(0,4),+ym.slice(5)-1);
+}
+// ── V115 / Fase 3: o que o SAF-T mostra sobre cada pedido ──
+// Linhas fora da avença mensal (pontuais, variáveis e anuais) do cliente no mês a faturar do pedido
+function fpSaft(p){
+  if(!p||!p.mes||!FAT['mes:'+p.mes])return null;
+  const f=avFatCliMes(p.cid,p.mes);
+  const linhas=Object.entries(f.a).filter(([a,v])=>v&&!AV_MENSAIS.includes(avTipoArt(a,p.cid)||'pontual'));
+  return{linhas,total:avR2(linhas.reduce((s,[a,v])=>s+v,0))};
+}
+function fpSaftHtml(p){
+  const s=fpSaft(p);if(!s)return'';
+  if(s.linhas.length)return`<div class="fp-saft fp-saft-ok">🧾 SAF-T de ${avMesTxt(p.mes)}: ${s.linhas.map(([a,v])=>avEsc(a)+' '+avEur(v)).join(' · ')}${p.estado==='pendente'?' — parece faturado':''}</div>`;
+  return`<div class="fp-saft fp-saft-no">🧾 Nada fora da avença no SAF-T de ${avMesTxt(p.mes)}</div>`;
+}
+// ── Fase 3: lista "A faturar" do mês ──
+let _afYM=null;
+function afMudar(d){const[a,m]=_afYM.split('-').map(Number);const x=new Date(a,m-1+d,1);_afYM=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');renderAvencas();}
+function afMarcar(k,v){const cfg=avCfg();cfg.afat=cfg.afat||{};if(v)cfg.afat[k]={por:parcUser(),em:new Date().toISOString()};else delete cfg.afat[k];avGuardarCfg();renderAvencas();}
+function afHtml(){
+  if(!_afYM)_afYM=avYM(new Date());const ym=_afYM;const cfg=avCfg();const af=cfg.afat||{};
+  const itens=[];
+  // 1) pedidos com este mês a faturar (e pendentes de meses anteriores)
+  fpLista().filter(p=>p.estado!=='cancelado'&&p.mes&&(p.mes===ym||(p.estado==='pendente'&&p.mes<ym))).sort((a,b)=>String(a.mes).localeCompare(String(b.mes))||String(a.em).localeCompare(String(b.em))).forEach(p=>{
+    const c=CLIENTS.find(x=>x.id===p.cid);
+    itens.push({feito:p.estado==='feito',html:`<b class="av-link" onclick="avFicha('${p.cid}')">${avEsc(c?c.name:p.cid)}</b> · ${avEsc(FP_TIPOS[p.tipo]||p.tipo)}: ${avEsc(p.desc)}${fpTem(p.valor)?' · <b>'+fpValTxt(p)+'</b>':''}${p.mes<ym?` <span class="fp-est fp-pend">atrasado (${avMesTxt(p.mes)})</span>`:''}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}${fpSaftHtml(p)}`,
+      acao:p.estado==='pendente'?`<button class="btn btn-primary" style="padding:3px 10px;font-size:12px" onclick="fpConcluirAbrir('${p.id}')">✓ Efetuado</button>`:`<span class="av-fsub">✓ ${avEsc(p.feitoPor||'')}</span>`});
+  });
+  // 2) avenças anuais (fecho de ano / Relatório Único) — em dezembro
+  if(ym.slice(5)==='12'){
+    const M=FAT['mes:'+ym];
+    CLIENTS.filter(c=>cliAtivoEm(c,+ym.slice(0,4),11)).forEach(c=>{const av=avMensal(c.id);
+      [['contabAnual',av.contabA,'Fecho de ano (contabilidade anual)'],['rhAnual',av.rhA,'Relatório Único (RH anual)']].forEach(([tp,v,lab])=>{if(!(v>0))return;
+        const k=ym+'|'+c.id+'|'+tp;let noSaft=false;
+        if(M){const f=avFatCliMes(c.id,ym);noSaft=Object.keys(f.a).some(a=>avTipoArt(a,c.id)===tp&&f.a[a]);}
+        const feito=!!af[k]||noSaft;
+        itens.push({feito,html:`<b class="av-link" onclick="avFicha('${c.id}')">${avEsc(c.name)}</b> · ${lab}: <b>${avEur(v)}</b>${noSaft?'<div class="fp-saft fp-saft-ok">🧾 Já consta do SAF-T</div>':''}`,
+          acao:noSaft?'<span class="av-fsub">✓ SAF-T</span>':`<label style="font-size:12px;cursor:pointer;white-space:nowrap"><input type="checkbox" ${af[k]?'checked':''} onchange="afMarcar('${k}',this.checked)"> Faturado</label>`});});});
+  }
+  // 3) lembretes de faturação deste mês
+  Object.values(avLemb()).filter(l=>!l.feito&&l.mes<=ym).forEach(l=>itens.push({feito:false,html:`🔔 ${avEsc(l.txt)}`,acao:`<button class="copy-btn" onclick="avResponder('lemb:${l.id}','feito')">✓ Feito</button>`}));
+  const porFazer=itens.filter(i=>!i.feito).length;
+  return`<div class="card" style="margin-bottom:14px"><div class="card-header" style="gap:10px"><div class="card-title">🧾 A faturar em</div>
+    <div class="month-nav"><button class="month-arrow" onclick="afMudar(-1)">‹</button><div class="month-label" style="min-width:130px">${avMesTxt(ym)}</div><button class="month-arrow" onclick="afMudar(1)">›</button></div>
+    ${porFazer?`<span class="fp-n">${porFazer} por faturar</span>`:itens.length?'<span class="fp-est fp-feito">Tudo tratado</span>':''}
+    <span style="margin-left:auto;font-size:11.5px;color:var(--gray-400)">O que tem de ser acrescentado à faturação automática deste mês.</span></div>
+    ${itens.length?itens.map(i=>`<div class="af-item${i.feito?' af-feito':''}"><div>${i.html}</div><div>${i.acao}</div></div>`).join(''):'<div style="padding:12px 16px;font-size:12.5px;color:var(--gray-400)">Nada a acrescentar neste mês.</div>'}</div>`;
+}
+
 function avHistorico(cid){const c=CLIENTS.find(x=>x.id===cid);const H=(AVHIST[cid]||[]).slice().reverse();
   let m=document.getElementById('modalAvHist');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvHist';document.body.appendChild(m);}
   const lab={contab:'Contabilidade (mensal)',rh:'RH (mensal)',contabAnual:'Contabilidade (anual)',rhAnual:'RH (anual)',outras:'Outras',tudo:'Avença'};
@@ -9378,21 +9480,17 @@ function renderAvencas(){
   const xtra=X=>X?[[X.anual,'anual'],[X.rhP,'pontuais RH'],[X.pont,'outros pontuais']].filter(z=>z[0]>0.005).map(([v,t])=>'<div style="font-size:10.5px;color:var(--gray-400)">+ '+avEur(v)+' '+t+'</div>').join(''):'';
   const nP=avPendentes().length;const lembs=Object.values(avLemb()).filter(l=>!l.feito).sort((a,b)=>a.mes.localeCompare(b.mes));
   el.innerHTML=`<div class="av-bar">
-      <label class="tb-btn tb-btn-primary" style="font-size:12px;cursor:pointer">📄 Verificar antes de emitir<input type="file" accept=".pdf" style="display:none" onchange="avCarregar('pdf',this.files);this.value=''"></label>
-      <label class="tb-btn tb-btn-outline" style="font-size:12px;cursor:pointer">📊 Lista de contratos (Excel, opcional)<input type="file" accept=".xls,.xlsx" style="display:none" onchange="avCarregar('xls',this.files);this.value=''"></label>
-      <label class="tb-btn tb-btn-outline" style="font-size:12px;cursor:pointer">🧾 Carregar SAF-T (depois de emitir)<input type="file" accept=".xml" multiple style="display:none" onchange="avCarregar('saft',this.files);this.value=''"></label>
+      <label class="tb-btn tb-btn-primary" style="font-size:12px;cursor:pointer">🧾 Carregar SAF-T de faturação<input type="file" accept=".xml" multiple style="display:none" onchange="avCarregar('saft',this.files);this.value=''"></label>
       <button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="avArtigos()">⚙️ Artigos</button>
       <button class="tb-btn ${nP?'tb-btn-primary':'tb-btn-outline'}" style="font-size:12px;margin-left:auto${nP?';background:var(--red);border-color:var(--red)':''}" onclick="avAbrirDuvidas(true)">❓ Dúvidas por responder (${nP})</button></div>
     <details class="av-ajuda"><summary>Como exportar do CentralGest</summary><div>
-      <b>Antes de emitir:</b> Faturação › Impressão de Linhas de Contratos Faturadas › Listagem <i>"Linhas de Contratos com Linha de Cliente"</i> · Classe de Contrato 1 · Tipos de Contrato 1 e 3 · Data de faturação do 1.º ao último dia do mês · Pré-visualizar › guardar em PDF.<br>
-      <b>Opcional (cobranças):</b> a lista de contratos exportada para Excel, com as faturas em aberto e a data do último pagamento.<br>
-      <b>Depois de emitir:</b> o SAF-T de faturação do mês (ou do ano até à data — os meses já lidos são substituídos, não somam). Na primeira vez, convém carregar o SAF-T antes do PDF: o NIF liga logo as contas do CentralGest aos clientes do CSFlow.</div></details>
+      Depois de emitir: o <b>SAF-T de faturação</b> do mês (ou do ano até à data — os meses já lidos são substituídos, não somam). O NIF liga as contas do CentralGest aos clientes do CSFlow; as notas de crédito ficam por artigo.</div></details>
     <div class="parc-stats"><div class="stat-card"><div class="stat-label">Avenças da carteira (equivalente mensal)</div><div class="stat-value">${avEur(tot.total)}</div><div class="stat-sub">${L.filter(x=>x.av.total>0).length} clientes · ${avEur(tot.total*12)} por ano</div></div>
       <div class="stat-card"><div class="stat-label">Mensal · Anual</div><div class="stat-value" style="font-size:18px">${avEur(tot.mensal)}<span style="font-size:12px;color:var(--gray-400)">/mês</span></div><div class="stat-sub">contab. ${avEur(tot.contabM)} · RH ${avEur(tot.rhM)} · outras ${avEur(tot.outras)}<br>anual: contab. ${avEur(tot.contabA)} · RH ${avEur(tot.rhA)}</div></div>
       <div class="stat-card"><div class="stat-label">Último SAF-T lido</div><div class="stat-value" style="font-size:18px">${um?avMesTxt(um):'—'}</div><div class="stat-sub">${Mu?'faturado '+avEur(Object.values(fatTot).reduce((s,v)=>s+v,0))+' a clientes do CSFlow':'carrega o SAF-T de faturação'}</div></div>
-      <div class="stat-card"><div class="stat-label">Última verificação antes de emitir</div><div class="stat-value" style="font-size:18px">${FAT.prev?avMesTxt(FAT.prev.ym):'—'}</div><div class="stat-sub">${FAT.prev?FAT.prev.n+' contratos · '+new Date(FAT.prev.em).toLocaleDateString('pt-PT'):'carrega o PDF das linhas dos contratos'}</div></div></div>
+      <div class="stat-card"><div class="stat-label">Pedidos por tratar</div><div class="stat-value" style="font-size:18px">${fpPendentes().length}</div><div class="stat-sub">faturação extra e alterações comunicadas pela equipa</div></div></div>
+    ${afHtml()}
     ${fpCaixaHtml()}
-    ${lembs.length?`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">🔔 Lembretes de faturação (${lembs.length})</div></div>${lembs.map(l=>`<div class="av-lemb"><span class="parc-tag">${avMesTxt(l.mes)}</span> ${avEsc(l.txt)}<button class="copy-btn" style="margin-left:auto" onclick="avResponder('lemb:${l.id}','feito')">✓ Feito</button></div>`).join('')}</div>`:''}
     <div class="card"><div class="card-header" style="gap:10px"><div class="card-title">💶 Avenças por cliente</div><input class="form-input" style="max-width:260px;margin-left:auto" placeholder="Procurar cliente ou NIF…" value="${avEsc(_avFiltro)}" oninput="_avFiltro=this.value;clearTimeout(window._avT);window._avT=setTimeout(()=>{renderAvencas();const i=document.querySelector('#avConteudo .card-header input');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}},250)"></div>
     <div class="av-tab"><div class="av-row av-head"><div>Cliente</div><div>Técnico</div><div class="r">Contab. mensal</div><div class="r">RH mensal</div><div class="r">Outras</div><div class="r">Anual contab.</div><div class="r">Anual RH</div><div class="r">Total/mês</div><div class="r">Avenças faturadas ${um?avMesTxt(um).split(' ')[0]:''}</div><div>Última alteração</div><div></div></div>
     ${L.map(x=>{const t=(TECHNICIANS||[]).find(z=>z.id===x.c.tech);const dif=x.f!=null&&Math.abs(x.f-x.av.mensal)>0.01;
