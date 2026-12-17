@@ -407,6 +407,7 @@ input,select,textarea{font-family:var(--font)}
 .av-crow{display:grid;grid-template-columns:34px minmax(200px,1.6fr) 120px 100px 100px 110px minmax(180px,1.3fr);font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center;min-width:900px}
 .av-crow>div{padding:7px 8px;border-right:1px solid var(--gray-100)}.av-crow>div:last-child{border-right:0}.av-crow.av-cwarn{background:#fffaf3}
 .av-fdif{background:#fbfcfe}
+.av-clitag{font-size:10px;background:#eef4ff;color:#2f5fb8;border-radius:4px;padding:0 5px;white-space:nowrap}
 .av-drow{display:grid;grid-template-columns:1fr 110px 110px 110px;font-size:12.5px;border-bottom:1px solid var(--gray-100)}
 .av-drow>div{padding:6px 9px;border-right:1px solid var(--gray-100)}.av-drow>div:last-child{border-right:none}.av-drow .r{text-align:right;font-variant-numeric:tabular-nums}
 .av-dop{display:block;font-size:13px;padding:3px 0;cursor:pointer}
@@ -1679,7 +1680,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V117';
+const APP_VERSION='V118';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -9191,6 +9192,23 @@ function avArtSet(a,campo,val){
   if(t)cfg.artigos[a]=t;else if(!ap.area)cfg.artigos[a]='';
   avGuardarCfg();
 }
+// V118: classificação de um artigo só para um cliente (ex.: S010 mensal no Grupo Spark)
+function avArtTemCli(a,cid){const x=avCfg().artCli[cid];return!!(x&&x[a]);}
+function avArtTagCli(a,cid,ano){return`<span class="av-link" title="Mudar a classificação deste artigo só para este cliente" onclick="avArtCliAbrir('${cid}','${avEsc(a)}',${ano||'null'})">${avArtTag(a,cid)} ✎</span>${avArtTemCli(a,cid)?' <span class="av-clitag">só este cliente</span>':''}`;}
+function avArtCliAbrir(cid,a,ano){const c=CLIENTS.find(x=>x.id===cid);if(!c)return;const ap=avArtAP(a,cid),g=avArtAP(a);const tem=avArtTemCli(a,cid);
+  let m=document.getElementById('modalAvArtCli');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalAvArtCli';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:520px"><div class="modal-header"><div class="modal-title">${avEsc(a)} · ${avEsc(avNomeArt(a))}</div><button class="modal-close" onclick="closeModal('modalAvArtCli')">✕</button></div>
+    <div class="modal-body"><div style="font-size:12.5px;color:var(--gray-500);margin-bottom:10px">Classificação só para <b>${avEsc(c.name)}</b>. Os outros clientes continuam com a classificação geral: <b>${g.area?avEsc(AV_AREAS[g.area]+' · '+(AV_PERS[g.per]||'—')):'sem classificação'}</b>.</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <div><label class="form-label" style="display:block">Área</label><select class="form-select" id="avACarea" style="width:100%">${Object.entries(AV_AREAS).map(([k,l])=>`<option value="${k}" ${ap.area===k?'selected':''}>${l}</option>`).join('')}</select></div>
+        <div><label class="form-label" style="display:block">Periodicidade</label><select class="form-select" id="avACper" style="width:100%">${Object.entries(AV_PERS).map(([k,l])=>`<option value="${k}" ${ap.per===k?'selected':''}>${l}</option>`).join('')}</select></div></div>
+      <div style="font-size:11.5px;color:var(--gray-400);margin-top:8px">Mensal entra na comparação com a avença mensal; anual vai para a lista do fecho de ano; variável e pontual ficam fora da comparação. Vale também para os meses já carregados.</div></div>
+    <div class="modal-foot">${tem?`<button class="btn btn-ghost" style="margin-right:auto" onclick="avArtCliGuardar('${cid}','${avEsc(a)}',${ano||'null'},true)">Voltar à classificação geral</button>`:''}<button class="btn btn-ghost" onclick="closeModal('modalAvArtCli')">Cancelar</button><button class="btn btn-primary" onclick="avArtCliGuardar('${cid}','${avEsc(a)}',${ano||'null'})">Guardar só para este cliente</button></div></div>`;
+  m.classList.add('open');}
+function avArtCliGuardar(cid,a,ano,geral){const cfg=avCfg();cfg.artCli=cfg.artCli||{};
+  if(geral){if(cfg.artCli[cid]){delete cfg.artCli[cid][a];if(!Object.keys(cfg.artCli[cid]).length)delete cfg.artCli[cid];}}
+  else{const tp=avTipoDeAP(document.getElementById('avACarea').value,document.getElementById('avACper').value);if(!tp){toast('Escolhe a área e a periodicidade');return;}cfg.artCli[cid]=cfg.artCli[cid]||{};cfg.artCli[cid][a]=tp;}
+  _avPontC=null;avGuardarCfg();closeModal('modalAvArtCli');avFicha(cid,ano||undefined);renderAvencas();toast(geral?'Volta à classificação geral':'Guardado só para este cliente');}
 function avArtTag(a,cid){const ap=avArtAP(a,cid);return ap.area?`${AV_AREAS[ap.area]||''} · ${AV_PERS[ap.per]||'—'}`:'sem classificação';}
 // contas do CentralGest ligadas a um cliente
 function avContasDoCli(cid){const cfg=avCfg();return Object.keys(cfg.contas).filter(k=>cfg.contas[k]===cid);}
@@ -9218,7 +9236,7 @@ function avFicha(cid,ano){
   const cel=(v,cls)=>`<div class="r ${cls||''}">${v?avEur(v):'<span style="color:var(--gray-200)">—</span>'}</div>`;
   const linha=(lab,vals,cls,sub)=>`<div class="av-frow ${cls||''}"><div>${lab}${sub?`<div class="av-fsub">${sub}</div>`:''}</div>${vals.map(v=>cel(v)).join('')}${cel(avR2(vals.reduce((s,v)=>s+(v||0),0)),'av-ftot')}</div>`;
   let corpo='';
-  arts.forEach(a=>{const vals=F.map(f=>f.a[a]||0);if(vals.some(v=>v))corpo+=linha(`<b>${avEsc(a)}</b> · ${avEsc(avNomeArt(a))}`,vals,'',avArtTag(a,cid));});
+  arts.forEach(a=>{const vals=F.map(f=>f.a[a]||0);if(vals.some(v=>v))corpo+=linha(`<b>${avEsc(a)}</b> · ${avEsc(avNomeArt(a))}`,vals,'',avArtTagCli(a,cid,ano));});
   const totF=F.map((f,i)=>sumF(i));
   corpo+=linha('Total faturado',totF,'av-fsum');
   if(ncPorArt||ncTot){
@@ -9575,9 +9593,9 @@ function renderAvencas(){
 // RH – pontual → rentabilidade de RH; serviço pontual e artigos sem classificação → contabilidade. Avenças (mensais e anuais) já entram pela ficha.
 let _avPontC=null;
 function avPontuais(cid){const fim=avMesCompleto();if(!fim)return{c:0,r:0};
-  const sig=fim+'|'+Object.keys(FAT).length+'|'+JSON.stringify(avCfg().artigos)+'|'+Object.keys(avCfg().contas).length;
+  const sig=fim+'|'+Object.keys(FAT).length+'|'+JSON.stringify(avCfg().artigos)+'|'+JSON.stringify(avCfg().artCli||{})+'|'+Object.keys(avCfg().contas).length;
   if(!_avPontC||_avPontC.sig!==sig){const ms=Object.keys(FAT).filter(k=>k.startsWith('mes:')).map(k=>k.slice(4)).filter(m=>m<=fim).sort().slice(-12);const M={};
-    ms.forEach(ym=>{const F=FAT['mes:'+ym];Object.keys(F.contas).forEach(conta=>{const id=avCfg().contas[conta];if(!id)return;const T=avPorTipo(Object.entries(F.contas[conta].a));
+    ms.forEach(ym=>{const F=FAT['mes:'+ym];Object.keys(F.contas).forEach(conta=>{const id=avCfg().contas[conta];if(!id)return;const T=avPorTipo(Object.entries(F.contas[conta].a),id);
       const o=M[id]=M[id]||{c:0,r:0};o.r+=T.rhPontual||0;o.c+=T.pontual||0;});});
     Object.values(M).forEach(o=>{o.c=o.c/ms.length;o.r=o.r/ms.length;});_avPontC={sig,M,n:ms.length,de:ms[0],ate:ms[ms.length-1]};}
   return _avPontC.M[cid]||{c:0,r:0};}
