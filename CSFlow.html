@@ -404,6 +404,18 @@ input,select,textarea{font-family:var(--font)}
 .av-fnc{color:#b42318}
 .av-fref{color:var(--gray-500);font-style:italic}
 .av-fexp{font-size:12px;padding:3px 0;border-bottom:1px dashed var(--gray-100)}
+.sal-tabs{display:flex;gap:6px;padding:0 0 12px}.sal-tab{border:1px solid var(--gray-200);background:#fff;border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:600;color:var(--gray-500);cursor:pointer}.sal-tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+.rh-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.rh-chip{border:1px solid var(--gray-200);background:#fff;border-radius:16px;padding:5px 12px;font-size:12px;cursor:pointer}.rh-chip.on{background:#eef4ff;border-color:#2f5fb8;color:#2f5fb8;font-weight:600}
+.rh-frow,.rh-hrow,.rh-grid,.rh-ocrow{display:grid;font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center}
+.rh-frow>div,.rh-hrow>div,.rh-grid>div,.rh-ocrow>div{padding:6px 8px;border-right:1px solid var(--gray-100)}.rh-frow>div:last-child,.rh-hrow>div:last-child,.rh-grid>div:last-child,.rh-ocrow>div:last-child{border-right:0}
+.rh-frow{grid-template-columns:44px minmax(200px,1.6fr) 90px 140px 100px 100px 170px minmax(220px,2fr);min-width:1100px;cursor:pointer}.rh-frow:not(.av-head):hover{background:#f7f9fc}.rh-saiu{opacity:.6}
+.rh-hrow{grid-template-columns:90px 1.4fr 1fr 110px 110px}
+.rh-frow .r,.rh-hrow .r,.rh-grid .r,.rh-ocrow .r{text-align:right;font-variant-numeric:tabular-nums}
+.rh-grid{min-width:900px}.rh-grid>div{padding:3px 5px}.rh-in{width:100%;box-sizing:border-box;padding:4px 6px!important;font-size:12px!important;text-align:right}select.rh-in,input[type=date].rh-in{text-align:left}
+.rh-ocrow{grid-template-columns:200px 180px 130px 130px 90px 90px minmax(180px,1fr) 40px;min-width:1050px}.rh-ocrow>div{padding:3px 5px}
+.rh-av{display:inline-block;font-size:10.5px;border-radius:5px;padding:1px 6px;margin:1px 3px 1px 0}.rh-av-erro{background:#fdecec;color:#b42318}.rh-av-aviso{background:#fff7ed;color:#9a3412}.rh-av-info{background:#eef4ff;color:#2f5fb8}
+.rh-ficha{display:grid;grid-template-columns:200px 1fr;gap:4px 12px;font-size:12.5px}.rh-perg{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:5px 0;font-size:12.5px;border-bottom:1px solid var(--gray-100)}
+.rh-prem{display:flex;gap:6px;margin-top:5px}.rh-fcard{padding:8px 16px;border-bottom:1px solid var(--gray-100);font-size:12.5px}.rh-fcard ul{margin:4px 0 2px 18px;padding:0}.rh-fcard li{margin:2px 0}.rh-fhead{display:flex;gap:8px;align-items:baseline}.rh-feito{background:#f6fbf7}
 .av-crow{display:grid;grid-template-columns:34px minmax(200px,1.6fr) 120px 100px 100px 110px minmax(180px,1.3fr);font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center;min-width:900px}
 .av-crow>div{padding:7px 8px;border-right:1px solid var(--gray-100)}.av-crow>div:last-child{border-right:0}.av-crow.av-cwarn{background:#fffaf3}
 .av-fdif{background:#fbfcfe}
@@ -828,6 +840,9 @@ input,select,textarea{font-family:var(--font)}
 
     <!-- SALARIES -->
     <div id="page-salaries" class="page">
+      <div class="sal-tabs"><button class="sal-tab on" data-t="ctrl" onclick="salTab('ctrl')">📋 Controlo de vencimentos</button><button class="sal-tab" data-t="proc" onclick="salTab('proc')">⚙️ Processamento salarial</button><button class="sal-tab" data-t="fich" onclick="salTab('fich')">👥 Fichas de funcionários</button></div>
+      <div id="salTabRH" style="display:none"></div>
+      <div id="salTabCtrl">
       <div class="obl-controls">
         <div class="month-nav">
           <button class="month-arrow" onclick="changeSalMonth(-1)">‹</button>
@@ -838,6 +853,7 @@ input,select,textarea{font-family:var(--font)}
       </div>
       <div id="salSummaryBar" style="display:flex;flex-wrap:wrap;gap:14px;padding:8px 16px;background:var(--gray-50);border-bottom:1px solid var(--gray-100);font-size:12px"></div>
       <div class="obl-table"><div class="sal-head" id="salHead"></div><div id="salBody"></div></div>
+      </div>
     </div>
 
     <!-- PLANOS -->
@@ -1680,7 +1696,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V118';
+const APP_VERSION='V119';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2304,6 +2320,7 @@ async function loadData(){
       else if(key.startsWith('fat:'))FAT[key.slice(4)]=value;
       else if(key.startsWith('avhist:'))AVHIST[key.slice(7)]=value;
       else if(key.startsWith('fped:'))FPED[key.slice(5)]=value;// V114
+      else if(key.startsWith('rhcfg:'))RHCFG[key.slice(6)]=value;else if(key.startsWith('rhfun:'))RHFUN[key.slice(6)]=value;else if(key.startsWith('rhmap:'))RHMAP[key.slice(6)]=value;// V119
       else if(key.startsWith('planomanual:'))manualPlans[value.id]=value;
       else if(key.startsWith('bankacc:'))BANK_ACCESS[key.slice(8)]=value;
       else if(key.startsWith('extconta:'))EXT_CONTAS[key.slice(9)]=value;
@@ -2451,6 +2468,8 @@ function setupRealtime(){
         else if(key.startsWith('planomanual:')){manualPlans[value.id]=value;}
         else if(key.startsWith('bib:')){BIB[key.slice(4)]=value;if(_simTab==='biblioteca')renderBiblioteca();}
         else if(key.startsWith('semana:')){SEMANA[key.slice(7)]=value;plRefrescar();}
+        else if(key.startsWith('rhcfg:')||key.startsWith('rhfun:')||key.startsWith('rhmap:')){const pr=key.slice(0,6);({'rhcfg:':RHCFG,'rhfun:':RHFUN,'rhmap:':RHMAP})[pr][key.slice(6)]=value;
+          const bx=document.getElementById('salTabRH');if(bx&&_salTab!=='ctrl'&&document.getElementById('page-salaries').classList.contains('active')&&!bx.contains(document.activeElement))rhRender();}
         else if(key.startsWith('fped:')){FPED[key.slice(5)]=value;fpBadge();if(document.getElementById('page-fatped').classList.contains('active'))fpRender();if(document.getElementById('avConteudo'))try{renderAvencas();}catch(e){}}
         else if(key.startsWith('ped:')){PED[key.slice(4)]=value;pedBadge();if(document.getElementById('page-pedidos').classList.contains('active'))renderPedidos();}
         else if(key.startsWith('parceiro:')||key.startsWith('comissao:')||key.startsWith('pwliq:')){({parceiro:PARCEIROS,comissao:COMISSOES,pwliq:PWLIQ})[key.split(':')[0]][key.slice(key.indexOf(':')+1)]=value;if(document.getElementById('parcConteudo'))try{renderParceiros();}catch(e){}}
@@ -4058,6 +4077,7 @@ function getOrCarryForwardSalVia(clientId,year,month){
 function changeSalMonth(d){salMonth+=d;if(salMonth<0){salMonth=11;salYear--;}if(salMonth>11){salMonth=0;salYear++;}renderSalaries();}
 
 function renderSalaries(){
+  if(_salTab!=='ctrl'){rhRender();return;}
   document.getElementById('salMonthLabel').textContent=MONTHS_PT[salMonth]+' '+salYear;
   let clients=CLIENTS.filter(c=>c.temSalarios==='sim'&&cliAtivoEm(c,salYear,salMonth));
   clients=clients.filter(matchesTechFilter);
@@ -9548,6 +9568,262 @@ function avAcertoAplicar(){
   const orig='acerto pelo SAF-T '+avMesTxt(_acYM);let ok=0,falhou=0;
   sel.forEach(x=>{if(x.k==='outra'){if(avOutrasSet(x.cid,x.v,orig,x.arts))ok++;else falhou++;}else{avAtualizar(x.cid,x.k,x.v,orig,'');ok++;}});
   closeModal('modalAvAc');renderAvencas();toast(ok+' avenças atualizadas'+(falhou?' · '+falhou+' por fazer no ✎':''));
+}
+
+// ══ V119: Salários › Processamento salarial e Fichas de funcionários ══
+// Dados: rhcfg:<cid> (cliente ativo + perguntas do mapa) · rhfun:<cid> (fichas importadas do CentralGest) · rhmap:<cid>:<AAAA-MM> (alterações do mês)
+let RHCFG={},RHFUN={},RHMAP={},_salTab='ctrl',_rhCid=null,_rhYM=null,_rhFichaVer=null;
+const RH_PERG=[
+  {q:'subAlim',t:'Paga subsídio de alimentação por dias?',def:true},
+  {q:'faltas',t:'Indicar faltas (em dias)?',def:true},
+  {q:'faltasHoras',t:'Há faltas em horas?'},
+  {q:'hx',t:'Tem horas extra em dias úteis?'},
+  {q:'hxDesc',t:'Tem horas extra ao sábado, domingo ou feriado?'},
+  {q:'noturno',t:'Tem trabalho noturno?'},
+  {q:'km',t:'Paga quilómetros?'},
+  {q:'ajudas',t:'Paga ajudas de custo?'},
+  {q:'adiant',t:'Faz adiantamentos?'},
+  {q:'liquido',t:'Costuma indicar o valor líquido a pagar?'}];
+const RH_COLS=[
+  {k:'dsa',lab:'Dias de subsídio de alimentação',q:'subAlim',u:'dias'},
+  {k:'fj',lab:'Faltas justificadas (dias)',q:'faltas',u:'dias'},
+  {k:'fi',lab:'Faltas injustificadas (dias)',q:'faltas',u:'dias'},
+  {k:'fh',lab:'Faltas (horas)',q:'faltasHoras',u:'h'},
+  {k:'hx1',lab:'Horas extra dia útil – 1.ª hora',q:'hx',u:'h'},
+  {k:'hx2',lab:'Horas extra dia útil – horas seguintes',q:'hx',u:'h'},
+  {k:'hxd',lab:'Horas extra descanso / feriado',q:'hxDesc',u:'h'},
+  {k:'hn',lab:'Horas noturnas',q:'noturno',u:'h'},
+  {k:'km',lab:'Quilómetros',q:'km',u:'km'},
+  {k:'ajc',lab:'Ajudas de custo (dias)',q:'ajudas',u:'dias'},
+  {k:'adi',lab:'Adiantamento (€)',q:'adiant',u:'€'},
+  {k:'liq',lab:'Líquido pretendido (€)',q:'liquido',u:'€'}];
+const RH_OC=['Baixa médica','Férias','Licença parental','Falta (outra)','Prémio pontual','Saída do colaborador','Admissão (nova entrada)','Alteração de vencimento','Penhora','Outro'];
+const RH_SIT={1:'Não casado',2:'Casado, 1 titular',3:'Casado, 2 titulares'};
+function rhCfg(cid){const c=RHCFG[cid]||{};c.perg=c.perg||{};RH_PERG.forEach(p=>{if(c.perg[p.q]===undefined)c.perg[p.q]=!!p.def;});c.premios=c.premios||[];if(c.kmValor==null)c.kmValor=0.40;return c;}
+function rhAtivos(){return Object.keys(RHCFG).filter(cid=>RHCFG[cid]&&RHCFG[cid].ativo&&CLIENTS.some(c=>c.id===cid)).sort((a,b)=>rhNomeCli(a).localeCompare(rhNomeCli(b),'pt'));}
+function rhNomeCli(cid){const c=CLIENTS.find(x=>x.id===cid);return c?c.name:cid;}
+function rhCols(cid){const c=rhCfg(cid);return RH_COLS.filter(x=>c.perg[x.q]).concat(c.premios.map(p=>({k:'p_'+p.id,lab:p.nome+' (€)',u:'€',premio:true})));}
+function rhFun(cid){return (RHFUN[cid]&&RHFUN[cid].lista)||{};}
+function rhD(s){if(!s)return null;const m=String(s).match(/^(\d{2})[-\/](\d{2})[-\/](\d{4})/);if(!m)return null;if(m[3]==='1900')return null;return m[3]+'-'+m[2]+'-'+m[1];}
+function rhDT(iso){return iso?iso.split('-').reverse().join('/'):'—';}
+function rhAtivoMes(f,ym){const ini=ym+'-01',fim=ym+'-31';if(f.admissao&&f.admissao>fim)return false;if(f.saida&&f.saida<ini)return false;return true;}
+function rhYMtxt(ym){return avMesTxt(ym);}
+function rhGuardarCfg(cid){kvUpsert('rhcfg:'+cid,RHCFG[cid]);}
+function rhMapa(cid,ym){const k=cid+':'+ym;const m=RHMAP[k]=RHMAP[k]||{v:{},oc:[],feito:{}};m.v=m.v||{};m.oc=m.oc||[];m.feito=m.feito||{};return m;}
+let _rhT={};function rhGuardarMapa(cid,ym){const k=cid+':'+ym;clearTimeout(_rhT[k]);_rhT[k]=setTimeout(()=>kvUpsert('rhmap:'+k,RHMAP[k]),500);}
+// avisos da ficha
+function rhAvisosFicha(f){const a=[];const hoje=new Date().toISOString().slice(0,10);if(f.saida)return a;
+  if(f.contratoTipo&&f.contratoTipo!=='1'&&f.contratoFim){
+    if(f.contratoIni&&f.contratoFim<f.contratoIni)a.push(['aviso','Data de fim do contrato ('+rhDT(f.contratoFim)+') anterior ao início — confirmar']);
+    else if(f.contratoFim<hoje)a.push(['erro','O contrato a termo terminou a '+rhDT(f.contratoFim)+' — foi renovado?']);
+    else{const d=(new Date(f.contratoFim)-new Date(hoje))/864e5;if(d<=45)a.push(['aviso','O contrato termina a '+rhDT(f.contratoFim)]);}}
+  if(!f.temIBAN)a.push(['aviso','Sem IBAN no CentralGest']);
+  if(f.ssContrato===false)a.push(['aviso','Comunicação do contrato à SS não marcada']);
+  if(f.docValidade&&f.docValidade<hoje)a.push(['aviso','Documento de identificação caducado ('+rhDT(f.docValidade)+')']);
+  if(f.classeSS&&f.classeSS!=='0001')a.push(['info','Regime de SS diferente do normal (classe '+f.classeSS+')']);
+  return a;}
+// ── Importação do XML do CentralGest (só os dados necessários: sem morada, IBAN, documento ou contactos) ──
+function rhLerXml(txt){
+  const doc=new DOMParser().parseFromString(txt,'application/xml');if(doc.getElementsByTagName('parsererror').length)throw new Error('o ficheiro não é um XML válido');
+  const L=[...doc.getElementsByTagName('Colaborador')];if(!L.length)throw new Error('não encontrei colaboradores no ficheiro (é a exportação de colaboradores do CentralGest?)');
+  const g=(el,t)=>{if(!el)return'';const x=[...el.children].find(c=>c.tagName===t);return x?x.textContent.trim():'';};
+  return L.map(c=>{const d=[...c.children].find(x=>x.tagName==='DHEMP');const n=v=>{const x=parseFloat(String(v).replace(',','.'));return isNaN(x)?0:x;};
+    return{cod:g(c,'CODEMP'),nome:g(c,'NOME'),nif:g(c,'NUMCONTRIB'),niss:g(c,'NUMSEGSOC'),nasc:rhD(g(c,'DTNASCIMENTO')),
+      admissao:rhD(g(d,'DTADMEMPRESA'))||rhD(g(d,'DTINICONTRAT')),contratoTipo:g(d,'TIPOCONTRATO'),contratoIni:rhD(g(d,'DTINICONTRAT')),contratoFim:rhD(g(d,'DTFIMCONTRAT')),
+      venc:n(g(d,'VENCIMBASE')),valorHora:Math.round(n(g(d,'REMUNHORA'))*10000)/10000,horasSemana:Math.round(n(g(d,'HORASEMANA'))/3600*100)/100,
+      subAlim:g(d,'TEMSUBALIM')==='True'?n(g(d,'VALORSUBALIM')):0,dependentes:+g(d,'NUMDEPEND')||0,depDef:+g(d,'NUMDEPENDEF')||0,
+      sitIRS:g(d,'SituacaoCivilTitularStr')||RH_SIT[g(d,'SituacaoCivilTitular')]||'',deficiencia:n(g(d,'PERCDEFIC')),irsJovem:g(d,'TemRendJovensTrab')==='True',
+      classeSS:g(d,'CLASSECAIXA'),duodecimos:g(d,'TipoCalcDuodecimos'),saida:rhD(g(d,'DTDemissao')),movimento:g(d,'MOTMOVDesignaCompl'),
+      temIBAN:!!g(d,'IBAN'),ssContrato:g(c,'SSComunicContrato')==='1',docValidade:rhD(g(c,'DtBIValidade'))};}).filter(x=>x.cod&&x.nome);}
+const RH_CAMPOS={nome:'Nome',venc:'Vencimento base',valorHora:'Valor/hora',horasSemana:'Horas/semana',subAlim:'Subsídio de alimentação/dia',dependentes:'Dependentes',sitIRS:'Situação IRS',classeSS:'Classe SS',contratoFim:'Fim do contrato',saida:'Data de saída',admissao:'Admissão',irsJovem:'IRS Jovem',deficiencia:'Deficiência %'};
+async function rhImportar(cid,file){
+  try{const L=rhLerXml(await file.text());const R=RHFUN[cid]=RHFUN[cid]||{lista:{},hist:[]};R.lista=R.lista||{};R.hist=R.hist||[];
+    let novos=0,alt=0;const em=new Date().toISOString(),por=parcUser();
+    L.forEach(f=>{const a=R.lista[f.cod];if(!a){R.lista[f.cod]=Object.assign({},f,{criadoEm:em});novos++;return;}
+      let mud=false;Object.keys(RH_CAMPOS).forEach(k=>{const de=a[k]==null?'':a[k],pa=f[k]==null?'':f[k];if(String(de)!==String(pa)){R.hist.push({em,por,cod:f.cod,nome:f.nome,campo:k,de,para:pa});mud=true;}});
+      R.lista[f.cod]=Object.assign({},a,f,{notas:a.notas||''});if(mud)alt++;});
+    if(R.hist.length>400)R.hist=R.hist.slice(-400);R.importadoEm=em;R.por=por;R.ficheiro=file.name;
+    await kvUpsert('rhfun:'+cid,R);toast(L.length+' colaboradores lidos · '+novos+' novos · '+alt+' com alterações');rhRender();
+  }catch(e){toast('Não consegui ler o ficheiro: '+e.message);}
+}
+// ── Ecrã ──
+function salTab(t){_salTab=t;document.querySelectorAll('.sal-tab').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.getElementById('salTabCtrl').style.display=t==='ctrl'?'':'none';document.getElementById('salTabRH').style.display=t==='ctrl'?'none':'';
+  if(t==='ctrl')renderSalaries();else rhRender();}
+function rhCliBar(){const L=rhAtivos();if(_rhCid&&!L.includes(_rhCid))_rhCid=null;if(!_rhCid&&L.length)_rhCid=L[0];
+  const outros=CLIENTS.filter(c=>!cliArquivado(c)&&!L.includes(c.id)).sort((a,b)=>(a.temSalarios==='sim'?0:1)-(b.temSalarios==='sim'?0:1)||a.name.localeCompare(b.name,'pt'));
+  return`<div class="rh-bar">${L.map(cid=>`<button class="rh-chip${cid===_rhCid?' on':''}" onclick="_rhCid='${cid}';rhRender()">${avEsc(rhNomeCli(cid))}</button>`).join('')||'<span style="font-size:12.5px;color:var(--gray-400)">Ainda não há clientes ativos nesta área.</span>'}
+    <select class="form-select" style="max-width:260px;margin-left:auto" onchange="if(this.value)rhAtivar(this.value)"><option value="">+ Ativar cliente…</option>${outros.map(c=>`<option value="${c.id}">${avEsc(c.name)}${c.temSalarios==='sim'?'':' (sem salários)'}</option>`).join('')}</select></div>`;}
+function rhAtivar(cid){RHCFG[cid]=Object.assign(rhCfg(cid),{ativo:true,ativadoEm:new Date().toISOString(),por:parcUser()});rhGuardarCfg(cid);_rhCid=cid;rhRender();toast('Cliente ativado');}
+function rhDesativar(cid){if(!confirm('Tens a certeza? O cliente deixa de aparecer aqui, mas as fichas e os mapas ficam guardados.'))return;RHCFG[cid].ativo=false;rhGuardarCfg(cid);_rhCid=null;rhRender();}
+function rhRender(){const box=document.getElementById('salTabRH');if(!box)return;
+  if(!_rhYM)_rhYM=salYear+'-'+String(salMonth+1).padStart(2,'0');
+  box.innerHTML=rhCliBar()+(_rhCid?(_salTab==='fich'?rhFichasHtml(_rhCid):rhProcHtml(_rhCid)):'<div class="empty-state"><div class="empty-title">Ativa um cliente para começar</div><div style="font-size:12.5px;color:var(--gray-400)">Escolhe no menu "+ Ativar cliente…" os clientes com muitas alterações mensais.</div></div>');}
+// Fichas
+function rhFichasHtml(cid){const R=RHFUN[cid]||{};const F=Object.values(rhFun(cid)).sort((a,b)=>(+a.cod)-(+b.cod));
+  const at=F.filter(f=>!f.saida),sa=F.filter(f=>f.saida);const nAv=at.reduce((s,f)=>s+rhAvisosFicha(f).filter(x=>x[0]!=='info').length,0);
+  const linha=f=>{const av=rhAvisosFicha(f);return`<div class="rh-frow${f.saida?' rh-saiu':''}" onclick="rhFicha('${cid}','${f.cod}')"><div>${avEsc(f.cod)}</div><div><b>${avEsc(f.nome)}</b>${f.saida?`<div class="av-fsub">Saiu a ${rhDT(f.saida)} · ${avEsc(f.movimento||'')}</div>`:''}</div><div>${rhDT(f.admissao)}</div>
+    <div>${f.contratoTipo==='1'?'Sem termo':(f.contratoFim?'Termo até '+rhDT(f.contratoFim):'A termo')}</div><div class="r">${avEur(f.venc)}</div><div class="r">${f.subAlim?avEur(f.subAlim):'—'}</div><div>${avEsc(f.sitIRS||'—')}${f.dependentes?` · ${f.dependentes} dep.`:''}</div>
+    <div>${av.map(([t,x])=>`<span class="rh-av rh-av-${t}">${avEsc(x)}</span>`).join('')}</div></div>`;};
+  const head='<div class="rh-frow av-head"><div>Nº</div><div>Nome</div><div>Admissão</div><div>Contrato</div><div class="r">Vencimento</div><div class="r">Sub. alim./dia</div><div>IRS</div><div>Avisos</div></div>';
+  return`<div class="card"><div class="card-header" style="gap:8px;flex-wrap:wrap"><div class="card-title">👥 Fichas de funcionários — ${avEsc(rhNomeCli(cid))}</div>
+    <span style="font-size:11.5px;color:var(--gray-400)">${R.importadoEm?'Última importação: '+new Date(R.importadoEm).toLocaleString('pt-PT')+' ('+avEsc(R.por||'')+')':'Ainda sem fichas'}</span>
+    <span style="margin-left:auto;display:flex;gap:6px"><label class="tb-btn tb-btn-primary" style="font-size:12px;cursor:pointer">📥 Importar XML do CentralGest<input type="file" accept=".xml" style="display:none" onchange="if(this.files[0])rhImportar('${cid}',this.files[0]);this.value=''"></label>
+    <button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="rhHistFichas('${cid}')">📜 Alterações</button>${isGestaoCS()?`<button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="rhDesativar('${cid}')">Desativar</button>`:''}</span></div>
+    <div style="padding:8px 16px;font-size:11.5px;color:var(--gray-400)">No CentralGest: exportar os colaboradores em XML. Voltar a importar atualiza as fichas e regista o que mudou. Por proteção de dados, não são guardados morada, IBAN, contactos nem o número do documento de identificação.</div>
+    <div class="parc-stats" style="padding:0 16px 10px"><div class="stat-card"><div class="stat-label">Ativos</div><div class="stat-value">${at.length}</div></div><div class="stat-card"><div class="stat-label">Saídas</div><div class="stat-value">${sa.length}</div></div><div class="stat-card"><div class="stat-label">Avisos</div><div class="stat-value" style="color:${nAv?'var(--red)':'var(--green)'}">${nAv}</div><div class="stat-sub">nas fichas ativas</div></div></div>
+    ${F.length?`<div class="av-tab">${head}${at.map(linha).join('')}</div>${sa.length?`<details style="margin:10px 16px 14px"><summary style="cursor:pointer;font-size:12.5px;font-weight:600">Saídas (${sa.length})</summary><div class="av-tab" style="margin-top:6px">${head}${sa.map(linha).join('')}</div></details>`:''}`
+      :'<div class="empty-state"><div class="empty-title">Importa o XML dos colaboradores</div></div>'}</div>`;}
+function rhFicha(cid,cod){const f=rhFun(cid)[cod];if(!f)return;let m=document.getElementById('modalRhFicha');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalRhFicha';document.body.appendChild(m);}
+  const L=[['Nº no CentralGest',f.cod],['NIF',f.nif],['NISS',f.niss],['Data de nascimento',rhDT(f.nasc)],['Admissão',rhDT(f.admissao)],['Contrato',f.contratoTipo==='1'?'Sem termo':'A termo'+(f.contratoIni?' · início '+rhDT(f.contratoIni):'')+(f.contratoFim?' · fim '+rhDT(f.contratoFim):'')],
+    ['Vencimento base',avEur(f.venc)],['Valor/hora',f.valorHora?avEur(f.valorHora):'—'],['Horas/semana',f.horasSemana||'—'],['Subsídio de alimentação/dia',f.subAlim?avEur(f.subAlim):'Não tem'],
+    ['Situação IRS',f.sitIRS||'—'],['Dependentes',f.dependentes+(f.depDef?' ('+f.depDef+' com deficiência)':'')],['Deficiência',f.deficiencia?f.deficiencia+'%':'—'],['IRS Jovem',f.irsJovem?'Sim':'Não'],['Classe SS',f.classeSS||'—'],
+    ['Último movimento',f.movimento||'—'],['Saída',f.saida?rhDT(f.saida):'—']];
+  const H=((RHFUN[cid]||{}).hist||[]).filter(h=>h.cod===cod).slice(-15).reverse();
+  m.innerHTML=`<div class="modal" style="max-width:640px"><div class="modal-header"><div class="modal-title">${avEsc(f.nome)}</div><button class="modal-close" onclick="closeModal('modalRhFicha')">✕</button></div>
+    <div class="modal-body"><div class="rh-ficha">${L.map(([a,b])=>`<div>${a}</div><div><b>${avEsc(String(b))}</b></div>`).join('')}</div>
+    ${rhAvisosFicha(f).map(([t,x])=>`<div class="rh-av rh-av-${t}" style="display:block;margin-top:6px">${avEsc(x)}</div>`).join('')}
+    <label class="form-label" style="display:block;margin-top:12px">Notas internas</label><textarea class="form-input" id="rhNota" rows="2" style="width:100%">${avEsc(f.notas||'')}</textarea>
+    ${H.length?`<div style="margin-top:12px;font-size:12px"><b>Alterações registadas</b>${H.map(h=>`<div class="av-fsub">${new Date(h.em).toLocaleDateString('pt-PT')} · ${avEsc(RH_CAMPOS[h.campo]||h.campo)}: ${avEsc(String(h.de))} → <b>${avEsc(String(h.para))}</b></div>`).join('')}</div>`:''}</div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalRhFicha')">Fechar</button><button class="btn btn-primary" onclick="rhNotaGuardar('${cid}','${cod}')">Guardar nota</button></div></div>`;m.classList.add('open');}
+function rhNotaGuardar(cid,cod){RHFUN[cid].lista[cod].notas=document.getElementById('rhNota').value.trim();kvUpsert('rhfun:'+cid,RHFUN[cid]);closeModal('modalRhFicha');toast('Nota guardada');}
+function rhHistFichas(cid){const H=((RHFUN[cid]||{}).hist||[]).slice().reverse();let m=document.getElementById('modalRhHist');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalRhHist';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:760px"><div class="modal-header"><div class="modal-title">Alterações nas fichas — ${avEsc(rhNomeCli(cid))}</div><button class="modal-close" onclick="closeModal('modalRhHist')">✕</button></div><div class="modal-body">
+    ${H.length?`<div class="av-tab"><div class="rh-hrow av-head"><div>Data</div><div>Colaborador</div><div>Campo</div><div class="r">Antes</div><div class="r">Depois</div></div>${H.map(h=>`<div class="rh-hrow"><div>${new Date(h.em).toLocaleDateString('pt-PT')}</div><div>${avEsc(h.nome)}</div><div>${avEsc(RH_CAMPOS[h.campo]||h.campo)}</div><div class="r">${avEsc(String(h.de))}</div><div class="r"><b>${avEsc(String(h.para))}</b></div></div>`).join('')}</div>`:'<div class="empty-state"><div class="empty-title">Sem alterações registadas</div></div>'}</div></div>`;m.classList.add('open');}
+// Perguntas do mapa
+function rhPerguntas(cid){const c=rhCfg(cid);let m=document.getElementById('modalRhPerg');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalRhPerg';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:560px"><div class="modal-header"><div class="modal-title">Perguntas do mapa — ${avEsc(rhNomeCli(cid))}</div><button class="modal-close" onclick="closeModal('modalRhPerg')">✕</button></div>
+    <div class="modal-body"><div style="font-size:12.5px;color:var(--gray-500);margin-bottom:8px">O mapa deste cliente só leva as colunas a que respondes "Sim". O que for raro vai para "Outras ocorrências".</div>
+    ${RH_PERG.map(p=>`<label class="rh-perg"><span>${p.t}</span><select class="form-select" id="rhP_${p.q}" style="width:90px"><option value="1" ${c.perg[p.q]?'selected':''}>Sim</option><option value="0" ${c.perg[p.q]?'':'selected'}>Não</option></select></label>`).join('')}
+    <label class="rh-perg"><span>Valor por km (€)</span><input class="form-input" id="rhKmV" style="width:90px" value="${String(c.kmValor).replace('.',',')}"></label>
+    <div style="margin-top:10px;font-size:12.5px;font-weight:600">Prémios próprios deste cliente</div><div id="rhPremL">${c.premios.map(p=>`<div class="rh-prem"><input class="form-input" data-id="${p.id}" value="${avEsc(p.nome)}"><button class="copy-btn" onclick="this.parentNode.remove()">✕</button></div>`).join('')}</div>
+    <button class="copy-btn" style="margin-top:6px" onclick="document.getElementById('rhPremL').insertAdjacentHTML('beforeend','<div class=&quot;rh-prem&quot;><input class=&quot;form-input&quot; data-id=&quot;&quot; placeholder=&quot;Ex.: Prémio de limpeza&quot;><button class=&quot;copy-btn&quot; onclick=&quot;this.parentNode.remove()&quot;>✕</button></div>')">+ Prémio</button></div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalRhPerg')">Cancelar</button><button class="btn btn-primary" onclick="rhPergGuardar('${cid}')">Guardar</button></div></div>`;m.classList.add('open');}
+function rhPergGuardar(cid){const c=rhCfg(cid);RH_PERG.forEach(p=>{c.perg[p.q]=document.getElementById('rhP_'+p.q).value==='1';});
+  const kv=parseFloat(String(document.getElementById('rhKmV').value).replace(',','.'));if(!isNaN(kv))c.kmValor=kv;
+  c.premios=[...document.querySelectorAll('#rhPremL input')].map(i=>({id:i.dataset.id||('p'+Date.now().toString(36)+Math.random().toString(36).slice(2,5)),nome:i.value.trim()})).filter(p=>p.nome);
+  RHCFG[cid]=c;rhGuardarCfg(cid);closeModal('modalRhPerg');rhRender();toast('Perguntas guardadas');}
+// Processamento
+function rhMudarMes(d){const[a,m]=_rhYM.split('-').map(Number);const x=new Date(a,m-1+d,1);_rhYM=x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0');rhRender();}
+function rhLinhasMes(cid,ym){const F=Object.values(rhFun(cid)).filter(f=>rhAtivoMes(f,ym)).sort((a,b)=>(+a.cod)-(+b.cod));const M=RHMAP[cid+':'+ym];
+  const extra=M?Object.keys(M.v).filter(k=>!F.some(f=>f.cod===k)).map(k=>({cod:k,nome:(M.v[k]._nome||'Colaborador '+k),_extra:true})):[];return F.concat(extra);}
+function rhNum(v){if(v===''||v==null)return null;const x=parseFloat(String(v).replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x;}
+function rhSet(cid,ym,cod,k,val){const M=rhMapa(cid,ym);const r=M.v[cod]=M.v[cod]||{};if(k==='obs')r.obs=String(val||'').trim();else{const n=rhNum(val);if(n==null)delete r[k];else r[k]=n;}
+  if(!M.fonte)M.fonte='manual';M.editadoEm=new Date().toISOString();M.editadoPor=parcUser();rhGuardarMapa(cid,ym);rhAtualizarFolha(cid,ym);}
+function rhOcAdd(cid,ym){const M=rhMapa(cid,ym);M.oc.push({id:'o'+Date.now().toString(36),cod:'',tipo:'',ini:'',fim:'',qt:null,val:null,obs:''});rhGuardarMapa(cid,ym);rhRender();}
+function rhOcSet(cid,ym,id,k,v){const o=rhMapa(cid,ym).oc.find(x=>x.id===id);if(!o)return;o[k]=(k==='qt'||k==='val')?rhNum(v):String(v||'').trim();rhGuardarMapa(cid,ym);rhAtualizarFolha(cid,ym);}
+function rhOcDel(cid,ym,id){const M=rhMapa(cid,ym);M.oc=M.oc.filter(x=>x.id!==id);rhGuardarMapa(cid,ym);rhRender();}
+function rhFeito(cid,ym,cod,v){const M=rhMapa(cid,ym);if(v)M.feito[cod]={por:parcUser(),em:new Date().toISOString()};else delete M.feito[cod];rhGuardarMapa(cid,ym);rhAtualizarFolha(cid,ym);}
+function rhFmt(n){return(+n).toLocaleString('pt-PT',{maximumFractionDigits:2});}
+// o que lançar, em linguagem simples
+function rhResumo(cid,ym,f){const c=rhCfg(cid);const r=(rhMapa(cid,ym).v[f.cod])||{};const L=[],A=[];const has=k=>r[k]!=null&&r[k]!==0;
+  if(has('dsa'))L.push('Subsídio de alimentação: <b>'+rhFmt(r.dsa)+' dias</b>'+(f.subAlim?' × '+avEur(f.subAlim)+' = '+avEur(avR2(r.dsa*f.subAlim)):''));
+  else if(c.perg.subAlim&&f.subAlim&&!f._extra&&!(f.saida&&f.saida.slice(0,7)===ym))L.push('<span style="color:var(--gray-400)">Subsídio de alimentação: dias úteis normais (o cliente não indicou outro número)</span>');
+  if(has('fj'))L.push('Faltas justificadas: <b>'+rhFmt(r.fj)+' dias</b>');
+  if(has('fi')){L.push('Faltas injustificadas: <b>'+rhFmt(r.fi)+' dias</b> (descontar vencimento e subsídio de alimentação)');}
+  if(has('fh'))L.push('Faltas: <b>'+rhFmt(r.fh)+' h</b>'+(f.valorHora?' (≈ '+avEur(avR2(r.fh*f.valorHora))+' a descontar)':''));
+  if(has('hx1')||has('hx2'))L.push('Horas extra em dia útil: <b>'+rhFmt(r.hx1||0)+' h</b> (1.ª hora) + <b>'+rhFmt(r.hx2||0)+' h</b> (seguintes)');
+  if(has('hxd'))L.push('Horas extra em descanso/feriado: <b>'+rhFmt(r.hxd)+' h</b>');
+  if(has('hn'))L.push('Horas noturnas: <b>'+rhFmt(r.hn)+' h</b>');
+  if(has('km'))L.push('Quilómetros: <b>'+rhFmt(r.km)+' km</b> × '+avEur(c.kmValor)+' = <b>'+avEur(avR2(r.km*c.kmValor))+'</b> (pedir o mapa de km)');
+  if(has('ajc'))L.push('Ajudas de custo: <b>'+rhFmt(r.ajc)+' dias</b>');
+  if(has('adi'))L.push('Adiantamento a descontar: <b>'+avEur(r.adi)+'</b>');
+  c.premios.forEach(p=>{if(has('p_'+p.id))L.push(avEsc(p.nome)+': <b>'+avEur(r['p_'+p.id])+'</b>');});
+  if(has('liq')){L.push('Líquido pretendido: <b>'+avEur(r.liq)+'</b>');A.push('Calcular o bruto que dá '+avEur(r.liq)+' líquidos');}
+  rhMapa(cid,ym).oc.filter(o=>o.cod===f.cod&&o.tipo).forEach(o=>{L.push('<b>'+avEsc(o.tipo)+'</b>'+(o.ini?' '+rhDT(o.ini)+(o.fim?' a '+rhDT(o.fim):''):'')+(o.qt!=null?' · '+rhFmt(o.qt):'')+(o.val!=null?' · '+avEur(o.val):'')+(o.obs?' — '+avEsc(o.obs):''));
+    if(o.tipo==='Saída do colaborador')A.push('Saída: fazer o acerto final e comunicar à SS');if(o.tipo==='Admissão (nova entrada)')A.push('Nova admissão: pedir a ficha do colaborador e comunicar à SS antes do início');if(o.tipo==='Baixa médica')A.push('Baixa: confirmar o certificado de incapacidade');if(o.tipo==='Penhora')A.push('Penhora: confirmar o valor a reter');});
+  if(r.obs)L.push('Observação do cliente: <i>'+avEsc(r.obs)+'</i>');
+  if(f.saida&&f.saida.slice(0,7)===ym)A.push('Saiu a '+rhDT(f.saida)+(f.movimento?' ('+avEsc(f.movimento)+')':'')+' — processar o acerto final');
+  if(f.admissao&&f.admissao.slice(0,7)===ym)A.push('Entrou a '+rhDT(f.admissao)+' — vencimento proporcional');
+  if(f._extra)A.push('Este colaborador não existe nas fichas — atualizar o XML do CentralGest');
+  rhAvisosFicha(f).filter(x=>x[0]==='erro').forEach(x=>A.push(x[1]));
+  return{L,A};}
+function rhFolhaHtml(cid,ym){const F=rhLinhasMes(cid,ym);const M=rhMapa(cid,ym);const nF=F.filter(f=>M.feito[f.cod]).length;
+  return`<div class="card" style="margin-top:14px" id="rhFolha"><div class="card-header"><div class="card-title">🧾 O que lançar no CentralGest — ${rhYMtxt(ym)}</div><span class="fp-n" style="background:${nF===F.length&&F.length?'var(--green)':''}">${nF}/${F.length} lançados</span><button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="rhImprimir()">🖨️ Imprimir</button></div>
+    ${F.map(f=>{const{L,A}=rhResumo(cid,ym,f);const feito=!!M.feito[f.cod];return`<div class="rh-fcard${feito?' rh-feito':''}"><div class="rh-fhead"><b>${avEsc(f.nome)}</b><span class="av-fsub">nº ${avEsc(f.cod)}${f.venc?' · vencimento '+avEur(f.venc):''}</span>
+      <label style="margin-left:auto;font-size:12px;cursor:pointer;white-space:nowrap"><input type="checkbox" ${feito?'checked':''} onchange="rhFeito('${cid}','${ym}','${f.cod}',this.checked)"> Lançado${feito?' · '+avEsc(M.feito[f.cod].por):''}</label></div>
+      ${L.length?'<ul>'+L.map(x=>'<li>'+x+'</li>').join('')+'</ul>':'<div class="av-fsub" style="padding:2px 0 4px">Sem alterações — mês normal.</div>'}${A.map(x=>`<div class="rh-av rh-av-aviso" style="display:block;margin:3px 0">⚠ ${x}</div>`).join('')}</div>`;}).join('')||'<div class="empty-state"><div class="empty-title">Sem colaboradores ativos neste mês</div></div>'}
+    ${(()=>{const S=M.oc.filter(o=>!o.cod&&(o.tipo||o.obs));return S.length?`<div class="rh-fcard"><div class="rh-fhead"><b>Ocorrências sem colaborador associado</b></div><ul>${S.map(o=>'<li><b>'+avEsc(o.tipo||'—')+'</b>'+(o.ini?' '+rhDT(o.ini):'')+(o.obs?' — '+avEsc(o.obs):'')+'</li>').join('')}</ul>${S.some(o=>o.tipo==='Admissão (nova entrada)')?'<div class="rh-av rh-av-aviso" style="display:block">⚠ Nova admissão: pedir a ficha do colaborador e comunicar à SS antes do início</div>':''}</div>`:'';})()}</div>`;}
+function rhAtualizarFolha(cid,ym){const el=document.getElementById('rhFolha');if(el)el.outerHTML=rhFolhaHtml(cid,ym);}
+function rhImprimir(){const el=document.getElementById('rhFolha');if(!el)return;const w=window.open('','_blank');if(!w){toast('O navegador bloqueou a janela de impressão');return;}
+  w.document.write('<html><head><meta charset="utf-8"><title>Folha de processamento</title><style>body{font-family:Arial,sans-serif;font-size:12px;padding:16px}.rh-fcard{border-bottom:1px solid #ddd;padding:6px 0}.rh-fhead{display:flex;gap:8px}button,input{display:none}.rh-av{color:#9a3412}</style></head><body><h3>'+avEsc(rhNomeCli(_rhCid))+'</h3>'+el.innerHTML+'</body></html>');w.document.close();w.focus();w.print();}
+function rhProcHtml(cid){const ym=_rhYM;const cols=rhCols(cid);const F=rhLinhasMes(cid,ym);const M=RHMAP[cid+':'+ym];const m=rhMapa(cid,ym);const nFich=Object.keys(rhFun(cid)).length;
+  const cel=(f,c)=>{const v=(m.v[f.cod]||{})[c.k];return`<div><input class="form-input rh-in" value="${v==null?'':String(v).replace('.',',')}" inputmode="decimal" onchange="rhSet('${cid}','${ym}','${f.cod}','${c.k}',this.value)"></div>`;};
+  const nomes=F.map(f=>`<option value="${f.cod}">${avEsc(f.nome)}</option>`).join('');
+  return`<div class="card"><div class="card-header" style="gap:8px;flex-wrap:wrap"><div class="card-title">⚙️ Processamento salarial — ${avEsc(rhNomeCli(cid))}</div>
+    <div class="month-nav"><button class="month-arrow" onclick="rhMudarMes(-1)">‹</button><div class="month-label" style="min-width:130px">${rhYMtxt(ym)}</div><button class="month-arrow" onclick="rhMudarMes(1)">›</button></div>
+    <span style="margin-left:auto;display:flex;gap:6px;flex-wrap:wrap"><button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="rhPerguntas('${cid}')">❓ Perguntas do mapa</button>
+    <button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="rhGerarMapa('${cid}','${ym}')">⬇️ Gerar mapa para o cliente</button>
+    <label class="tb-btn tb-btn-primary" style="font-size:12px;cursor:pointer">📤 Carregar mapa preenchido<input type="file" accept=".xlsx,.xls" style="display:none" onchange="if(this.files[0])rhLerMapa('${cid}','${ym}',this.files[0]);this.value=''"></label></span></div>
+    <div style="padding:8px 16px;font-size:11.5px;color:var(--gray-400)">${M&&M.carregadoEm?'Mapa carregado a '+new Date(M.carregadoEm).toLocaleString('pt-PT')+' por '+avEsc(M.por||'')+(M.ficheiro?' ('+avEsc(M.ficheiro)+')':'')+'. ':''}${M&&M.editadoEm?'Última alteração: '+new Date(M.editadoEm).toLocaleString('pt-PT')+' ('+avEsc(M.editadoPor||'')+'). ':''}Se o cliente mandar as alterações por email ou WhatsApp, podes preenchê-las aqui diretamente.</div>
+    ${!nFich?'<div class="empty-state"><div class="empty-title">Primeiro importa as fichas</div><div style="font-size:12.5px;color:var(--gray-400)">Em "Fichas de funcionários", carrega o XML do CentralGest.</div></div>':`
+    <div class="av-tab"><div class="rh-grid av-head" style="grid-template-columns:46px 200px repeat(${cols.length},minmax(106px,1fr)) minmax(200px,2fr)"><div>Nº</div><div>Colaborador</div>${cols.map(c=>`<div class="r">${avEsc(c.lab)}</div>`).join('')}<div>Observações</div></div>
+    ${F.map(f=>`<div class="rh-grid" style="grid-template-columns:46px 200px repeat(${cols.length},minmax(106px,1fr)) minmax(200px,2fr)"><div>${avEsc(f.cod)}</div><div><b>${avEsc(f.nome)}</b>${f._extra?'<div class="rh-av rh-av-erro">não está nas fichas</div>':''}</div>${cols.map(c=>cel(f,c)).join('')}
+      <div><input class="form-input rh-in" style="text-align:left" value="${avEsc((m.v[f.cod]||{}).obs||'')}" onchange="rhSet('${cid}','${ym}','${f.cod}','obs',this.value)"></div></div>`).join('')}</div>
+    <div style="padding:12px 16px 4px;font-size:12.5px;font-weight:700;color:var(--navy)">Outras ocorrências <span style="font-weight:400;color:var(--gray-400)">(baixas, férias, prémios pontuais, saídas, admissões…)</span></div>
+    <div class="av-tab">${m.oc.length?`<div class="rh-ocrow av-head"><div>Colaborador</div><div>Tipo</div><div>Início</div><div>Fim</div><div class="r">Quantidade</div><div class="r">Valor (€)</div><div>Observação</div><div></div></div>`:''}
+    ${m.oc.map(o=>`<div class="rh-ocrow"><div><select class="form-select rh-in" onchange="rhOcSet('${cid}','${ym}','${o.id}','cod',this.value)"><option value="">—</option>${nomes.replace(`value="${o.cod}"`,`value="${o.cod}" selected`)}</select></div>
+      <div><select class="form-select rh-in" onchange="rhOcSet('${cid}','${ym}','${o.id}','tipo',this.value)"><option value="">—</option>${RH_OC.map(t=>`<option ${o.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+      <div><input type="date" class="form-input rh-in" value="${o.ini||''}" onchange="rhOcSet('${cid}','${ym}','${o.id}','ini',this.value)"></div><div><input type="date" class="form-input rh-in" value="${o.fim||''}" onchange="rhOcSet('${cid}','${ym}','${o.id}','fim',this.value)"></div>
+      <div><input class="form-input rh-in" value="${o.qt==null?'':String(o.qt).replace('.',',')}" onchange="rhOcSet('${cid}','${ym}','${o.id}','qt',this.value)"></div><div><input class="form-input rh-in" value="${o.val==null?'':String(o.val).replace('.',',')}" onchange="rhOcSet('${cid}','${ym}','${o.id}','val',this.value)"></div>
+      <div><input class="form-input rh-in" style="text-align:left" value="${avEsc(o.obs||'')}" onchange="rhOcSet('${cid}','${ym}','${o.id}','obs',this.value)"></div><div><button class="copy-btn" onclick="rhOcDel('${cid}','${ym}','${o.id}')">✕</button></div></div>`).join('')}</div>
+    <div style="padding:8px 16px 14px"><button class="copy-btn" onclick="rhOcAdd('${cid}','${ym}')">+ Ocorrência</button></div>`}</div>
+    ${nFich?rhFolhaHtml(cid,ym):''}`;}
+// ── Mapa Excel para o cliente (ExcelJS, carregado só quando é preciso) ──
+async function rhExcelJS(){if(window.ExcelJS)return window.ExcelJS;await new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js';s.onload=res;s.onerror=()=>rej(new Error('não consegui carregar o gerador de Excel'));document.head.appendChild(s);});return window.ExcelJS;}
+async function rhGerarMapa(cid,ym){
+  try{const EX=await rhExcelJS();const cols=rhCols(cid);const F=Object.values(rhFun(cid)).filter(f=>rhAtivoMes(f,ym)).sort((a,b)=>(+a.cod)-(+b.cod));
+    if(!F.length){toast('Não há colaboradores ativos neste mês');return;}
+    const c=CLIENTS.find(x=>x.id===cid)||{};const wb=new EX.Workbook();wb.creator='CS Consulting';
+    const ws=wb.addWorksheet('Mapa '+rhYMtxt(ym).split(' ')[0],{views:[{state:'frozen',xSplit:2,ySplit:6}]});
+    const nav='FF1F2A44',claro='FFEEF2F8',fino={style:'thin',color:{argb:'FFB8C2D6'}};const bord={top:fino,left:fino,bottom:fino,right:fino};
+    ws.getCell('A1').value='Mapa de alterações — '+rhYMtxt(ym);ws.getCell('A1').font={bold:true,size:14,color:{argb:nav}};
+    ws.getCell('A2').value=(c.name||'')+(c.nif?'  ·  NIF '+c.nif:'');ws.getCell('A2').font={bold:true};
+    ws.getCell('A3').value='Preencha só o que mudou neste mês. Se não houve alterações, devolva o mapa assim mesmo. Baixas, férias, prémios pontuais, entradas e saídas vão para a folha "Outras ocorrências".';ws.getCell('A3').font={italic:true,size:9,color:{argb:'FF6B7690'}};
+    ws.getCell('A4').value='CS Consulting · Recursos Humanos';ws.getCell('A4').font={size:9,color:{argb:'FF6B7690'}};
+    const hdr=['Nº','Colaborador'].concat(cols.map(x=>x.lab)).concat(['Observações']);const hr=ws.getRow(6);
+    hdr.forEach((h,i)=>{const ce=hr.getCell(i+1);ce.value=h;ce.font={bold:true,color:{argb:'FFFFFFFF'},size:10};ce.fill={type:'pattern',pattern:'solid',fgColor:{argb:nav}};ce.alignment={wrapText:true,vertical:'middle',horizontal:i>1&&i<hdr.length-1?'right':'left'};ce.border=bord;});hr.height=42;
+    F.forEach((f,j)=>{const r=ws.getRow(7+j);r.getCell(1).value=+f.cod||f.cod;r.getCell(2).value=f.nome;
+      hdr.forEach((h,i)=>{const ce=r.getCell(i+1);ce.border=bord;if(j%2)ce.fill={type:'pattern',pattern:'solid',fgColor:{argb:claro}};
+        if(i>1&&i<hdr.length-1){ce.numFmt='#,##0.##';ce.alignment={horizontal:'right'};ce.dataValidation={type:'decimal',operator:'greaterThanOrEqual',formulae:[0],allowBlank:true,showErrorMessage:true,errorTitle:'Valor inválido',error:'Escreva só números (ex.: 2 ou 2,5).'};ce.protection={locked:false};}
+        if(i===hdr.length-1){ce.alignment={wrapText:true};ce.protection={locked:false};}});});
+    ws.getColumn(1).width=6;ws.getColumn(2).width=32;cols.forEach((x,i)=>ws.getColumn(i+3).width=14);ws.getColumn(hdr.length).width=48;
+    const wo=wb.addWorksheet('Outras ocorrências',{views:[{state:'frozen',ySplit:3}]});
+    wo.getCell('A1').value='Outras ocorrências — '+rhYMtxt(ym);wo.getCell('A1').font={bold:true,size:13,color:{argb:nav}};
+    const oh=['Colaborador','Tipo','Data de início','Data de fim','Quantidade','Valor (€)','Observação'];const ohr=wo.getRow(3);
+    oh.forEach((h,i)=>{const ce=ohr.getCell(i+1);ce.value=h;ce.font={bold:true,color:{argb:'FFFFFFFF'}};ce.fill={type:'pattern',pattern:'solid',fgColor:{argb:nav}};ce.border=bord;});
+    const wl=wb.addWorksheet('_listas',{state:'veryHidden'});F.forEach((f,i)=>wl.getCell('A'+(i+1)).value=f.nome);RH_OC.forEach((t,i)=>wl.getCell('B'+(i+1)).value=t);
+    for(let i=4;i<=33;i++){const r=wo.getRow(i);for(let k=1;k<=7;k++){const ce=r.getCell(k);ce.border=bord;}
+      r.getCell(1).dataValidation={type:'list',allowBlank:true,formulae:['_listas!$A$1:$A$'+F.length]};r.getCell(2).dataValidation={type:'list',allowBlank:true,formulae:['_listas!$B$1:$B$'+RH_OC.length]};
+      [3,4].forEach(k=>{r.getCell(k).numFmt='dd/mm/yyyy';r.getCell(k).dataValidation={type:'date',operator:'greaterThan',formulae:[new Date(2000,0,1)],allowBlank:true,showErrorMessage:true,error:'Escreva uma data (dd/mm/aaaa).'};});
+      [5,6].forEach(k=>{r.getCell(k).dataValidation={type:'decimal',operator:'greaterThanOrEqual',formulae:[0],allowBlank:true};});}
+    [28,26,14,14,12,12,48].forEach((w,i)=>wo.getColumn(i+1).width=w);
+    const wm=wb.addWorksheet('_csflow',{state:'veryHidden'});wm.getCell('A1').value=JSON.stringify({v:1,cid,ym,cols:cols.map(x=>x.k),cods:F.map(f=>f.cod),linha:7});
+    const buf=await wb.xlsx.writeBuffer();const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Mapa de alterações - '+(c.name||cid).replace(/[\\/:*?"<>|]/g,'')+' - '+ym+'.xlsx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);
+    const M=rhMapa(cid,ym);M.geradoEm=new Date().toISOString();rhGuardarMapa(cid,ym);toast('Mapa gerado');
+  }catch(e){console.error(e);toast('Erro ao gerar o mapa: '+e.message);}
+}
+function rhXDate(v){if(v==null||v==='')return'';if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+String(v.getMonth()+1).padStart(2,'0')+'-'+String(v.getDate()).padStart(2,'0');
+  if(typeof v==='number'){const d=new Date(Math.round((v-25569)*864e5));return d.toISOString().slice(0,10);}const m=String(v).match(/(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/);return m?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):'';}
+async function rhLerMapa(cid,ym,file){
+  try{if(typeof XLSX==='undefined')throw new Error('leitor de Excel indisponível');const wb=XLSX.read(await file.arrayBuffer(),{type:'array',cellDates:true});
+    const meta=wb.Sheets['_csflow']?JSON.parse((wb.Sheets['_csflow'].A1||{}).v||'{}'):null;if(!meta||!meta.cols)throw new Error('este ficheiro não foi gerado pelo CSFlow (usa "Gerar mapa para o cliente")');
+    if(meta.cid!==cid&&!confirm('Este mapa é de outro cliente ('+rhNomeCli(meta.cid)+'). Carregar mesmo assim neste cliente?'))return;
+    if(meta.ym!==ym&&!confirm('Este mapa é de '+rhYMtxt(meta.ym)+' e estás em '+rhYMtxt(ym)+'. Carregar em '+rhYMtxt(meta.ym)+'?'))return;
+    ym=meta.ym;_rhYM=ym;const ws=wb.Sheets[wb.SheetNames[0]];const rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:null});
+    const M=rhMapa(cid,ym);const temDados=Object.keys(M.v).some(k=>Object.keys(M.v[k]).length)||M.oc.length;
+    if(temDados&&!confirm('Já há alterações registadas em '+rhYMtxt(ym)+'. Substituir pelas do ficheiro? (o que está agora fica guardado como versão anterior)'))return;
+    if(temDados){M.anterior={v:M.v,oc:M.oc,em:new Date().toISOString()};}
+    const v={};let n=0;for(let i=(meta.linha||7)-1;i<rows.length;i++){const r=rows[i]||[];if(r[0]==null||r[0]==='')continue;const cod=String(r[0]).trim();const o={};
+      meta.cols.forEach((k,j)=>{const x=rhNum(r[j+2]);if(x!=null&&x!==0)o[k]=x;});const obs=r[meta.cols.length+2];if(obs!=null&&String(obs).trim())o.obs=String(obs).trim();
+      if(!rhFun(cid)[cod])o._nome=String(r[1]||'');if(Object.keys(o).length){v[cod]=o;n++;}}
+    const nome2cod={};Object.values(rhFun(cid)).forEach(f=>nome2cod[avNorm(f.nome)]=f.cod);const oc=[];const wo=wb.Sheets['Outras ocorrências'];
+    if(wo){XLSX.utils.sheet_to_json(wo,{header:1,raw:true,defval:null}).slice(3).forEach((r,i)=>{if(!r||!r.some(x=>x!=null&&x!==''))return;
+      oc.push({id:'o'+Date.now().toString(36)+i,cod:nome2cod[avNorm(String(r[0]||''))]||'',tipo:String(r[1]||'').trim(),ini:rhXDate(r[2]),fim:rhXDate(r[3]),qt:rhNum(r[4]),val:rhNum(r[5]),obs:(r[0]&&!nome2cod[avNorm(String(r[0]))]?'['+r[0]+'] ':'')+String(r[6]||'').trim()});});}
+    M.v=v;M.oc=oc;M.fonte='excel';M.carregadoEm=new Date().toISOString();M.por=parcUser();M.ficheiro=file.name;await kvUpsert('rhmap:'+cid+':'+ym,M);
+    toast('Mapa lido: '+n+' colaboradores com alterações · '+oc.length+' ocorrências');rhRender();
+  }catch(e){console.error(e);toast('Não consegui ler o mapa: '+e.message);}
 }
 
 function avHistorico(cid){const c=CLIENTS.find(x=>x.id===cid);const H=(AVHIST[cid]||[]).slice().reverse();
