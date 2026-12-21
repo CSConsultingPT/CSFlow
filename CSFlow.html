@@ -412,7 +412,7 @@ input,select,textarea{font-family:var(--font)}
 .fer-n{padding:6px 8px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fer-c{min-height:26px;text-align:center;color:#fff;font-weight:700;font-size:11px;line-height:26px}.fer-hoje{box-shadow:inset 0 0 0 2px var(--navy)}
 .fer-leg{display:flex;flex-wrap:wrap;gap:14px;padding:10px 16px;font-size:11.5px;color:var(--gray-500)}.fer-leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-2px}
 .fer-row,.fer-srow,.fer-mrow{display:grid;font-size:12px;border-bottom:1px solid var(--gray-100);align-items:center}.fer-row>div,.fer-srow>div,.fer-mrow>div{padding:7px 9px;border-right:1px solid var(--gray-100)}.fer-row>div:last-child,.fer-srow>div:last-child,.fer-mrow>div:last-child{border-right:0}
-.fer-row{grid-template-columns:150px 140px 190px 80px minmax(160px,1fr) 120px 170px;min-width:1000px}.fer-srow{grid-template-columns:minmax(160px,1fr) 100px 120px 80px 90px 90px 100px 140px 80px;min-width:960px}.fer-mrow{grid-template-columns:200px 1fr 100px}
+.fer-row{grid-template-columns:150px 140px 190px 80px minmax(160px,1fr) 120px 170px;min-width:1000px}.fer-srow{grid-template-columns:minmax(160px,1fr) 90px 110px 70px 85px 85px 95px 130px 120px 90px 160px 80px;min-width:1340px}.fer-mrow{grid-template-columns:200px 1fr 100px}
 .fer-row .r,.fer-srow .r,.fer-mrow .r{text-align:right;font-variant-numeric:tabular-nums}.fer-dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
 .sal-tabs{display:flex;gap:6px;padding:0 0 12px}.sal-tab{border:1px solid var(--gray-200);background:#fff;border-radius:8px;padding:7px 14px;font-size:12.5px;font-weight:600;color:var(--gray-500);cursor:pointer}.sal-tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
 .rh-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:12px}.rh-chip{border:1px solid var(--gray-200);background:#fff;border-radius:16px;padding:5px 12px;font-size:12px;cursor:pointer}.rh-chip.on{background:#eef4ff;border-color:#2f5fb8;color:#2f5fb8;font-weight:600}
@@ -1708,7 +1708,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V121';
+const APP_VERSION='V123';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -2545,7 +2545,7 @@ function applyRoleRestrictions(){
   const dbTabTec=document.getElementById('dbTab-tecnicos');if(dbTabTec)dbTabTec.style.display=isAdmin()?'':'none';
   const dbTabAcc=document.getElementById('dbTab-acessos');if(dbTabAcc)dbTabAcc.style.display=isAdmin()?'':'none';
   const dbTabOcc=document.getElementById('dbTab-occ');if(dbTabOcc)dbTabOcc.style.display=isAdmin()?'':'none';
-  const dbTabBanc=document.getElementById('dbTab-bancario');if(dbTabBanc)dbTabBanc.style.display=isAdmin()?'':'none';
+  const dbTabBanc=document.getElementById('dbTab-bancario');if(dbTabBanc)dbTabBanc.style.display='';// V123: todos veem o botão; quem não é admin só vê as suas empresas
   const dbTabParc=document.getElementById('dbTab-parceiros');if(dbTabParc)dbTabParc.style.display='none';// V95: Parceiros passou para a Gestão CS
   const btnAddPlan=document.getElementById('btnAddPlan');if(btnAddPlan)btnAddPlan.style.display=canCreatePlan()?'':'none';
 }
@@ -3060,8 +3060,8 @@ function getActiveSSCred(c){
   if(c.ssAtivo==='sub')return{label:'Sub-Utilizador',niss:c.subUserSS||'',pass:c.subPassSS||''};
   return{label:'Principal',niss:c.niss||'',pass:c.passSS||''};
 }
-function openAddClient(){if(!canCreateClient()){toast('Sem permissão');return;}_novoIrsOnly=false;editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='empresa';document.getElementById('f-iva').value='T';document.getElementById('f-irs').value='nao';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();document.getElementById('modalAdd').classList.add('open');}
-function openAddIrsClient(){if(!irsPodeCriar()){toast('Sem permissão');return;}_novoIrsOnly=true;editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente IRS (só IRS)';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='particular';document.getElementById('f-iva').value='I';document.getElementById('f-irs').value='sim';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();document.getElementById('modalAdd').classList.add('open');}
+function openAddClient(){if(!canCreateClient()){toast('Sem permissão');return;}_novoIrsOnly=false;editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='empresa';document.getElementById('f-iva').value='T';document.getElementById('f-irs').value='nao';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();bankCampoFicha();document.getElementById('modalAdd').classList.add('open');}
+function openAddIrsClient(){if(!irsPodeCriar()){toast('Sem permissão');return;}_novoIrsOnly=true;editingClientId=null;editingClientOriginalUpdatedAt=null;document.getElementById('modalAddTitle').textContent='Novo Cliente IRS (só IRS)';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value='';});document.getElementById('f-type').value='particular';document.getElementById('f-iva').value='I';document.getElementById('f-irs').value='sim';document.getElementById('f-contabOrg').value='nao';document.getElementById('f-temSalarios').value='nao';document.getElementById('f-temAcessoBancario').value='nao';document.getElementById('f-peakwise').value='nao';document.getElementById('f-tech').value='';document.getElementById('f-cc').value='TD';document.getElementById('f-entrada').value='';document.getElementById('f-fim').value='';setRadioValue('f-atAtivo','principal');setRadioValue('f-ssAtivo','principal');toggleIrsField();_techContabTmp=[];_techRHTmp=[];renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();bankCampoFicha();document.getElementById('modalAdd').classList.add('open');}
 // ── ALOCAÇÃO DE RENTABILIDADE (Contabilidade / RH) ──
 let _techContabTmp=[],_techRHTmp=[];
 function getTechAllocTmp(role){return role==='contab'?_techContabTmp:_techRHTmp;}
@@ -3103,7 +3103,7 @@ function getTechRHAlloc(c){
   if(c.techRH&&c.techRH.length)return c.techRH;
   return c.tech?[{techId:c.tech,pct:100}]:[];
 }
-function editClient(id){const c=cliPorId(id);if(!c)return;if(!canEditClient()&&!(c.irsOnly&&irsPodeCriar())){toast('Sem permissão');return;}_novoIrsOnly=!!c.irsOnly;editingClientId=id;editingClientOriginalUpdatedAt=(c._meta&&c._meta.updatedAt)||null;document.getElementById('modalAddTitle').textContent='Editar Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value=c[f]||'';});document.getElementById('f-type').value=c.type||'empresa';document.getElementById('f-iva').value=c.iva||'T';document.getElementById('f-irs').value=c.irsClient||'nao';document.getElementById('f-contabOrg').value=c.contabOrganizada||'nao';document.getElementById('f-temSalarios').value=c.temSalarios||'nao';document.getElementById('f-temAcessoBancario').value=c.temAcessoBancario||'nao';document.getElementById('f-peakwise').value=c.peakwise||'nao';document.getElementById('f-tech').value=c.tech||'';document.getElementById('f-cc').value=c.cc||'TD';document.getElementById('f-entrada').value=c.entrada||'';document.getElementById('f-fim').value=c.fim||'';setRadioValue('f-atAtivo',c.atAtivo||'principal');setRadioValue('f-ssAtivo',c.ssAtivo||'principal');toggleIrsField();_techContabTmp=(c.techContab&&c.techContab.length)?JSON.parse(JSON.stringify(c.techContab)):(c.tech?[{techId:c.tech,pct:100}]:[]);_techRHTmp=(c.techRH&&c.techRH.length)?JSON.parse(JSON.stringify(c.techRH)):(c.tech?[{techId:c.tech,pct:100}]:[]);renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();document.getElementById('modalAdd').classList.add('open');}
+function editClient(id){const c=cliPorId(id);if(!c)return;if(!canEditClient()&&!(c.irsOnly&&irsPodeCriar())){toast('Sem permissão');return;}_novoIrsOnly=!!c.irsOnly;editingClientId=id;editingClientOriginalUpdatedAt=(c._meta&&c._meta.updatedAt)||null;document.getElementById('modalAddTitle').textContent='Editar Cliente';['nif','id','name','passAT','niss','passSS','subUserAT','subPassAT','subUserSS','subPassSS','codAutenticador','group','obs','viacttUser','viacttPass','iapmeiUser','iapmeiPass'].forEach(f=>{const el=document.getElementById('f-'+f);if(el)el.value=c[f]||'';});document.getElementById('f-type').value=c.type||'empresa';document.getElementById('f-iva').value=c.iva||'T';document.getElementById('f-irs').value=c.irsClient||'nao';document.getElementById('f-contabOrg').value=c.contabOrganizada||'nao';document.getElementById('f-temSalarios').value=c.temSalarios||'nao';document.getElementById('f-temAcessoBancario').value=c.temAcessoBancario||'nao';document.getElementById('f-peakwise').value=c.peakwise||'nao';document.getElementById('f-tech').value=c.tech||'';document.getElementById('f-cc').value=c.cc||'TD';document.getElementById('f-entrada').value=c.entrada||'';document.getElementById('f-fim').value=c.fim||'';setRadioValue('f-atAtivo',c.atAtivo||'principal');setRadioValue('f-ssAtivo',c.ssAtivo||'principal');toggleIrsField();_techContabTmp=(c.techContab&&c.techContab.length)?JSON.parse(JSON.stringify(c.techContab)):(c.tech?[{techId:c.tech,pct:100}]:[]);_techRHTmp=(c.techRH&&c.techRH.length)?JSON.parse(JSON.stringify(c.techRH)):(c.tech?[{techId:c.tech,pct:100}]:[]);renderTechAllocList('contab');renderTechAllocList('rh');cliIdCampo();bankCampoFicha();document.getElementById('modalAdd').classList.add('open');}
 let editingClientOriginalUpdatedAt=null;
 function cliIdCampo(){const e=document.getElementById('f-id');if(!e)return;e.value=editingClientId||(_novoIrsOnly?getNextIrsId():getNextClientId());}
 function getNextClientId(){
@@ -3143,7 +3143,7 @@ function saveClient(){
   }
   const novoId=_novoIrsOnly?getNextIrsId():getNextClientId();
   if(!editingClientId&&cliPorId(novoId)){alert('⚠ O número '+novoId+' já está a ser usado. Fecha a janela e tenta de novo.');return;}
-  const obj={id:editingClientId||novoId,nif,name,type,irsClient:type==='particular'?document.getElementById('f-irs').value:'nao',contabOrganizada:type==='particular'?document.getElementById('f-contabOrg').value:'sim',temSalarios:document.getElementById('f-temSalarios').value,temAcessoBancario:document.getElementById('f-temAcessoBancario').value,peakwise:document.getElementById('f-peakwise').value,iva:document.getElementById('f-iva').value,tech:document.getElementById('f-tech').value,techContab,techRH,cc,occ:(OCC_DATA.find(o=>o.key===cc)||{}).occ||'',passAT:document.getElementById('f-passAT').value,niss:document.getElementById('f-niss').value,passSS:document.getElementById('f-passSS').value,subUserAT:document.getElementById('f-subUserAT').value,subPassAT:document.getElementById('f-subPassAT').value,subUserSS:document.getElementById('f-subUserSS').value,subPassSS:document.getElementById('f-subPassSS').value,codAutenticador:document.getElementById('f-codAutenticador').value,atAtivo:getRadioValue('f-atAtivo'),ssAtivo:getRadioValue('f-ssAtivo'),group:document.getElementById('f-group').value,entrada:document.getElementById('f-entrada').value,fim:document.getElementById('f-fim').value,obs:document.getElementById('f-obs').value,viacttUser:document.getElementById('f-viacttUser').value,viacttPass:document.getElementById('f-viacttPass').value,iapmeiUser:document.getElementById('f-iapmeiUser').value,iapmeiPass:document.getElementById('f-iapmeiPass').value,_meta:{updatedBy:sessionStorage.getItem('csflow_user')||'—',updatedAt:new Date().toISOString()}};
+  const obj={id:editingClientId||novoId,nif,name,type,irsClient:type==='particular'?document.getElementById('f-irs').value:'nao',contabOrganizada:type==='particular'?document.getElementById('f-contabOrg').value:'sim',temSalarios:document.getElementById('f-temSalarios').value,temAcessoBancario:bankPodeMarcar()?document.getElementById('f-temAcessoBancario').value:((editingClientId&&(cliPorId(editingClientId)||{}).temAcessoBancario)||'nao'),peakwise:document.getElementById('f-peakwise').value,iva:document.getElementById('f-iva').value,tech:document.getElementById('f-tech').value,techContab,techRH,cc,occ:(OCC_DATA.find(o=>o.key===cc)||{}).occ||'',passAT:document.getElementById('f-passAT').value,niss:document.getElementById('f-niss').value,passSS:document.getElementById('f-passSS').value,subUserAT:document.getElementById('f-subUserAT').value,subPassAT:document.getElementById('f-subPassAT').value,subUserSS:document.getElementById('f-subUserSS').value,subPassSS:document.getElementById('f-subPassSS').value,codAutenticador:document.getElementById('f-codAutenticador').value,atAtivo:getRadioValue('f-atAtivo'),ssAtivo:getRadioValue('f-ssAtivo'),group:document.getElementById('f-group').value,entrada:document.getElementById('f-entrada').value,fim:document.getElementById('f-fim').value,obs:document.getElementById('f-obs').value,viacttUser:document.getElementById('f-viacttUser').value,viacttPass:document.getElementById('f-viacttPass').value,iapmeiUser:document.getElementById('f-iapmeiUser').value,iapmeiPass:document.getElementById('f-iapmeiPass').value,_meta:{updatedBy:sessionStorage.getItem('csflow_user')||'—',updatedAt:new Date().toISOString()}};
   if(_novoIrsOnly){obj.irsOnly=true;obj.type='particular';obj.irsClient='sim';
     if(editingClientId){const j=IRS_ONLY.findIndex(x=>x.id===editingClientId);if(j>=0)IRS_ONLY[j]=obj;}else IRS_ONLY.push(obj);}
   else if(editingClientId){const idx=CLIENTS.findIndex(x=>x.id===editingClientId);if(idx>=0)CLIENTS[idx]=obj;}else CLIENTS.push(obj);
@@ -4787,12 +4787,19 @@ function saveOccModal(){
   closeModal('modalOcc');renderOccTable();toast('OCC atualizado');
 }
 
-// ── ACESSOS BANCÁRIOS (admin only, informação confidencial) ──
+// ── ACESSOS BANCÁRIOS (informação confidencial) ──
+// V123: o Rúben e o Tiago veem todos; os restantes só as empresas de que são responsáveis ou em que estão atribuídos (contabilidade ou RH)
 let currentBankClientId=null;
+function bankTudo(){return typeof isGestaoCS==='function'&&isGestaoCS();} // só Rúben e Tiago veem todas as empresas
+function bankPodeMarcar(){return isAdmin()||isCoordenador();} // V123: admins e coordenadores (supervisores) marcam na ficha se o cliente tem acesso bancário
+function bankCampoFicha(){const el=document.getElementById('f-temAcessoBancario');if(!el)return;const ok=bankPodeMarcar();el.disabled=!ok;el.title=ok?'':'Só os supervisores, o Rúben e o Tiago podem alterar';}
+function bankMeu(c){if(!c)return false;if(bankTudo())return true;const eu=typeof plMeuTec==='function'?plMeuTec():'';if(!eu)return false;
+  return c.tech===eu||(c.techContab||[]).some(a=>a&&a.techId===eu)||(c.techRH||[]).some(a=>a&&a.techId===eu);}
+function bankPode(){return bankMeu(CLIENTS.find(x=>x.id===currentBankClientId));}
 function renderBankAccessTable(){
-  if(!isAdmin())return;
-  const body=document.getElementById('bankAccessBody');
-  const list=CLIENTS.filter(c=>c.temAcessoBancario==='sim').sort((a,b)=>a.name.localeCompare(b.name,'pt'));
+  const body=document.getElementById('bankAccessBody');if(!body)return;
+  const list=CLIENTS.filter(c=>c.temAcessoBancario==='sim'&&!cliArquivado(c)&&bankMeu(c)).sort((a,b)=>a.name.localeCompare(b.name,'pt'));
+  if(!list.length&&!bankTudo()){body.innerHTML=`<div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-title">${plMeuTec()?'Nenhuma das tuas empresas tem acessos bancários registados':'O teu utilizador não está ligado a um colaborador'}</div><div>${plMeuTec()?'Só aparecem aqui as empresas de que és responsável ou em que estás atribuído. Se faltar alguma, fala com o Rúben ou o Tiago.':'Pede ao Rúben ou ao Tiago para confirmar o teu nome em Base de Dados › Técnicos.'}</div></div>`;return;}
   if(!list.length){body.innerHTML='<div class="empty-state"><div class="empty-icon">🏦</div><div class="empty-title">Sem clientes marcados</div><div>Marca "Tem Acesso Bancário registado" na Ficha do cliente para ele aparecer aqui.</div></div>';return;}
   body.innerHTML=list.map(c=>{
     const rec=BANK_ACCESS[c.id];
@@ -4805,8 +4812,8 @@ function renderBankAccessTable(){
   }).join('');
 }
 function openBankAccessModal(clientId){
-  if(!isAdmin()){toast('Sem permissão');return;}
   const c=CLIENTS.find(x=>x.id===clientId);if(!c)return;
+  if(!bankMeu(c)){toast('Sem permissão');return;}
   currentBankClientId=clientId;
   if(!BANK_ACCESS[clientId])BANK_ACCESS[clientId]={accesses:[],meta:{}};
   if(!BANK_ACCESS[clientId].meta)BANK_ACCESS[clientId].meta={};
@@ -4852,38 +4859,40 @@ function touchBankMeta(){
   kvUpsert('bankacc:'+currentBankClientId,rec);
 }
 function addBankAccess(){
-  if(!isAdmin())return;
+  if(!bankPode())return;
   const rec=BANK_ACCESS[currentBankClientId];
   rec.accesses.push({id:'bk_'+Date.now()+'_'+Math.random().toString(36).slice(2,7),banco:'',fields:[{id:'f_'+Date.now(),label:'Utilizador',value:''},{id:'f_'+(Date.now()+1),label:'Senha',value:''}],nota:''});
   touchBankMeta();renderBankAccessModalBody();renderBankAccessTable();
 }
 function removeBankAccess(accessId){
-  if(!isAdmin())return;
+  if(!bankPode())return;
   if(!confirm('Remover este banco e todos os seus dados? Esta ação não pode ser desfeita.'))return;
   const rec=BANK_ACCESS[currentBankClientId];
   rec.accesses=rec.accesses.filter(a=>a.id!==accessId);
   touchBankMeta();renderBankAccessModalBody();renderBankAccessTable();
 }
 function setBankAccessValue(accessId,field,val){
+  if(!bankPode())return;
   const rec=BANK_ACCESS[currentBankClientId];
   const acc=rec.accesses.find(a=>a.id===accessId);if(!acc)return;
   acc[field]=val;touchBankMeta();
 }
 function addBankField(accessId){
-  if(!isAdmin())return;
+  if(!bankPode())return;
   const rec=BANK_ACCESS[currentBankClientId];
   const acc=rec.accesses.find(a=>a.id===accessId);if(!acc)return;
   acc.fields.push({id:'f_'+Date.now()+'_'+Math.random().toString(36).slice(2,5),label:'',value:''});
   touchBankMeta();renderBankAccessModalBody();
 }
 function removeBankField(accessId,fieldId){
-  if(!isAdmin())return;
+  if(!bankPode())return;
   const rec=BANK_ACCESS[currentBankClientId];
   const acc=rec.accesses.find(a=>a.id===accessId);if(!acc)return;
   acc.fields=acc.fields.filter(f=>f.id!==fieldId);
   touchBankMeta();renderBankAccessModalBody();
 }
 function setBankFieldValue(accessId,fieldId,prop,val){
+  if(!bankPode())return;
   const rec=BANK_ACCESS[currentBankClientId];
   const acc=rec.accesses.find(a=>a.id===accessId);if(!acc)return;
   const f=acc.fields.find(x=>x.id===fieldId);if(!f)return;
@@ -9856,7 +9865,17 @@ async function rhLerMapa(cid,ym,file){
 // ══ V120: Férias e ausências da equipa ══
 // fer:cfg (feriados extra) · fer:<tec>:<ano> (dias do ano, transitados) · ferp:<id> (pedidos)
 let FERCFG={},FERSAL={},FERP={},_ferTab='cal',_ferYM=null,_ferAno=null,_ferForm={};
-const FER_TIPOS={ferias:{n:'Férias',c:'#16a34a',conta:true},ausencia:{n:'Falta / ausência',c:'#9333ea'},baixa:{n:'Baixa médica',c:'#dc2626'},formacao:{n:'Formação',c:'#0891b2'},teletrabalho:{n:'Teletrabalho',c:'#2563eb'}};
+// V122: 'ausencia' passa a ser "Falta" (em dias; os pedidos antigos mantêm-se) · 'aush' = ausência em horas · 'aniversario' = dia oferecido (1 por ano, no mês do aniversário)
+const FER_TIPOS={ferias:{n:'Férias',c:'#16a34a',conta:true},ausencia:{n:'Falta',c:'#9333ea'},aush:{n:'Ausência (horas)',c:'#d97706',horas:true,umDia:true},aniversario:{n:'Dia de aniversário',c:'#db2777',umDia:true},baixa:{n:'Baixa médica',c:'#dc2626'},formacao:{n:'Formação',c:'#0891b2'},teletrabalho:{n:'Teletrabalho',c:'#2563eb'}};
+const FER_MOT_AUS=['Consulta médica','Greve (transportes, escolas)','Assuntos pessoais/familiares','Outro'];
+const FER_MOT_FALTA=['Doença','Assistência a familiar','Falecimento de familiar','Casamento','Prova escolar','Outro'];
+function ferQt(p){return(FER_TIPOS[p.tipo]||{}).horas?ferN(p.horas||0)+' h':ferN(ferDias(p.ini,p.fim,p.meio));}
+function ferTipoTxt(p){const T=FER_TIPOS[p.tipo]||{n:p.tipo};let t=T.n;if(p.tipo==='ausencia'&&p.just)t+=' '+(p.just==='inj'?'injustificada':'justificada');const m=p.motivo==='Outro'?(p.motivoOutro||'Outro'):p.motivo;return avEsc(t)+(m?`<div class="av-fsub">${avEsc(m)}</div>`:'');}
+function ferAnivMes(tec){const a=FERSAL['aniv:'+tec];return a&&a.mes?+a.mes:0;}
+function ferAnivSet(tec,mes){if(!tec)return;const k='aniv:'+tec;const de=ferAnivMes(tec);FERSAL[k]={mes:+mes||0,de,por:parcUser(),em:new Date().toISOString()};kvUpsert('fer:'+k,FERSAL[k]);toast('Mês de aniversário guardado');ferRender();}
+function ferAnivPedido(tec,ano,excl){return ferPedidos().find(p=>p.id!==excl&&p.tec===tec&&p.tipo==='aniversario'&&(p.estado==='aprovado'||p.estado==='pendente')&&p.ini.slice(0,4)===String(ano));}
+function ferHorasAno(tec,ano){return ferPedidos().filter(p=>p.tec===tec&&p.tipo==='aush'&&p.estado==='aprovado'&&p.ini.slice(0,4)===String(ano)).reduce((t,p)=>t+(+p.horas||0),0);}
+function ferFaltasAno(tec,ano){let j=0,i=0;ferPedidos().filter(p=>p.tec===tec&&p.tipo==='ausencia'&&p.estado==='aprovado').forEach(p=>{const n=ferDias(p.ini,p.fim,p.meio,ano);if(p.just==='inj')i+=n;else j+=n;});return{j,i};}
 function ferCfg(){const c=FERCFG;if(c.carnaval===undefined)c.carnaval=true;if(c.vNatal===undefined)c.vNatal=false;if(c.vAno===undefined)c.vAno=false;if(!c.municipal)c.municipal='06-07';return c;}
 function ferEquipa(){return TECHNICIANS.filter(t=>t&&t.id&&t.id!=='tally'&&!t.inativo&&!t.saiu&&(!FERSAL['inc:'+t.id]||FERSAL['inc:'+t.id].incluir!==false));}
 function ferTodos(){return TECHNICIANS.filter(t=>t&&t.id&&t.id!=='tally');}
@@ -9895,12 +9914,12 @@ function ferNoDia(tec,s){return ferPedidos().filter(p=>p.tec===tec&&p.estado!=='
 function ferMudarMes(d){const[a,m]=_ferYM.split('-').map(Number);const x=new Date(a,m-1+d,1);_ferYM=ferISO(x).slice(0,7);ferRender();}
 function ferCalHtml(){const[a,m]=_ferYM.split('-').map(Number);const nd=new Date(a,m,0).getDate();const F=ferFeriados(a);const hoje=ferISO(new Date());const E=ferEquipa();
   const dias=[...Array(nd)].map((_,i)=>a+'-'+String(m).padStart(2,'0')+'-'+String(i+1).padStart(2,'0'));
-  const fora=E.filter(t=>ferNoDia(t.id,hoje).some(p=>p.estado==='aprovado'&&p.tipo!=='teletrabalho')).map(t=>t.name);
+  const fora=E.map(t=>{const p=ferNoDia(t.id,hoje).find(p=>p.estado==='aprovado'&&p.tipo!=='teletrabalho');return p?t.name+((FER_TIPOS[p.tipo]||{}).horas?' ('+ferN(p.horas||0)+' h)':''):'';}).filter(Boolean);
   const tt=E.filter(t=>ferNoDia(t.id,hoje).some(p=>p.estado==='aprovado'&&p.tipo==='teletrabalho')).map(t=>t.name);
   const cel=(t,s)=>{const d=ferD(s),w=d.getDay();const L=ferNoDia(t.id,s);const fer=F[s];let st='',tit=ferDT(s);
-    if(L.length&&(ferUtil(s)||L[0].tipo==='baixa')){const p=L[0],T=FER_TIPOS[p.tipo]||FER_TIPOS.ausencia;st=p.estado==='pendente'?`background:repeating-linear-gradient(45deg,${T.c}33,${T.c}33 3px,#fff 3px,#fff 6px);border:1px solid ${T.c}`:`background:${T.c}`;tit+=' · '+T.n+(p.estado==='pendente'?' (por aprovar)':'')+(p.meio?' · meio dia':'');}
+    if(L.length&&(ferUtil(s)||L[0].tipo==='baixa')){const p=L[0],T=FER_TIPOS[p.tipo]||FER_TIPOS.ausencia;st=p.estado==='pendente'?`background:repeating-linear-gradient(45deg,${T.c}33,${T.c}33 3px,#fff 3px,#fff 6px);border:1px solid ${T.c}`:`background:${T.c}`;tit+=' · '+T.n+(T.horas?' '+ferN(p.horas||0)+' h':'')+(p.motivo?' ('+(p.motivo==='Outro'?(p.motivoOutro||'Outro'):p.motivo)+')':'')+(p.estado==='pendente'?' (por aprovar)':'')+(p.meio?' · meio dia':'');}
     else if(fer){st='background:#e5e7eb';tit+=' · '+fer;}else if(w===0||w===6)st='background:#f3f4f6';
-    return`<div class="fer-c${s===hoje?' fer-hoje':''}" style="${st}" title="${avEsc(tit)}">${L.length&&L[0].meio&&ferUtil(s)?'½':''}</div>`;};
+    return`<div class="fer-c${s===hoje?' fer-hoje':''}" style="${st}" title="${avEsc(tit)}">${L.length&&ferUtil(s)?((FER_TIPOS[L[0].tipo]||{}).horas?`<span style="font-size:9.5px">${ferN(L[0].horas||0)}h</span>`:(L[0].meio?'½':'')):''}</div>`;};
   return`<div class="card"><div class="card-header" style="gap:10px;flex-wrap:wrap"><div class="card-title">📅 Calendário da equipa</div>
     <div class="month-nav"><button class="month-arrow" onclick="ferMudarMes(-1)">‹</button><div class="month-label" style="min-width:130px">${MONTHS_PT[m-1]} ${a}</div><button class="month-arrow" onclick="ferMudarMes(1)">›</button></div>
     <span style="font-size:12px;color:var(--gray-500)">Hoje fora: <b>${fora.join(', ')||'ninguém'}</b>${tt.length?' · teletrabalho: <b>'+tt.join(', ')+'</b>':''}</span></div>
@@ -9908,29 +9927,53 @@ function ferCalHtml(){const[a,m]=_ferYM.split('-').map(Number);const nd=new Date
     ${E.map(t=>`<div class="fer-n">${avEsc(t.name)}</div>${dias.map(s=>cel(t,s)).join('')}`).join('')}</div></div>
     <div class="fer-leg">${Object.values(FER_TIPOS).map(T=>`<span><i style="background:${T.c}"></i>${T.n}</span>`).join('')}<span><i style="background:repeating-linear-gradient(45deg,#16a34a33,#16a34a33 3px,#fff 3px,#fff 6px);border:1px solid #16a34a"></i>Por aprovar</span><span><i style="background:#e5e7eb"></i>Feriado</span></div>
     ${Object.entries(F).filter(([s])=>s.startsWith(_ferYM)).length?`<div style="padding:0 16px 12px;font-size:11.5px;color:var(--gray-400)">Feriados: ${Object.entries(F).filter(([s])=>s.startsWith(_ferYM)).map(([s,n])=>ferDT(s)+' '+n).join(' · ')}</div>`:''}</div>`;}
-function ferFormHtml(){const G=ferGestor(),eu=ferEu();const f=_ferForm;const tec=f.tec||eu||'';const ano=f.ini?+f.ini.slice(0,4):new Date().getFullYear();
-  const n=ferDias(f.ini,f.fim,f.meio);const sd=tec?ferSaldo(tec,ano):null;
+function ferFormHtml(){const G=ferGestor(),eu=ferEu();const f=_ferForm;const tec=f.tec||eu||'';const tipo=f.tipo||'ferias';const T=FER_TIPOS[tipo]||{};const ano=f.ini?+f.ini.slice(0,4):new Date().getFullYear();
+  const n=ferDias(f.ini,f.fim,f.meio);const sd=tec?ferSaldo(tec,ano):null;const sel=(id,ops,v,ph)=>`<select class="form-select" id="${id}" onchange="ferFormLer()">${ph?`<option value="">${ph}</option>`:''}${ops.map(o=>`<option ${o===v?'selected':''}>${o}</option>`).join('')}</select>`;
+  const am=tec?ferAnivMes(tec):0;let campos='',resumo='Escolhe as datas';
+  if(T.horas){campos=`<div><label class="form-label">Dia</label><input type="date" class="form-input" id="ferIni" value="${f.ini||''}" onchange="ferFormLer(1)"></div>
+      <div><label class="form-label">Horas</label><input type="number" class="form-input" id="ferHoras" min="0.5" max="8" step="0.5" style="width:90px" value="${f.horas||''}" placeholder="ex.: 2" onchange="ferFormLer()"></div>
+      <div><label class="form-label">Motivo</label>${sel('ferMot',FER_MOT_AUS,f.motivo,'— escolher —')}</div>
+      ${f.motivo==='Outro'?`<div><label class="form-label">Qual?</label><input class="form-input" id="ferMotO" value="${avEsc(f.motivoOutro||'')}" onchange="ferFormLer()"></div>`:''}`;
+    if(f.ini)resumo=!ferUtil(f.ini)?'<span style="color:var(--red)">Esse dia não é dia útil</span>':`<b>${f.horas?ferN(f.horas)+' h':'Indica as horas'}</b> de ausência a ${ferDT(f.ini)} · não desconta férias`;}
+  else if(tipo==='aniversario'){const usado=tec?ferAnivPedido(tec,ano):null;
+    campos=`<div><label class="form-label">Dia</label><input type="date" class="form-input" id="ferIni" value="${f.ini||''}" onchange="ferFormLer(1)"></div>
+      <div><label class="form-label">Mês do aniversário</label>${am?`<div style="padding:8px 0;font-size:13px"><b>${MONTHS_PT[am-1]}</b></div>`:`<select class="form-select" onchange="ferAnivSet('${tec}',this.value)"><option value="">— indicar —</option>${MONTHS_PT.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select>`}</div>`;
+    resumo=!am?'Indica primeiro o mês do aniversário':usado?`<span style="color:var(--red)">O dia de aniversário de ${ano} já foi pedido (${ferDT(usado.ini)})</span>`:!f.ini?`Escolhe um dia útil de ${MONTHS_PT[am-1].toLowerCase()}`:+f.ini.slice(5,7)!==am?`<span style="color:var(--red)">Tem de ser um dia de ${MONTHS_PT[am-1].toLowerCase()}</span>`:!ferUtil(f.ini)?'<span style="color:var(--red)">Esse dia não é dia útil</span>':`<b>1 dia oferecido</b> a ${ferDT(f.ini)} · não desconta férias`;}
+  else{campos=`<div><label class="form-label">De</label><input type="date" class="form-input" id="ferIni" value="${f.ini||''}" onchange="ferFormLer(1)"></div>
+      <div><label class="form-label">Até</label><input type="date" class="form-input" id="ferFim" value="${f.fim||''}" onchange="ferFormLer()"></div>
+      <div style="display:flex;align-items:flex-end;padding-bottom:8px"><label style="font-size:12.5px;cursor:pointer;${f.ini&&f.ini===f.fim?'':'opacity:.4'}"><input type="checkbox" id="ferMeio" ${f.meio?'checked':''} ${f.ini&&f.ini===f.fim?'':'disabled'} onchange="ferFormLer()"> Só meio dia</label></div>
+      ${tipo==='ausencia'?`<div><label class="form-label">Falta</label><select class="form-select" id="ferJust" onchange="ferFormLer()"><option value="">— escolher —</option><option value="just" ${f.just==='just'?'selected':''}>Justificada</option><option value="inj" ${f.just==='inj'?'selected':''}>Injustificada</option></select></div>
+        ${f.just==='just'?`<div><label class="form-label">Motivo</label>${sel('ferMot',FER_MOT_FALTA,f.motivo,'— escolher —')}</div>${f.motivo==='Outro'?`<div><label class="form-label">Qual?</label><input class="form-input" id="ferMotO" value="${avEsc(f.motivoOutro||'')}" onchange="ferFormLer()"></div>`:''}`:''}`:''}`;
+    if(f.ini&&f.fim)resumo=f.fim<f.ini?'<span style="color:var(--red)">A data final é anterior à inicial</span>':`<b>${ferN(n)} dia${n===1?'':'s'} út${n===1?'il':'eis'}</b>${tipo==='ferias'&&sd?` · saldo de ${ano} depois deste pedido: <b style="color:${sd.disp-n<0?'var(--red)':'inherit'}">${ferN(sd.disp-n)}</b> dias`:''}`;}
   return`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">➕ Novo pedido</div></div><div style="padding:12px 16px">
     <div class="fp-form">
       ${G?`<div><label class="form-label">Colaborador</label><select class="form-select" id="ferTec" onchange="ferFormLer()">${ferEquipa().map(t=>`<option value="${t.id}" ${t.id===tec?'selected':''}>${avEsc(t.name)}</option>`).join('')}</select></div>`:''}
-      <div><label class="form-label">Tipo</label><select class="form-select" id="ferTipo" onchange="ferFormLer()">${Object.entries(FER_TIPOS).map(([k,T])=>`<option value="${k}" ${f.tipo===k?'selected':''}>${T.n}</option>`).join('')}</select></div>
-      <div><label class="form-label">De</label><input type="date" class="form-input" id="ferIni" value="${f.ini||''}" onchange="ferFormLer(1)"></div>
-      <div><label class="form-label">Até</label><input type="date" class="form-input" id="ferFim" value="${f.fim||''}" onchange="ferFormLer()"></div>
-      <div style="display:flex;align-items:flex-end;padding-bottom:8px"><label style="font-size:12.5px;cursor:pointer;${f.ini&&f.ini===f.fim?'':'opacity:.4'}"><input type="checkbox" id="ferMeio" ${f.meio?'checked':''} ${f.ini&&f.ini===f.fim?'':'disabled'} onchange="ferFormLer()"> Só meio dia</label></div>
+      <div><label class="form-label">Tipo</label><select class="form-select" id="ferTipo" onchange="ferFormLer()">${Object.entries(FER_TIPOS).map(([k,X])=>`<option value="${k}" ${tipo===k?'selected':''}>${X.n}</option>`).join('')}</select></div>
+      ${campos}
       <div style="grid-column:1/-1"><label class="form-label" style="display:block">Observação</label><input class="form-input" id="ferObs" style="width:100%" value="${avEsc(f.obs||'')}" placeholder="opcional"></div></div>
-    <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap"><span style="font-size:12.5px">${f.ini&&f.fim?(f.fim<f.ini?'<span style="color:var(--red)">A data final é anterior à inicial</span>':`<b>${ferN(n)} dia${n===1?'':'s'} út${n===1?'il':'eis'}</b>${(f.tipo||'ferias')==='ferias'&&sd?` · saldo de ${ano} depois deste pedido: <b style="color:${sd.disp-n<0?'var(--red)':'inherit'}">${ferN(sd.disp-n)}</b> dias`:''}`):'Escolhe as datas'}</span>
+    <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap"><span style="font-size:12.5px">${resumo}</span>
       <button class="btn btn-primary" style="margin-left:auto" onclick="ferSubmeter()">${G&&tec!==eu?'Registar (já aprovado)':'Enviar pedido'}</button></div></div></div>`;}
-function ferFormLer(iniMudou){const v=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):undefined;};
-  _ferForm={tec:v('ferTec')||ferEu(),tipo:v('ferTipo'),ini:v('ferIni'),fim:v('ferFim'),meio:v('ferMeio'),obs:v('ferObs')};if(iniMudou&&_ferForm.ini&&(!_ferForm.fim||_ferForm.fim<_ferForm.ini))_ferForm.fim=_ferForm.ini;if(_ferForm.ini!==_ferForm.fim)_ferForm.meio=false;ferRender();}
-function ferSubmeter(){ferFormLer();const f=_ferForm;_ferTab='meus';if(!f.tec){toast('O teu utilizador não está ligado a um colaborador da lista de técnicos');ferRender();return;}
-  if(!f.ini||!f.fim||f.fim<f.ini){toast('Escolhe as datas');ferRender();return;}const n=ferDias(f.ini,f.fim,f.meio);if(!n&&f.tipo!=='baixa'){toast('O período escolhido não tem dias úteis');ferRender();return;}
+function ferFormLer(iniMudou){const v=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):undefined;};const ant=_ferForm||{};
+  _ferForm={tec:v('ferTec')||ferEu(),tipo:v('ferTipo'),ini:v('ferIni'),fim:v('ferFim'),meio:v('ferMeio'),obs:v('ferObs'),horas:v('ferHoras'),motivo:v('ferMot'),motivoOutro:v('ferMotO'),just:v('ferJust')};
+  const T=FER_TIPOS[_ferForm.tipo]||{};if(_ferForm.tipo!==ant.tipo){_ferForm.motivo='';_ferForm.motivoOutro='';_ferForm.just='';}
+  if(T.umDia){_ferForm.fim=_ferForm.ini;_ferForm.meio=false;}
+  if(iniMudou&&_ferForm.ini&&(!_ferForm.fim||_ferForm.fim<_ferForm.ini))_ferForm.fim=_ferForm.ini;if(_ferForm.ini!==_ferForm.fim)_ferForm.meio=false;ferRender();}
+function ferSubmeter(){ferFormLer();const f=_ferForm;_ferTab='meus';const tipo=f.tipo||'ferias',T=FER_TIPOS[tipo]||{};const ko=m=>{toast(m);ferRender();};
+  if(!f.tec)return ko('O teu utilizador não está ligado a um colaborador da lista de técnicos');
+  if(!f.ini||!f.fim||f.fim<f.ini)return ko('Escolhe as datas');const n=ferDias(f.ini,f.fim,f.meio);if(!n&&tipo!=='baixa')return ko('O período escolhido não tem dias úteis');
+  let horas=null;
+  if(T.horas){horas=parseFloat(String(f.horas||'').replace(',','.'));if(!(horas>0)||horas>8)return ko('Indica as horas (entre 0,5 e 8)');if(!f.motivo)return ko('Escolhe o motivo da ausência');}
+  if(tipo==='ausencia'){if(!f.just)return ko('Indica se a falta é justificada ou injustificada');if(f.just==='just'&&!f.motivo)return ko('Escolhe o motivo da falta');}
+  if((T.horas||tipo==='ausencia')&&f.motivo==='Outro'&&!String(f.motivoOutro||'').trim())return ko('Escreve qual é o motivo');
+  if(tipo==='aniversario'){const am=ferAnivMes(f.tec);if(!am)return ko('Indica primeiro o mês do aniversário');if(+f.ini.slice(5,7)!==am)return ko('O dia de aniversário tem de ser em '+MONTHS_PT[am-1].toLowerCase());const u=ferAnivPedido(f.tec,+f.ini.slice(0,4));if(u)return ko('O dia de aniversário deste ano já foi pedido ('+ferDT(u.ini)+')');}
   const sob=ferPedidos().find(p=>p.tec===f.tec&&p.estado!=='cancelado'&&p.estado!=='recusado'&&p.ini<=f.fim&&p.fim>=f.ini);if(sob&&!confirm('Já existe um pedido de '+ferNome(f.tec)+' que se sobrepõe ('+ferDT(sob.ini)+' a '+ferDT(sob.fim)+'). Continuar?')){ferRender();return;}
-  const G=ferGestor(),eu=ferEu(),dir=G&&(f.tec!==eu||f.tipo==='teletrabalho');const id='fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
-  ferGuardar({id,tec:f.tec,tipo:f.tipo||'ferias',ini:f.ini,fim:f.fim,meio:!!f.meio,obs:f.obs||'',estado:dir?'aprovado':'pendente',em:new Date().toISOString(),por:parcUser(),decididoPor:dir?parcUser():'',decididoEm:dir?new Date().toISOString():''});
-  _ferForm={};toast(dir?'Registado':'Pedido enviado para aprovação');ferRender();}
+  const G=ferGestor(),eu=ferEu(),dir=G&&(f.tec!==eu||tipo==='teletrabalho');const id='fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const P={id,tec:f.tec,tipo,ini:f.ini,fim:f.fim,meio:!!f.meio,obs:f.obs||'',estado:dir?'aprovado':'pendente',em:new Date().toISOString(),por:parcUser(),decididoPor:dir?parcUser():'',decididoEm:dir?new Date().toISOString():''};
+  if(T.horas)P.horas=horas;if(tipo==='ausencia')P.just=f.just;if((T.horas||tipo==='ausencia')&&f.motivo&&(T.horas||f.just==='just')){P.motivo=f.motivo;if(f.motivo==='Outro')P.motivoOutro=String(f.motivoOutro).trim();}
+  ferGuardar(P);_ferForm={};toast(dir?'Registado':'Pedido enviado para aprovação');ferRender();}
 function ferEstado(p){return{pendente:'<span class="fp-est fp-est-pend">Por aprovar</span>',aprovado:'<span class="fp-est fp-est-ok">Aprovado</span>',recusado:'<span class="fp-est" style="background:#fdecec;color:#b42318">Recusado</span>',cancelado:'<span class="fp-est" style="background:var(--gray-100);color:var(--gray-500)">Cancelado</span>'}[p.estado]||p.estado;}
-function ferLista(L,acoes){return L.length?`<div class="av-tab"><div class="fer-row av-head"><div>Colaborador</div><div>Tipo</div><div>Período</div><div class="r">Dias úteis</div><div>Observação</div><div>Estado</div><div></div></div>
-  ${L.map(p=>`<div class="fer-row"><div><b>${avEsc(ferNome(p.tec))}</b></div><div><i class="fer-dot" style="background:${(FER_TIPOS[p.tipo]||{}).c}"></i>${(FER_TIPOS[p.tipo]||{n:p.tipo}).n}</div><div>${ferDT(p.ini)}${p.fim!==p.ini?' a '+ferDT(p.fim):''}${p.meio?' (meio dia)':''}</div><div class="r">${ferN(ferDias(p.ini,p.fim,p.meio))}</div>
+function ferLista(L,acoes){return L.length?`<div class="av-tab"><div class="fer-row av-head"><div>Colaborador</div><div>Tipo</div><div>Período</div><div class="r">Dias / horas</div><div>Observação</div><div>Estado</div><div></div></div>
+  ${L.map(p=>`<div class="fer-row"><div><b>${avEsc(ferNome(p.tec))}</b></div><div style="display:flex"><i class="fer-dot" style="background:${(FER_TIPOS[p.tipo]||{}).c};margin-top:3px;flex:none"></i><div>${ferTipoTxt(p)}</div></div><div>${ferDT(p.ini)}${p.fim!==p.ini?' a '+ferDT(p.fim):''}${p.meio?' (meio dia)':''}</div><div class="r">${ferQt(p)}</div>
     <div>${avEsc(p.obs||'')}${p.notaDecisao?`<div class="av-fsub">Resposta: ${avEsc(p.notaDecisao)}</div>`:''}</div><div>${ferEstado(p)}${p.decididoPor?`<div class="av-fsub">${avEsc(p.decididoPor)}</div>`:''}</div><div style="white-space:nowrap">${acoes(p)}</div></div>`).join('')}</div>`:'<div class="empty-state"><div class="empty-title">Sem pedidos</div></div>';}
 function ferMeusHtml(){const eu=ferEu(),ano=new Date().getFullYear();const G=ferGestor();
   if(!eu&&!G)return'<div class="empty-state"><div class="empty-title">O teu utilizador não está ligado a nenhum colaborador</div><div style="font-size:12.5px;color:var(--gray-400)">Pede ao Rúben ou ao Tiago para confirmar o teu nome em Base de Dados › Técnicos.</div></div>';
@@ -9938,16 +9981,18 @@ function ferMeusHtml(){const eu=ferEu(),ano=new Date().getFullYear();const G=fer
   const L=ferPedidos().filter(p=>p.tec===eu&&p.estado!=='cancelado').sort((a,b)=>b.ini.localeCompare(a.ini));
   return(sd?`<div class="parc-stats" style="margin-bottom:14px"><div class="stat-card"><div class="stat-label">Dias de ${ano}</div><div class="stat-value">${ferN(sd.total)}</div><div class="stat-sub">${ferN(sd.dias)} do ano${sd.trans?' + '+ferN(sd.trans)+' transitados':''}</div></div>
     <div class="stat-card"><div class="stat-label">Aprovados</div><div class="stat-value">${ferN(sd.ap)}</div></div><div class="stat-card"><div class="stat-label">Por aprovar</div><div class="stat-value">${ferN(sd.pe)}</div></div>
-    <div class="stat-card"><div class="stat-label">Disponíveis</div><div class="stat-value" style="color:${sd.disp<0?'var(--red)':'var(--green)'}">${ferN(sd.disp)}</div>${sd.transPorGozar&&hoje<=ano+'-04-30'?`<div class="stat-sub" style="color:#9a3412">${ferN(sd.transPorGozar)} transitados a gozar até 30/04</div>`:''}</div></div>`:'')+
+    <div class="stat-card"><div class="stat-label">Disponíveis</div><div class="stat-value" style="color:${sd.disp<0?'var(--red)':'var(--green)'}">${ferN(sd.disp)}</div>${sd.transPorGozar&&hoje<=ano+'-04-30'?`<div class="stat-sub" style="color:#9a3412">${ferN(sd.transPorGozar)} transitados a gozar até 30/04</div>`:''}</div>
+    <div class="stat-card"><div class="stat-label">Dia de aniversário</div>${(()=>{const am=ferAnivMes(eu),u=ferAnivPedido(eu,ano);return u?`<div class="stat-value" style="font-size:18px">${ferDT(u.ini).slice(0,5)}</div><div class="stat-sub">${u.estado==='pendente'?'por aprovar':'marcado'}</div>`:`<div class="stat-value" style="font-size:18px">Por gozar</div><div class="stat-sub">${am?'em '+MONTHS_PT[am-1].toLowerCase():'indica o mês no pedido'}</div>`;})()}</div>
+    <div class="stat-card"><div class="stat-label">Horas de ausência</div><div class="stat-value">${ferN(ferHorasAno(eu,ano))} h</div><div class="stat-sub">aprovadas em ${ano}</div></div></div>`:'')+
     ferFormHtml()+`<div class="card"><div class="card-header"><div class="card-title">Os meus pedidos</div></div>${ferLista(L,p=>(p.estado==='pendente'||(p.estado==='aprovado'&&p.ini>hoje))?`<button class="copy-btn" onclick="ferCancelar('${p.id}')">✕ Cancelar</button>`:'')}</div>`;}
 function ferCancelar(id){const p=FERP[id];if(!p)return;if(!confirm('Cancelar este pedido ('+ferDT(p.ini)+(p.fim!==p.ini?' a '+ferDT(p.fim):'')+')?'))return;p.estado='cancelado';p.canceladoPor=parcUser();p.canceladoEm=new Date().toISOString();ferGuardar(p);ferRender();}
 function ferAprHtml(){const P=ferPend().sort((a,b)=>a.ini.localeCompare(b.ini));const hoje=ferISO(new Date());
   const prox=ferPedidos().filter(p=>p.estado==='aprovado'&&p.fim>=hoje).sort((a,b)=>a.ini.localeCompare(b.ini));
   const col=p=>{const outros=ferPedidos().filter(x=>x.id!==p.id&&x.tec!==p.tec&&x.estado==='aprovado'&&x.tipo!=='teletrabalho'&&x.ini<=p.fim&&x.fim>=p.ini).map(x=>ferNome(x.tec));return outros.length?`<div class="av-fsub" style="color:#9a3412">Também fora: ${[...new Set(outros)].join(', ')}</div>`:'';};
   return`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">✅ Pedidos por aprovar (${P.length})</div></div>
-    ${P.length?`<div class="av-tab"><div class="fer-row av-head"><div>Colaborador</div><div>Tipo</div><div>Período</div><div class="r">Dias úteis</div><div>Observação</div><div>Saldo depois</div><div></div></div>
-    ${P.map(p=>{const ano=+p.ini.slice(0,4);const sd=ferSaldo(p.tec,ano);return`<div class="fer-row"><div><b>${avEsc(ferNome(p.tec))}</b><div class="av-fsub">pedido a ${new Date(p.em).toLocaleDateString('pt-PT')}</div></div><div><i class="fer-dot" style="background:${(FER_TIPOS[p.tipo]||{}).c}"></i>${(FER_TIPOS[p.tipo]||{n:p.tipo}).n}</div><div>${ferDT(p.ini)}${p.fim!==p.ini?' a '+ferDT(p.fim):''}${p.meio?' (meio dia)':''}${col(p)}</div>
-      <div class="r">${ferN(ferDias(p.ini,p.fim,p.meio))}</div><div>${avEsc(p.obs||'')}</div><div>${p.tipo==='ferias'?`<b style="color:${sd.disp<0?'var(--red)':'inherit'}">${ferN(sd.disp)}</b> dias`:'—'}</div>
+    ${P.length?`<div class="av-tab"><div class="fer-row av-head"><div>Colaborador</div><div>Tipo</div><div>Período</div><div class="r">Dias / horas</div><div>Observação</div><div>Saldo depois</div><div></div></div>
+    ${P.map(p=>{const ano=+p.ini.slice(0,4);const sd=ferSaldo(p.tec,ano);return`<div class="fer-row"><div><b>${avEsc(ferNome(p.tec))}</b><div class="av-fsub">pedido a ${new Date(p.em).toLocaleDateString('pt-PT')}</div></div><div style="display:flex"><i class="fer-dot" style="background:${(FER_TIPOS[p.tipo]||{}).c};margin-top:3px;flex:none"></i><div>${ferTipoTxt(p)}</div></div><div>${ferDT(p.ini)}${p.fim!==p.ini?' a '+ferDT(p.fim):''}${p.meio?' (meio dia)':''}${col(p)}</div>
+      <div class="r">${ferQt(p)}</div><div>${avEsc(p.obs||'')}</div><div>${p.tipo==='ferias'?`<b style="color:${sd.disp<0?'var(--red)':'inherit'}">${ferN(sd.disp)}</b> dias`:'—'}</div>
       <div style="white-space:nowrap"><button class="btn btn-primary" style="padding:4px 10px;font-size:12px" onclick="ferDecidir('${p.id}','aprovado')">Aprovar</button> <button class="btn btn-ghost" style="padding:4px 10px;font-size:12px" onclick="ferDecidir('${p.id}','recusado')">Recusar</button></div></div>`;}).join('')}</div>`
       :'<div class="empty-state"><div class="empty-title">Não há pedidos por aprovar</div></div>'}</div>
     <div class="card"><div class="card-header"><div class="card-title">Próximas ausências aprovadas</div></div>${ferLista(prox,p=>`<button class="copy-btn" onclick="ferCancelar('${p.id}')">✕ Cancelar</button>`)}</div>`;}
@@ -9955,13 +10000,15 @@ function ferDecidir(id,est){const p=FERP[id];if(!p||p.estado!=='pendente')return
   p.estado=est;p.decididoPor=parcUser();p.decididoEm=new Date().toISOString();p.notaDecisao=nota||'';ferGuardar(p);toast(est==='aprovado'?'Aprovado':'Recusado');ferRender();}
 function ferSalHtml(){const G=ferGestor(),eu=ferEu(),ano=_ferAno;const L=(G?ferTodos():ferTodos().filter(t=>t.id===eu));const ant=ano-1;
   const inp=(tec,campo,v)=>G?`<input class="form-input rh-in" style="width:64px" value="${ferN(v)}" onchange="ferSalSet('${tec}',${ano},'${campo}',this.value)">`:ferN(v);
-  return`<div class="card"><div class="card-header" style="gap:10px;flex-wrap:wrap"><div class="card-title">⚖️ Saldos de férias</div>
+  return`<div class="card"><div class="card-header" style="gap:10px;flex-wrap:wrap"><div class="card-title">⚖️ Saldos</div>
     <div class="month-nav"><button class="month-arrow" onclick="_ferAno--;ferRender()">‹</button><div class="month-label">${ano}</div><button class="month-arrow" onclick="_ferAno++;ferRender()">›</button></div>
     ${G?`<button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="ferTransCalc(${ano})">↻ Calcular transitados de ${ant}</button><button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="ferCfgAbrir()">⚙️ Feriados e tolerâncias</button>`:''}</div>
-    <div style="padding:8px 16px;font-size:11.5px;color:var(--gray-400)">Dias do ano: normalmente 22 dias úteis. Transitados: dias de ${ant} por gozar, que passam para ${ano} e devem ser gozados até 30 de abril.${G?' Os valores são editáveis.':''}</div>
-    <div class="av-tab"><div class="fer-srow av-head"><div>Colaborador</div><div class="r">Dias do ano</div><div class="r">Transitados de ${ant}</div><div class="r">Total</div><div class="r">Aprovados</div><div class="r">Por aprovar</div><div class="r">Disponíveis</div><div class="r">Transitados por gozar até 30/04</div>${G?'<div>Na equipa</div>':''}</div>
+    <div style="padding:8px 16px;font-size:11.5px;color:var(--gray-400)">Dias do ano: normalmente 22 dias úteis. Transitados: dias de ${ant} por gozar, que passam para ${ano} e devem ser gozados até 30 de abril. Faltas e horas de ausência: só as aprovadas; não descontam férias. Dia de aniversário: 1 dia oferecido por ano, num dia útil do mês do aniversário.${G?' Os valores são editáveis.':''}</div>
+    <div class="av-tab"><div class="fer-srow av-head"><div>Colaborador</div><div class="r">Dias do ano</div><div class="r">Transitados de ${ant}</div><div class="r">Total</div><div class="r">Aprovados</div><div class="r">Por aprovar</div><div class="r">Disponíveis</div><div class="r">Transitados por gozar até 30/04</div><div class="r">Faltas (just. / injust.)</div><div class="r">Horas de ausência</div><div>Dia de aniversário</div>${G?'<div>Na equipa</div>':''}</div>
     ${L.map(t=>{const s=ferSaldo(t.id,ano);const inc=!FERSAL['inc:'+t.id]||FERSAL['inc:'+t.id].incluir!==false;return`<div class="fer-srow${inc?'':' rh-saiu'}"><div><b>${avEsc(t.name)}</b>${s.notaTrans?`<div class="av-fsub">${avEsc(s.notaTrans)}</div>`:''}</div><div class="r">${inp(t.id,'dias',s.dias)}</div><div class="r">${inp(t.id,'trans',s.trans)}</div><div class="r"><b>${ferN(s.total)}</b></div><div class="r">${ferN(s.ap)}</div><div class="r">${ferN(s.pe)}</div>
-      <div class="r"><b style="color:${s.disp<0?'var(--red)':'var(--green)'}">${ferN(s.disp)}</b></div><div class="r">${s.trans?ferN(s.transPorGozar):'—'}</div>${G?`<div><input type="checkbox" ${inc?'checked':''} onchange="ferIncluir('${t.id}',this.checked)"></div>`:''}</div>`;}).join('')}</div></div>`;}
+      <div class="r"><b style="color:${s.disp<0?'var(--red)':'var(--green)'}">${ferN(s.disp)}</b></div><div class="r">${s.trans?ferN(s.transPorGozar):'—'}</div>${(()=>{const fa=ferFaltasAno(t.id,ano),h=ferHorasAno(t.id,ano),am=ferAnivMes(t.id),u=ferAnivPedido(t.id,ano);
+      const mesSel=(G||t.id===eu)?`<select class="form-select" style="padding:3px 6px;font-size:12px;width:auto" onchange="ferAnivSet('${t.id}',this.value)"><option value="">— mês —</option>${MONTHS_PT.map((m,i)=>`<option value="${i+1}" ${am===i+1?'selected':''}>${m}</option>`).join('')}</select>`:(am?MONTHS_PT[am-1]:'—');
+      return`<div class="r">${fa.j||fa.i?ferN(fa.j)+' / '+ferN(fa.i):'—'}</div><div class="r">${h?ferN(h)+' h':'—'}</div><div>${mesSel}<div class="av-fsub">${u?(u.estado==='pendente'?'Pedido: ':'Gozado: ')+ferDT(u.ini):'Por gozar'}</div></div>`;})()}${G?`<div><input type="checkbox" ${inc?'checked':''} onchange="ferIncluir('${t.id}',this.checked)"></div>`:''}</div>`;}).join('')}</div></div>`;}
 function ferSalSet(tec,ano,campo,v){const x=parseFloat(String(v).replace(',','.'));if(isNaN(x)){toast('Valor inválido');return;}const k=tec+':'+ano;const s=FERSAL[k]=Object.assign({dias:22,trans:0},FERSAL[k]||{});const de=s[campo];s[campo]=x;
   if(campo==='trans')s.notaTrans='Alterado por '+parcUser()+' a '+new Date().toLocaleDateString('pt-PT');s.hist=(s.hist||[]).concat([{em:new Date().toISOString(),por:parcUser(),campo,de,para:x}]).slice(-30);kvUpsert('fer:'+k,s);ferRender();}
 function ferTransCalc(ano){const L=ferTodos().map(t=>{const s=ferSaldo(t.id,ano-1);return{t,v:Math.max(0,s.dias+s.trans-s.ap)};});
