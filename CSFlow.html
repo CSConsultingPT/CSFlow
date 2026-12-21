@@ -1708,7 +1708,7 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V123';
+const APP_VERSION='V124';
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
@@ -9383,9 +9383,9 @@ function fpTabela(L,semCliente,acoes){
   ${L.map(p=>{const c=CLIENTS.find(x=>x.id===p.cid);return`<div class="fp-row${cl}"><div>${new Date(p.em).toLocaleDateString('pt-PT')}</div>${semCliente?'':`<div><b>${avEsc(c?c.name:p.cid)}</b></div>`}<div>${avEsc(FP_TIPOS[p.tipo]||p.tipo)}</div>
     <div>${avEsc(p.desc)}${fpDet(p)?`<div class="av-fsub">${fpDet(p)}</div>`:''}${p.notaFeito?`<div class="av-fsub">Nota: ${avEsc(p.notaFeito)}</div>`:''}${gestao?fpSaftHtml(p):''}</div>
     <div class="r">${fpQtdTxt(fpQtd(p))}</div><div class="r">${fpTem(fpVU(p))?avEur(fpVU(p)):'—'}</div><div class="r"><b>${fpTem(p.valor)?avEur(+p.valor):'—'}</b></div><div>${p.mes?avMesTxt(p.mes):'—'}</div><div>${avEsc(p.por)}</div><div>${fpEstadoTxt(p)}</div>
-    ${acoes?`<div style="white-space:nowrap">${p.estado==='pendente'?`<button class="copy-btn" onclick="fpEditar('${p.id}')">✎ Editar</button> <button class="copy-btn" onclick="fpCancelar('${p.id}')">✕ Cancelar</button>`:p.estado==='feito'?'<span class="fp-lock" title="Tratado pela gestão — já não pode ser alterado">🔒 Tratado</span>':''}</div>`:''}</div>`;}).join('')}</div>`;
+    ${acoes?`<div style="white-space:nowrap">${p.estado==='pendente'?(acoes==='gestao'?`<button class="copy-btn" style="color:var(--green)" onclick="fpConcluirAbrir('${p.id}')">✓ Efetuado</button>`:'')+(acoes!=='gestao'||p.por===parcUser()?` <button class="copy-btn" onclick="fpEditar('${p.id}')">✎ Editar</button> <button class="copy-btn" onclick="fpCancelar('${p.id}')">✕ Cancelar</button>`:''):p.estado==='feito'?'<span class="fp-lock" title="Tratado pela gestão — já não pode ser alterado">🔒 Tratado</span>':''}</div>`:''}</div>`;}).join('')}</div>`;
 }
-let _fpTipo='extra';
+let _fpTipo='extra',_fpVer='todos',_fpVerEst='pendente';// V124: Rúben e Tiago podem ver os pedidos de toda a equipa
 function fpRender(){
   fpBadge();const box=document.getElementById('fpRoot');if(!box)return;
   const eu=parcUser();
@@ -9408,7 +9408,11 @@ function fpRender(){
       <div style="grid-column:1/-1"><label class="form-label" style="display:block">Descrição *</label><textarea class="form-input" id="fpDesc" rows="2" style="width:100%;display:block;resize:vertical" placeholder="Ex.: COPE de dezembro; Relatório Único 2026; admissão do João Silva a tempo parcial…"></textarea></div>
     </div>
     <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">${ed?'<button class="btn btn-ghost" onclick="fpEditarSair()">Cancelar edição</button>':''}<button class="btn btn-primary" onclick="fpSubmeter()">${ed?'Guardar alterações':'Enviar pedido'}</button></div></div></div>
-  <div class="card"><div class="card-header"><div class="card-title">📋 Os meus pedidos (${meus.length})</div>${isGestaoCS()?`<div style="margin-left:auto;font-size:11.5px;color:var(--gray-400)">Os pedidos de toda a equipa estão em Gestão CS › Avenças.</div>`:''}</div>
+  ${(()=>{if(!isGestaoCS()||_fpVer!=='todos')return'';const T=fpLista().filter(p=>p.estado!=='cancelado'&&(!_fpVerEst||p.estado===_fpVerEst)).sort((a,b)=>String(b.em).localeCompare(String(a.em)));
+    return`<div class="card"><div class="card-header" style="flex-wrap:wrap;gap:8px"><div class="card-title">📋 Pedidos de toda a equipa (${T.length})</div>${fpVerBtns()}
+      <select class="form-select" style="width:auto;padding:4px 8px;font-size:12px" onchange="_fpVerEst=this.value;fpRender()">${[['pendente','Pendentes'],['feito','Efetuados'],['','Todos']].map(([k,l])=>`<option value="${k}" ${_fpVerEst===k?'selected':''}>${l}</option>`).join('')}</select></div>
+      ${T.length?fpTabela(T,false,'gestao'):'<div class="empty-state"><div class="empty-title">Sem pedidos</div></div>'}</div>`;})()}
+  <div class="card" style="${isGestaoCS()&&_fpVer==='todos'?'display:none':''}"><div class="card-header"><div class="card-title">📋 Os meus pedidos (${meus.length})</div>${isGestaoCS()?fpVerBtns():''}</div>
     ${meus.length?fpTabela(meus,false,true)+'<div style="padding:8px 14px;font-size:11.5px;color:var(--gray-400)">Enquanto um pedido está pendente podes editá-lo ou cancelá-lo; os cancelados deixam de aparecer aqui.</div>'
       :'<div class="empty-state"><div class="empty-title">Ainda não fizeste nenhum pedido</div></div>'}</div>`;
   if(ed){const s=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null)e.value=v;};
@@ -9418,6 +9422,7 @@ function fpRender(){
 let _fpEdit=null,_fpTipoFixo=false;
 function fpEditar(id){const p=FPED[id];if(!p||p.estado!=='pendente')return;_fpEdit=id;_fpTipoFixo=false;fpRender();}
 function fpEditarSair(){_fpEdit=null;_fpTipoFixo=false;_fpTipo='extra';fpRender();}
+function fpVerBtns(){const b=(k,l)=>`<button class="tb-btn ${_fpVer===k?'tb-btn-primary':'tb-btn-outline'}" style="font-size:12px" onclick="_fpVer='${k}';fpRender()">${l}</button>`;return`<div style="margin-left:auto;display:flex;gap:6px">${b('meus','Os meus')}${b('todos','De toda a equipa')}</div>`;}
 function fpRenderManter(){// mantém o que já estava escrito ao mudar o tipo
   _fpTipoFixo=true;const keep={cli:(document.getElementById('fpCli')||{}).value,qtd:(document.getElementById('fpQtd')||{}).value,vu:(document.getElementById('fpVU')||{}).value,mes:(document.getElementById('fpMes')||{}).value,desc:(document.getElementById('fpDesc')||{}).value};
   fpRender();if(keep.cli)document.getElementById('fpCli').value=keep.cli;if(keep.qtd)document.getElementById('fpQtd').value=keep.qtd;if(keep.vu)document.getElementById('fpVU').value=keep.vu;fpFormTotal();if(keep.mes)document.getElementById('fpMes').value=keep.mes;if(keep.desc)document.getElementById('fpDesc').value=keep.desc;
@@ -9471,7 +9476,7 @@ function fpConcluirAbrir(id){const p=FPED[id];if(!p)return;const c=CLIENTS.find(
     <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalFpOk')">Cancelar</button><button class="btn btn-primary" onclick="fpConcluir('${id}')">✓ Efetuado</button></div></div>`;
   m.classList.add('open');}
 function fpConcluir(id){const p=FPED[id];if(!p)return;p.estado='feito';p.feitoPor=parcUser();p.feitoEm=new Date().toISOString();p.notaFeito=(document.getElementById('fpNotaOk').value||'').trim();
-  p.hist=(p.hist||[]).concat([{em:p.feitoEm,por:p.feitoPor,acao:'feito'}]);fpGuardar(p);closeModal('modalFpOk');renderAvencas();toast('Marcado como efetuado');}
+  p.hist=(p.hist||[]).concat([{em:p.feitoEm,por:p.feitoPor,acao:'feito'}]);fpGuardar(p);closeModal('modalFpOk');try{renderAvencas();}catch(e){}fpRender();toast('Marcado como efetuado');}
 let _fpHist={estado:'',tipo:'',q:''};
 function fpHistorico(){
   const f=_fpHist;const q=(f.q||'').toLowerCase();
@@ -9866,11 +9871,35 @@ async function rhLerMapa(cid,ym,file){
 // fer:cfg (feriados extra) · fer:<tec>:<ano> (dias do ano, transitados) · ferp:<id> (pedidos)
 let FERCFG={},FERSAL={},FERP={},_ferTab='cal',_ferYM=null,_ferAno=null,_ferForm={};
 // V122: 'ausencia' passa a ser "Falta" (em dias; os pedidos antigos mantêm-se) · 'aush' = ausência em horas · 'aniversario' = dia oferecido (1 por ano, no mês do aniversário)
-const FER_TIPOS={ferias:{n:'Férias',c:'#16a34a',conta:true},ausencia:{n:'Falta',c:'#9333ea'},aush:{n:'Ausência (horas)',c:'#d97706',horas:true,umDia:true},aniversario:{n:'Dia de aniversário',c:'#db2777',umDia:true},baixa:{n:'Baixa médica',c:'#dc2626'},formacao:{n:'Formação',c:'#0891b2'},teletrabalho:{n:'Teletrabalho',c:'#2563eb'}};
+const FER_TIPOS={ferias:{n:'Férias',c:'#16a34a',conta:true},ausencia:{n:'Falta',c:'#9333ea'},aush:{n:'Ausência (horas)',c:'#d97706',horas:true,umDia:true},aniversario:{n:'Dia de aniversário',c:'#db2777',umDia:true},oferta:{n:'Dia oferecido pela empresa',c:'#0d9488',umDia:true},baixa:{n:'Baixa médica',c:'#dc2626'},formacao:{n:'Formação',c:'#0891b2'},teletrabalho:{n:'Teletrabalho',c:'#2563eb'}};
 const FER_MOT_AUS=['Consulta médica','Greve (transportes, escolas)','Assuntos pessoais/familiares','Outro'];
 const FER_MOT_FALTA=['Doença','Assistência a familiar','Falecimento de familiar','Casamento','Prova escolar','Outro'];
+// V124: dias oferecidos pela empresa (ex.: Natal — escolher 23/12 ou 31/12). Cada oferta vale 1 dia, fica logo marcado e não desconta férias. Chave fer:of:<id>
+function ferOfertas(){return Object.entries(FERSAL).filter(([k,v])=>k.startsWith('of:')&&v&&!v.apagada).map(([k,v])=>Object.assign({},v,{id:k.slice(3)})).sort((a,b)=>String((a.datas||[])[0]||'').localeCompare(String((b.datas||[])[0]||'')));}
+function ferOfertaPedido(tec,ofId){return ferPedidos().find(p=>p.tec===tec&&p.tipo==='oferta'&&p.ofertaId===ofId&&p.estado!=='cancelado'&&p.estado!=='recusado');}
+function ferOfertasAbertas(){const hoje=ferISO(new Date());return ferOfertas().filter(o=>(!o.limite||o.limite>=hoje)&&(o.datas||[]).some(d=>d>=hoje));}
+function ferDS(d){return['domingo','segunda','terça','quarta','quinta','sexta','sábado'][new Date(d+'T12:00:00').getDay()];}
+function ferOfertasHtml(){const G=ferGestor(),L=ferOfertas(),E=ferEquipa();if(!G&&!L.length)return'';
+  return`<div class="card" style="margin-bottom:14px"><div class="card-header"><div class="card-title">🎁 Dias oferecidos pela empresa</div>${G?`<button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="ferOfAbrir()">+ Novo dia oferecido</button>`:''}</div>
+  ${L.length?L.map(o=>{const esc=E.map(t=>({t,p:ferOfertaPedido(t.id,o.id)}));const por=(o.datas||[]).map(d=>`${ferDT(d).slice(0,5)}: <b>${esc.filter(x=>x.p&&x.p.ini===d).length}</b>`).join(' · ');
+    return`<div style="padding:10px 16px;border-top:1px solid var(--gray-100)"><div style="display:flex;gap:10px;align-items:baseline;flex-wrap:wrap"><b>${avEsc(o.nome)}</b><span style="font-size:12px;color:var(--gray-500)">Datas à escolha: ${(o.datas||[]).map(ferDT).join(' ou ')}${o.limite?' · escolher até '+ferDT(o.limite):''}</span><span style="font-size:12px;margin-left:auto">${por}</span>${G?`<button class="copy-btn" title="Apagar" onclick="ferOfApagar('${o.id}')">✕</button>`:''}</div>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:6px">${esc.map(x=>`<span class="fp-est ${x.p?'fp-feito':'fp-pend'}">${avEsc(x.t.name)}: ${x.p?ferDT(x.p.ini).slice(0,5):'por escolher'}</span>`).join('')}</div></div>`;}).join('')
+    :'<div style="padding:12px 16px;font-size:12.5px;color:var(--gray-400)">Ainda não há dias oferecidos. Exemplo: Natal — cada pessoa escolhe entre 23/12 ou 31/12.</div>'}</div>`;}
+function ferOfAbrir(){let m=document.getElementById('modalFerOf');if(!m){m=document.createElement('div');m.className='modal-overlay';m.id='modalFerOf';document.body.appendChild(m);}
+  m.innerHTML=`<div class="modal" style="max-width:480px"><div class="modal-header"><div class="modal-title">🎁 Novo dia oferecido</div><button class="modal-close" onclick="closeModal('modalFerOf')">✕</button></div>
+    <div class="modal-body"><div class="form-group"><label class="form-label">Nome</label><input class="form-input" id="ofNome" placeholder="Ex.: Natal 2026"></div>
+    <div class="form-group"><label class="form-label">Datas à escolha (cada pessoa escolhe uma)</label><div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">${[1,2,3,4].map(i=>`<input type="date" class="form-input" id="ofD${i}">`).join('')}</div></div>
+    <div class="form-group"><label class="form-label">Escolher até (opcional)</label><input type="date" class="form-input" id="ofLim"></div>
+    <div style="font-size:11.5px;color:var(--gray-400)">Vale 1 dia. A escolha fica logo marcada e não desconta férias. Se a empresa oferecer 2 dias, cria duas ofertas.</div></div>
+    <div class="modal-foot"><button class="btn btn-ghost" onclick="closeModal('modalFerOf')">Cancelar</button><button class="btn btn-primary" onclick="ferOfGuardar()">Guardar</button></div></div>`;
+  m.classList.add('open');}
+function ferOfGuardar(){const nome=(document.getElementById('ofNome').value||'').trim();const datas=[...new Set([1,2,3,4].map(i=>document.getElementById('ofD'+i).value).filter(Boolean))].sort();const lim=document.getElementById('ofLim').value||'';
+  if(!nome){toast('Dá um nome ao dia oferecido');return;}if(!datas.length){toast('Indica pelo menos uma data');return;}if(datas.some(d=>!ferUtil(d))){toast('Todas as datas têm de ser dias úteis');return;}
+  const id='of'+Date.now().toString(36);const o={nome,datas,limite:lim,ano:+datas[0].slice(0,4),por:parcUser(),em:new Date().toISOString()};FERSAL['of:'+id]=o;kvUpsert('fer:of:'+id,o);closeModal('modalFerOf');toast('Dia oferecido criado');ferRender();}
+function ferOfApagar(id){const o=FERSAL['of:'+id];if(!o)return;const n=ferPedidos().filter(p=>p.tipo==='oferta'&&p.ofertaId===id&&p.estado!=='cancelado'&&p.estado!=='recusado').length;
+  if(n){toast('Já há '+n+' colaborador(es) com dia escolhido — cancela primeiro esses pedidos');return;}if(!confirm('Apagar "'+o.nome+'"?'))return;o.apagada=true;o.apagadaPor=parcUser();o.apagadaEm=new Date().toISOString();kvUpsert('fer:of:'+id,o);ferRender();}
 function ferQt(p){return(FER_TIPOS[p.tipo]||{}).horas?ferN(p.horas||0)+' h':ferN(ferDias(p.ini,p.fim,p.meio));}
-function ferTipoTxt(p){const T=FER_TIPOS[p.tipo]||{n:p.tipo};let t=T.n;if(p.tipo==='ausencia'&&p.just)t+=' '+(p.just==='inj'?'injustificada':'justificada');const m=p.motivo==='Outro'?(p.motivoOutro||'Outro'):p.motivo;return avEsc(t)+(m?`<div class="av-fsub">${avEsc(m)}</div>`:'');}
+function ferTipoTxt(p){const T=FER_TIPOS[p.tipo]||{n:p.tipo};let t=T.n;if(p.tipo==='ausencia'&&p.just)t+=' '+(p.just==='inj'?'injustificada':'justificada');const m=p.ofertaNome||(p.motivo==='Outro'?(p.motivoOutro||'Outro'):p.motivo);return avEsc(t)+(m?`<div class="av-fsub">${avEsc(m)}</div>`:'');}
 function ferAnivMes(tec){const a=FERSAL['aniv:'+tec];return a&&a.mes?+a.mes:0;}
 function ferAnivSet(tec,mes){if(!tec)return;const k='aniv:'+tec;const de=ferAnivMes(tec);FERSAL[k]={mes:+mes||0,de,por:parcUser(),em:new Date().toISOString()};kvUpsert('fer:'+k,FERSAL[k]);toast('Mês de aniversário guardado');ferRender();}
 function ferAnivPedido(tec,ano,excl){return ferPedidos().find(p=>p.id!==excl&&p.tec===tec&&p.tipo==='aniversario'&&(p.estado==='aprovado'||p.estado==='pendente')&&p.ini.slice(0,4)===String(ano));}
@@ -9939,6 +9968,10 @@ function ferFormHtml(){const G=ferGestor(),eu=ferEu();const f=_ferForm;const tec
     campos=`<div><label class="form-label">Dia</label><input type="date" class="form-input" id="ferIni" value="${f.ini||''}" onchange="ferFormLer(1)"></div>
       <div><label class="form-label">Mês do aniversário</label>${am?`<div style="padding:8px 0;font-size:13px"><b>${MONTHS_PT[am-1]}</b></div>`:`<select class="form-select" onchange="ferAnivSet('${tec}',this.value)"><option value="">— indicar —</option>${MONTHS_PT.map((m,i)=>`<option value="${i+1}">${m}</option>`).join('')}</select>`}</div>`;
     resumo=!am?'Indica primeiro o mês do aniversário':usado?`<span style="color:var(--red)">O dia de aniversário de ${ano} já foi pedido (${ferDT(usado.ini)})</span>`:!f.ini?`Escolhe um dia útil de ${MONTHS_PT[am-1].toLowerCase()}`:+f.ini.slice(5,7)!==am?`<span style="color:var(--red)">Tem de ser um dia de ${MONTHS_PT[am-1].toLowerCase()}</span>`:!ferUtil(f.ini)?'<span style="color:var(--red)">Esse dia não é dia útil</span>':`<b>1 dia oferecido</b> a ${ferDT(f.ini)} · não desconta férias`;}
+  else if(tipo==='oferta'){const hoje=ferISO(new Date()),ab=ferOfertasAbertas();const of=ab.find(o=>o.id===f.ofertaId)||(ab.length===1?ab[0]:null);const usado=of&&tec?ferOfertaPedido(tec,of.id):null;
+    campos=ab.length?`<div><label class="form-label">Dia oferecido</label><select class="form-select" id="ferOf" onchange="ferFormLer()"><option value="">— escolher —</option>${ab.map(o=>`<option value="${o.id}" ${of&&of.id===o.id?'selected':''}>${avEsc(o.nome)}</option>`).join('')}</select></div>
+      ${of?`<div><label class="form-label">Data</label><select class="form-select" id="ferIni" onchange="ferFormLer(1)"><option value="">— escolher —</option>${of.datas.filter(d=>d>=hoje).map(d=>`<option value="${d}" ${f.ini===d?'selected':''}>${ferDT(d)} (${ferDS(d)})</option>`).join('')}</select></div>`:''}`:'';
+    resumo=!ab.length?'Não há dias oferecidos em aberto':!of?'Escolhe o dia oferecido':usado?`<span style="color:var(--red)">Já está escolhido: ${ferDT(usado.ini)} (podes cancelar esse pedido e escolher outra data)</span>`:!f.ini?'Escolhe uma das datas':`<b>1 dia oferecido</b> a ${ferDT(f.ini)} · fica logo marcado · não desconta férias`;}
   else{campos=`<div><label class="form-label">De</label><input type="date" class="form-input" id="ferIni" value="${f.ini||''}" onchange="ferFormLer(1)"></div>
       <div><label class="form-label">Até</label><input type="date" class="form-input" id="ferFim" value="${f.fim||''}" onchange="ferFormLer()"></div>
       <div style="display:flex;align-items:flex-end;padding-bottom:8px"><label style="font-size:12.5px;cursor:pointer;${f.ini&&f.ini===f.fim?'':'opacity:.4'}"><input type="checkbox" id="ferMeio" ${f.meio?'checked':''} ${f.ini&&f.ini===f.fim?'':'disabled'} onchange="ferFormLer()"> Só meio dia</label></div>
@@ -9954,8 +9987,8 @@ function ferFormHtml(){const G=ferGestor(),eu=ferEu();const f=_ferForm;const tec
     <div style="display:flex;align-items:center;gap:12px;margin-top:10px;flex-wrap:wrap"><span style="font-size:12.5px">${resumo}</span>
       <button class="btn btn-primary" style="margin-left:auto" onclick="ferSubmeter()">${G&&tec!==eu?'Registar (já aprovado)':'Enviar pedido'}</button></div></div></div>`;}
 function ferFormLer(iniMudou){const v=id=>{const e=document.getElementById(id);return e?(e.type==='checkbox'?e.checked:e.value):undefined;};const ant=_ferForm||{};
-  _ferForm={tec:v('ferTec')||ferEu(),tipo:v('ferTipo'),ini:v('ferIni'),fim:v('ferFim'),meio:v('ferMeio'),obs:v('ferObs'),horas:v('ferHoras'),motivo:v('ferMot'),motivoOutro:v('ferMotO'),just:v('ferJust')};
-  const T=FER_TIPOS[_ferForm.tipo]||{};if(_ferForm.tipo!==ant.tipo){_ferForm.motivo='';_ferForm.motivoOutro='';_ferForm.just='';}
+  _ferForm={tec:v('ferTec')||ferEu(),tipo:v('ferTipo'),ini:v('ferIni'),fim:v('ferFim'),meio:v('ferMeio'),obs:v('ferObs'),horas:v('ferHoras'),motivo:v('ferMot'),motivoOutro:v('ferMotO'),just:v('ferJust'),ofertaId:v('ferOf')};
+  const T=FER_TIPOS[_ferForm.tipo]||{};if(_ferForm.tipo!==ant.tipo){_ferForm.motivo='';_ferForm.motivoOutro='';_ferForm.just='';_ferForm.ofertaId='';}if(_ferForm.tipo==='oferta'&&ant.tipo==='oferta'&&ant.ofertaId&&_ferForm.ofertaId!==ant.ofertaId)_ferForm.ini=_ferForm.fim='';
   if(T.umDia){_ferForm.fim=_ferForm.ini;_ferForm.meio=false;}
   if(iniMudou&&_ferForm.ini&&(!_ferForm.fim||_ferForm.fim<_ferForm.ini))_ferForm.fim=_ferForm.ini;if(_ferForm.ini!==_ferForm.fim)_ferForm.meio=false;ferRender();}
 function ferSubmeter(){ferFormLer();const f=_ferForm;_ferTab='meus';const tipo=f.tipo||'ferias',T=FER_TIPOS[tipo]||{};const ko=m=>{toast(m);ferRender();};
@@ -9966,11 +9999,12 @@ function ferSubmeter(){ferFormLer();const f=_ferForm;_ferTab='meus';const tipo=f
   if(tipo==='ausencia'){if(!f.just)return ko('Indica se a falta é justificada ou injustificada');if(f.just==='just'&&!f.motivo)return ko('Escolhe o motivo da falta');}
   if((T.horas||tipo==='ausencia')&&f.motivo==='Outro'&&!String(f.motivoOutro||'').trim())return ko('Escreve qual é o motivo');
   if(tipo==='aniversario'){const am=ferAnivMes(f.tec);if(!am)return ko('Indica primeiro o mês do aniversário');if(+f.ini.slice(5,7)!==am)return ko('O dia de aniversário tem de ser em '+MONTHS_PT[am-1].toLowerCase());const u=ferAnivPedido(f.tec,+f.ini.slice(0,4));if(u)return ko('O dia de aniversário deste ano já foi pedido ('+ferDT(u.ini)+')');}
+  let of=null;if(tipo==='oferta'){of=ferOfertas().find(o=>o.id===(f.ofertaId||(ferOfertasAbertas().length===1?ferOfertasAbertas()[0].id:'')));if(!of)return ko('Escolhe o dia oferecido');if(!(of.datas||[]).includes(f.ini))return ko('Escolhe uma das datas do dia oferecido');const u=ferOfertaPedido(f.tec,of.id);if(u)return ko('Esse dia oferecido já está escolhido ('+ferDT(u.ini)+')');}
   const sob=ferPedidos().find(p=>p.tec===f.tec&&p.estado!=='cancelado'&&p.estado!=='recusado'&&p.ini<=f.fim&&p.fim>=f.ini);if(sob&&!confirm('Já existe um pedido de '+ferNome(f.tec)+' que se sobrepõe ('+ferDT(sob.ini)+' a '+ferDT(sob.fim)+'). Continuar?')){ferRender();return;}
-  const G=ferGestor(),eu=ferEu(),dir=G&&(f.tec!==eu||tipo==='teletrabalho');const id='fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+  const G=ferGestor(),eu=ferEu(),dir=(G&&(f.tec!==eu||tipo==='teletrabalho'))||tipo==='oferta';const id='fe'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
   const P={id,tec:f.tec,tipo,ini:f.ini,fim:f.fim,meio:!!f.meio,obs:f.obs||'',estado:dir?'aprovado':'pendente',em:new Date().toISOString(),por:parcUser(),decididoPor:dir?parcUser():'',decididoEm:dir?new Date().toISOString():''};
-  if(T.horas)P.horas=horas;if(tipo==='ausencia')P.just=f.just;if((T.horas||tipo==='ausencia')&&f.motivo&&(T.horas||f.just==='just')){P.motivo=f.motivo;if(f.motivo==='Outro')P.motivoOutro=String(f.motivoOutro).trim();}
-  ferGuardar(P);_ferForm={};toast(dir?'Registado':'Pedido enviado para aprovação');ferRender();}
+  if(of){P.ofertaId=of.id;P.ofertaNome=of.nome;}if(T.horas)P.horas=horas;if(tipo==='ausencia')P.just=f.just;if((T.horas||tipo==='ausencia')&&f.motivo&&(T.horas||f.just==='just')){P.motivo=f.motivo;if(f.motivo==='Outro')P.motivoOutro=String(f.motivoOutro).trim();}
+  ferGuardar(P);_ferForm={};toast(tipo==='oferta'?'Dia oferecido marcado':dir?'Registado':'Pedido enviado para aprovação');ferRender();}
 function ferEstado(p){return{pendente:'<span class="fp-est fp-est-pend">Por aprovar</span>',aprovado:'<span class="fp-est fp-est-ok">Aprovado</span>',recusado:'<span class="fp-est" style="background:#fdecec;color:#b42318">Recusado</span>',cancelado:'<span class="fp-est" style="background:var(--gray-100);color:var(--gray-500)">Cancelado</span>'}[p.estado]||p.estado;}
 function ferLista(L,acoes){return L.length?`<div class="av-tab"><div class="fer-row av-head"><div>Colaborador</div><div>Tipo</div><div>Período</div><div class="r">Dias / horas</div><div>Observação</div><div>Estado</div><div></div></div>
   ${L.map(p=>`<div class="fer-row"><div><b>${avEsc(ferNome(p.tec))}</b></div><div style="display:flex"><i class="fer-dot" style="background:${(FER_TIPOS[p.tipo]||{}).c};margin-top:3px;flex:none"></i><div>${ferTipoTxt(p)}</div></div><div>${ferDT(p.ini)}${p.fim!==p.ini?' a '+ferDT(p.fim):''}${p.meio?' (meio dia)':''}</div><div class="r">${ferQt(p)}</div>
@@ -10000,7 +10034,7 @@ function ferDecidir(id,est){const p=FERP[id];if(!p||p.estado!=='pendente')return
   p.estado=est;p.decididoPor=parcUser();p.decididoEm=new Date().toISOString();p.notaDecisao=nota||'';ferGuardar(p);toast(est==='aprovado'?'Aprovado':'Recusado');ferRender();}
 function ferSalHtml(){const G=ferGestor(),eu=ferEu(),ano=_ferAno;const L=(G?ferTodos():ferTodos().filter(t=>t.id===eu));const ant=ano-1;
   const inp=(tec,campo,v)=>G?`<input class="form-input rh-in" style="width:64px" value="${ferN(v)}" onchange="ferSalSet('${tec}',${ano},'${campo}',this.value)">`:ferN(v);
-  return`<div class="card"><div class="card-header" style="gap:10px;flex-wrap:wrap"><div class="card-title">⚖️ Saldos</div>
+  return ferOfertasHtml()+`<div class="card"><div class="card-header" style="gap:10px;flex-wrap:wrap"><div class="card-title">⚖️ Saldos</div>
     <div class="month-nav"><button class="month-arrow" onclick="_ferAno--;ferRender()">‹</button><div class="month-label">${ano}</div><button class="month-arrow" onclick="_ferAno++;ferRender()">›</button></div>
     ${G?`<button class="tb-btn tb-btn-outline" style="font-size:12px;margin-left:auto" onclick="ferTransCalc(${ano})">↻ Calcular transitados de ${ant}</button><button class="tb-btn tb-btn-outline" style="font-size:12px" onclick="ferCfgAbrir()">⚙️ Feriados e tolerâncias</button>`:''}</div>
     <div style="padding:8px 16px;font-size:11.5px;color:var(--gray-400)">Dias do ano: normalmente 22 dias úteis. Transitados: dias de ${ant} por gozar, que passam para ${ano} e devem ser gozados até 30 de abril. Faltas e horas de ausência: só as aprovadas; não descontam férias. Dia de aniversário: 1 dia oferecido por ano, num dia útil do mês do aniversário.${G?' Os valores são editáveis.':''}</div>
