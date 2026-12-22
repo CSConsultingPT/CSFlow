@@ -1708,7 +1708,10 @@ input,select,textarea{font-family:var(--font)}
 <div class="toast" id="toast"></div>
 <script>
 // ── SUPABASE ──
-const APP_VERSION='V124';
+const APP_VERSION='V125';
+// V125: ao escrever uma data à mão, o Chrome dispara 'change' a cada algarismo do ano (0002, 0020, 0202…) e a página gravava/redesenhava antes de o ano estar completo.
+// Este filtro (fase de captura) trava o 'change' de qualquer campo de data enquanto o ano não estiver entre 1900 e 2100; quando o ano fica completo, segue normalmente.
+document.addEventListener('change',function(ev){const el=ev.target;if(!el||el.tagName!=='INPUT'||el.type!=='date'||!el.value)return;const y=+String(el.value).slice(0,4);if(!(y>=1900&&y<=2100)){ev.stopImmediatePropagation();ev.stopPropagation();}},true);
 document.title='CSFlow '+APP_VERSION+' · CS Consulting';
 document.getElementById('loginFootVersion').textContent='CSFlow '+APP_VERSION+' · CS Consulting – Accounting & Finance Solutions, Lda';
 document.getElementById('sbFootVersion').textContent='CSFlow '+APP_VERSION+' · © 2026 CS Consulting';
